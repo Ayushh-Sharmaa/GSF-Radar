@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           </section>
           <section>
             <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">3. Third-Party Services</h2>
-            <p>We use <strong>Clerk</strong> for secure authentication and <strong>IBM Db2 Cloud</strong> for encrypted database storage and analytics. Each maintains rigorous privacy and security certifications.</p>
+            <p>We use <strong>Clerk</strong> for secure authentication and <strong>Supabase</strong> for encrypted database storage and opportunity tracking. Each maintains rigorous privacy and security certifications.</p>
           </section>
           <section>
             <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">4. Contact</h2>

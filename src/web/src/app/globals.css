@@ -444,22 +444,6 @@
   .dark .text-gray-600 { color: var(--color-dark-text-secondary) !important; }
   .dark .text-gray-400 { color: var(--color-dark-text-secondary) !important; }
 
-  /* ── IBM Db2 powered badge ── */
-  .badge-db2 {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    border: 1px solid rgba(198,244,50,0.3);
-    background: rgba(198,244,50,0.08);
-    color: #C6F432;
-    font-size: 0.6rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-
   /* ── Toast notification base ── */
   .toast {
     position: fixed;

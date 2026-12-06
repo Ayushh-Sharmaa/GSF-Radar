@@ -70,11 +70,6 @@ export function JobCard({ job }: { job: Job }) {
                   Easy Apply
                 </span>
               )}
-              {job.id.startsWith("scraped-") && (
-                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 uppercase tracking-wide shrink-0 animate-pulse border border-amber-500/20">
-                  ⚡ Live Scraped
-                </span>
-              )}
             </div>
             <p className="text-xs text-text-secondary dark:text-dark-text-secondary">{job.company}</p>
           </div>

@@ -7,16 +7,12 @@ import { events as initialEvents, Event } from "@/features/events";
 import { programs as initialPrograms, Program } from "@/features/programs";
 import { certifications as initialCertifications, Certification } from "@/features/certifications";
 
-export interface ScraperStats {
-  lastScraped?: string;
-  totalScraped?: number;
+export interface CatalogStats {
   totalJobs?: number;
   totalInternships?: number;
   totalEvents?: number;
   totalPrograms?: number;
-  uniqueCompaniesCount?: number;
-  success?: boolean;
-  sourceStats?: Record<string, any>;
+  totalCertifications?: number;
 }
 
 interface OpportunitiesContextValue {
@@ -25,7 +21,7 @@ interface OpportunitiesContextValue {
   events: Event[];
   programs: Program[];
   certifications: Certification[];
-  stats: ScraperStats | null;
+  stats: CatalogStats | null;
   isSyncing: boolean;
   lastSynced: Date | null;
   totalOpportunitiesCount: number;
@@ -44,20 +40,17 @@ export function OpportunitiesProvider({ children }: { children: React.ReactNode 
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const [programs, setPrograms] = useState<Program[]>(initialPrograms);
   const [certifications] = useState<Certification[]>(initialCertifications);
-  const [stats, setStats] = useState<ScraperStats | null>(null);
+  const [stats, setStats] = useState<CatalogStats | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSynced, setLastSynced] = useState<Date | null>(null);
 
-  // Helper to merge and deduplicate arrays by id & slug
   const mergeOpportunities = useCallback(<T extends { id: string; slug?: string }>(staticList: T[], dynamicList: T[]): T[] => {
     if (!dynamicList || dynamicList.length === 0) return staticList;
     const map = new Map<string, T>();
-    // Add static items first
     for (const item of staticList) {
       map.set(item.id, item);
       if (item.slug) map.set(item.slug, item);
     }
-    // Overlay dynamic/scraped items
     for (const item of dynamicList) {
       map.set(item.id, item);
       if (item.slug) map.set(item.slug, item);
@@ -65,43 +58,46 @@ export function OpportunitiesProvider({ children }: { children: React.ReactNode 
     return Array.from(new Set(map.values()));
   }, []);
 
-  // Fetch dynamic scraped data from /api/scrape
   const fetchLiveFeed = useCallback(async (showLoading = false) => {
     if (showLoading) setIsSyncing(true);
     try {
-      const res = await fetch("/api/scrape", { cache: "no-store" });
-      if (!res.ok) throw new Error(`Scraper API returned ${res.status}`);
+      const res = await fetch("/api/opportunities?type=all", { cache: "no-store" });
+      if (!res.ok) throw new Error(`Opportunities API returned ${res.status}`);
       const data = await res.json();
 
-      if (data.scrapedJobs && data.scrapedJobs.length > 0) {
-        setJobs((prev) => mergeOpportunities(prev, data.scrapedJobs));
+      if (Array.isArray(data.jobs) && data.jobs.length > 0) {
+        setJobs((prev) => mergeOpportunities(prev, data.jobs));
       }
-      if (data.scrapedInternships && data.scrapedInternships.length > 0) {
-        setInternships((prev) => mergeOpportunities(prev, data.scrapedInternships));
+      if (Array.isArray(data.internships) && data.internships.length > 0) {
+        setInternships((prev) => mergeOpportunities(prev, data.internships));
       }
-      if (data.scrapedEvents && data.scrapedEvents.length > 0) {
-        setEvents((prev) => mergeOpportunities(prev, data.scrapedEvents));
+      if (Array.isArray(data.events) && data.events.length > 0) {
+        setEvents((prev) => mergeOpportunities(prev, data.events));
       }
-      if (data.scrapedPrograms && data.scrapedPrograms.length > 0) {
-        setPrograms((prev) => mergeOpportunities(prev, data.scrapedPrograms));
+      if (Array.isArray(data.programs) && data.programs.length > 0) {
+        setPrograms((prev) => mergeOpportunities(prev, data.programs));
       }
-      if (data.stats) {
-        setStats(data.stats);
+      if (data.counts) {
+        setStats({
+          totalJobs: data.counts.jobs,
+          totalInternships: data.counts.internships,
+          totalEvents: data.counts.events,
+          totalPrograms: data.counts.programs,
+          totalCertifications: data.counts.certifications,
+        });
       }
       setLastSynced(new Date());
     } catch (err) {
-      console.warn("[OpportunitiesProvider] Live sync fallback to static state:", err);
+      console.warn("[OpportunitiesProvider] Sync fallback to static state:", err);
     } finally {
       if (showLoading) setIsSyncing(false);
     }
   }, [mergeOpportunities]);
 
-  // Initial fetch on mount + recurring background sync every 3 minutes
   useEffect(() => {
     fetchLiveFeed(false);
 
     const interval = setInterval(() => {
-      // Only sync if document is visible
       if (document.visibilityState === "visible") {
         fetchLiveFeed(false);
       }
@@ -110,39 +106,9 @@ export function OpportunitiesProvider({ children }: { children: React.ReactNode 
     return () => clearInterval(interval);
   }, [fetchLiveFeed]);
 
-  // Manual sync trigger that calls POST /api/scrape and updates state immediately
   const triggerSync = useCallback(async () => {
-    setIsSyncing(true);
-    try {
-      const res = await fetch("/api/scrape", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
-      const data = await res.json();
-      if (data.scrapedJobs && data.scrapedJobs.length > 0) {
-        setJobs((prev) => mergeOpportunities(prev, data.scrapedJobs));
-      }
-      if (data.scrapedInternships && data.scrapedInternships.length > 0) {
-        setInternships((prev) => mergeOpportunities(prev, data.scrapedInternships));
-      }
-      if (data.scrapedEvents && data.scrapedEvents.length > 0) {
-        setEvents((prev) => mergeOpportunities(prev, data.scrapedEvents));
-      }
-      if (data.scrapedPrograms && data.scrapedPrograms.length > 0) {
-        setPrograms((prev) => mergeOpportunities(prev, data.scrapedPrograms));
-      }
-      if (data.stats) {
-        setStats(data.stats);
-      }
-      setLastSynced(new Date());
-    } catch (error) {
-      console.error("[OpportunitiesProvider] Trigger sync error:", error);
-      // Fallback: re-fetch via GET
-      await fetchLiveFeed(false);
-    } finally {
-      setIsSyncing(false);
-    }
-  }, [fetchLiveFeed, mergeOpportunities]);
+    await fetchLiveFeed(true);
+  }, [fetchLiveFeed]);
 
   const totalOpportunitiesCount = useMemo(() => {
     return jobs.length + internships.length + events.length + programs.length + certifications.length;

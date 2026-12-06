@@ -2,40 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { footerLinkSections } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 
-function getRelativeTimeString(isoString: string): string {
-  try {
-    const date = new Date(isoString);
-    const diffMs = Date.now() - date.getTime();
-    const mins = Math.floor(diffMs / 60000);
-    if (mins < 1) return "just now";
-    if (mins < 60) return `${mins}m ago`;
-    const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return `${hrs}h ago`;
-    return `${Math.floor(hrs / 24)}d ago`;
-  } catch {
-    return "";
-  }
-}
-
 export function Footer() {
-  const [lastUpdated, setLastUpdated] = useState("");
   const [email, setEmail] = useState("");
   const [subStatus, setSubStatus] = useState<"idle" | "success" | "error">("idle");
-
-  useEffect(() => {
-    fetch("/api/scrape")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data?.stats?.lastScraped) setLastUpdated(getRelativeTimeString(data.stats.lastScraped));
-      })
-      .catch(() => {
-        setLastUpdated("recently updated");
-      });
-  }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,12 +112,6 @@ export function Footer() {
             <p className="text-sm text-text-secondary dark:text-dark-text-secondary">
               © 2024–{new Date().getFullYear()} Cloud Loop. Built for students, by students.
             </p>
-            {lastUpdated && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#C6F432]/10 text-[#C6F432]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C6F432] animate-pulse" />
-                Updated {lastUpdated}
-              </span>
-            )}
           </div>
 
           {/* Social links */}

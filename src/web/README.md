@@ -4,18 +4,19 @@
 
 ## Tech Stack
 
-- **Framework:** Next.js 14 (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
+- **Framework:** Next.js 16 (App Router)
+- **Language:** TypeScript & React 19
+- **Styling:** Tailwind CSS 4
 - **Animations:** Framer Motion
 - **Icons:** Lucide React
 - **Auth:** Clerk
+- **Database:** Supabase
 - **Theme:** next-themes (system-aware dark/light mode)
 
 ## Getting Started
 
 ```bash
-cd cloud-loop-app
+cd src/web
 npm install
 npm run dev
 ```
@@ -24,22 +25,22 @@ Open [http://localhost:3000](http://localhost:3000)
 
 ## Environment Variables
 
-Copy `.env.local` and fill in:
+Copy `.env.example` to `.env.local` and fill in:
 
 | Variable | Description |
 |---|---|
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
 | `CLERK_SECRET_KEY` | Clerk secret key |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key |
 | `NEXT_PUBLIC_APP_URL` | App URL (e.g. https://cloudloop.dev) |
 
 ## Deploy on Vercel
 
 1. Push to GitHub
-2. Import the `cloud-loop-app` folder in Vercel
-3. Add environment variables in Vercel dashboard:
-   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-   - `CLERK_SECRET_KEY`
-   - `NEXT_PUBLIC_APP_URL`
+2. Root `vercel.json` points to `src/web` automatically
+3. Add environment variables in Vercel dashboard
 4. Deploy
 
 ## Pages

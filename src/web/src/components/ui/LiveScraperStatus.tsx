@@ -18,7 +18,7 @@ export function LiveScraperStatus({ className }: { className?: string }) {
 
   const timeLabel = lastSynced
     ? `Synced ${lastSynced.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-    : "Live Auto-Sync Active";
+    : "Live Catalog";
 
   return (
     <div
@@ -45,7 +45,7 @@ export function LiveScraperStatus({ className }: { className?: string }) {
       <button
         onClick={handleSync}
         disabled={isSyncing}
-        title="Trigger live scraper re-sync"
+        title="Refresh live opportunities"
         className={cn(
           "ml-1 p-1 rounded-md transition-colors text-text-secondary hover:text-primary hover:bg-primary/10 cursor-pointer disabled:opacity-50",
           isSyncing && "text-primary animate-spin"

@@ -33,12 +33,12 @@ export default function GlobalError({
             >
               <RefreshCw size={16} /> Try Again
             </button>
-            <a
+            <Link
               href="/"
               style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.75rem 1.5rem", borderRadius: "9999px", border: "1.5px solid rgba(198,244,50,0.4)", color: "#C6F432", fontWeight: 600, textDecoration: "none", fontSize: "0.9rem" }}
             >
               <Home size={16} /> Go Home
-            </a>
+            </Link>
           </div>
         </div>
       </body>
