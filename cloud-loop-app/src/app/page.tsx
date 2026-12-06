@@ -172,7 +172,7 @@ export default function HomePage() {
             transition={{ duration: 0.6, delay: 0.16, ease: [0.32, 0.72, 0, 1] }}
             className="text-base sm:text-xl text-[#4E463D] max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            Google Cloud Arcade, MLSA, campus hackathons, paid internships, fresher jobs, and free verified certifications — organized for speed and clarity.
+            Google Cloud Arcade, Microsoft Student Ambassadors, IBM Z, Adobe, Naukri Campus, and HackerRank — plus hackathons, paid internships, fresher jobs, and free certifications.
           </motion.p>
 
           {/* CTAs with tactile spring hover & trailing circular glyph */}

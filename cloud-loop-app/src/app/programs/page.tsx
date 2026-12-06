@@ -7,8 +7,8 @@ import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { FilterGroup } from "@/components/ui/FilterGroup";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 
-const categories = ["All", "Cloud", "Ambassador", "Open Source", "AI/ML", "Technology", "Networking", "Community"];
-const difficulties = ["All", "Beginner", "Intermediate", "Advanced"];
+const categories = ["All", "Cloud", "Ambassador"];
+const difficulties = ["All", "Beginner"];
 const statuses = ["All", "Open", "Closed"];
 
 export default function ProgramsPage() {
@@ -48,7 +48,7 @@ export default function ProgramsPage() {
             Student Programs
           </h1>
           <p className="text-[#4E463D] max-w-xl">
-            Ambassador programs, fellowships, and open source cohorts from Google, Microsoft, GitHub, AWS, and more.
+            Curated ambassador and cloud learning programs from Google, Microsoft, IBM Z, Adobe, Naukri Campus, and HackerRank.
           </p>
         </div>
 
