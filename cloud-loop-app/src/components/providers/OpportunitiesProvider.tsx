@@ -5,14 +5,12 @@ import { jobs as initialJobs, Job } from "@/features/jobs";
 import { internships as initialInternships, Internship } from "@/features/internships";
 import { events as initialEvents, Event } from "@/features/events";
 import { programs as initialPrograms, Program } from "@/features/programs";
-import { certifications as initialCertifications, Certification } from "@/features/certifications";
 
 export interface CatalogStats {
   totalJobs?: number;
   totalInternships?: number;
   totalEvents?: number;
   totalPrograms?: number;
-  totalCertifications?: number;
 }
 
 interface OpportunitiesContextValue {
@@ -20,7 +18,6 @@ interface OpportunitiesContextValue {
   internships: Internship[];
   events: Event[];
   programs: Program[];
-  certifications: Certification[];
   stats: CatalogStats | null;
   isSyncing: boolean;
   lastSynced: Date | null;
@@ -39,7 +36,6 @@ export function OpportunitiesProvider({ children }: { children: React.ReactNode 
   const [internships, setInternships] = useState<Internship[]>(initialInternships);
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const [programs, setPrograms] = useState<Program[]>(initialPrograms);
-  const [certifications] = useState<Certification[]>(initialCertifications);
   const [stats, setStats] = useState<CatalogStats | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSynced, setLastSynced] = useState<Date | null>(null);
@@ -83,7 +79,6 @@ export function OpportunitiesProvider({ children }: { children: React.ReactNode 
           totalInternships: data.counts.internships,
           totalEvents: data.counts.events,
           totalPrograms: data.counts.programs,
-          totalCertifications: data.counts.certifications,
         });
       }
       setLastSynced(new Date());
@@ -116,8 +111,8 @@ export function OpportunitiesProvider({ children }: { children: React.ReactNode 
   }, [fetchLiveFeed]);
 
   const totalOpportunitiesCount = useMemo(() => {
-    return jobs.length + internships.length + events.length + programs.length + certifications.length;
-  }, [jobs.length, internships.length, events.length, programs.length, certifications.length]);
+    return jobs.length + internships.length + events.length + programs.length;
+  }, [jobs.length, internships.length, events.length, programs.length]);
 
   const getJobBySlug = useCallback((slug: string) => {
     return jobs.find((j) => j.slug === slug || j.id === slug);
@@ -140,7 +135,6 @@ export function OpportunitiesProvider({ children }: { children: React.ReactNode 
     internships,
     events,
     programs,
-    certifications,
     stats,
     isSyncing,
     lastSynced,
@@ -155,7 +149,6 @@ export function OpportunitiesProvider({ children }: { children: React.ReactNode 
     internships,
     events,
     programs,
-    certifications,
     stats,
     isSyncing,
     lastSynced,

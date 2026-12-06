@@ -12,10 +12,10 @@ import { ProgramCard } from "@/features/programs";
 import { EventCard } from "@/features/events";
 import { InternshipCard } from "@/features/internships";
 import { JobCard } from "@/features/jobs";
-import { CertificationCard } from "@/features/certifications";
+import { benefitGroups } from "@/features/insider/data/benefits";
 import { successStories, categories, faqs } from "@/features/community";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
-import { RevealOnScroll, ParallaxLayer } from "@/components/ui/MotionPrimitives";
+import { RevealOnScroll, ParallaxLayer, Tilt3DCard } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +30,7 @@ const iconMap: Record<string, React.ComponentType<{ size?: number; className?: s
 
 export default function HomePage() {
   const router = useRouter();
-  const { programs, events, internships, jobs, certifications, totalOpportunitiesCount } = useOpportunities();
+  const { programs, events, internships, jobs, totalOpportunitiesCount } = useOpportunities();
   const { showToast } = useToast();
 
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -47,7 +47,7 @@ export default function HomePage() {
     events: events.length,
     internships: internships.length,
     jobs: jobs.length,
-    certifications: certifications.length,
+    "gsf-insider": 48,
     community: 3,
   };
 
@@ -172,7 +172,7 @@ export default function HomePage() {
             transition={{ duration: 0.6, delay: 0.16, ease: [0.32, 0.72, 0, 1] }}
             className="text-base sm:text-xl text-[#4E463D] max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            Google Cloud Arcade, Microsoft Student Ambassadors, IBM Z, Adobe, Naukri Campus, and HackerRank — plus hackathons, paid internships, fresher jobs, and free certifications.
+            Google Cloud Arcade, Microsoft Student Ambassadors, IBM Z, Adobe, Naukri Campus, and HackerRank — plus hackathons, internships, jobs, and 48 GSF Insider perks.
           </motion.p>
 
           {/* CTAs with tactile spring hover & trailing circular glyph */}
@@ -439,33 +439,55 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── SECTION 6: CERTIFICATIONS (Victorian Engraved Filigree Honor Frames) ── */}
+      {/* ── SECTION 6: GSF INSIDER (Victorian Engraved Filigree Honor Frames) ── */}
       <section className="section-padding bg-[#EAE3D2] border-y-2 border-[#111111]">
         <div className="container-narrow">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
             <div>
               <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#D9541E] mb-2 block">
-                ◆ Guild of Verified Credentials ◆
+                ◆ GSF Insider • 2027 Student Vault ◆
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-black text-[#111111]">
-                Industry-Recognized Certificates
+                48 Student ID Benefits You Should Not Miss
               </h2>
               <p className="text-sm text-[#4E463D] mt-1.5 max-w-lg">
-                Zero-cost official skill badges from Google, Microsoft, AWS, Meta, and MongoDB.
+                Your student ID unlocks premium AI tools, cloud credits, developer packs, hardware pricing, and learning hubs.
               </p>
             </div>
             <Link
-              href="/certifications"
-              className="shrink-0 text-sm font-bold text-[#D9541E] hover:text-[#111111] transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto"
+              href="/gsf-insider"
+              className="btn-burnt px-5 py-2.5 rounded-full text-xs inline-flex items-center gap-1.5 self-start sm:self-auto"
             >
-              See all credentials <ArrowRight size={15} />
+              View All 48 Benefits <ArrowRight size={14} />
             </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {certifications.slice(0, 4).map((cert, i) => (
-              <RevealOnScroll key={cert.id} delay={i * 0.06}>
-                <CertificationCard cert={cert} variant="victorian" />
+            {benefitGroups.slice(0, 4).map((group, i) => (
+              <RevealOnScroll key={group.category} delay={i * 0.06}>
+                <Tilt3DCard className="h-full">
+                  <Link href="/gsf-insider" className="block h-full group">
+                    <div className="style-victorian p-5 h-full flex flex-col gap-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-2xl">{group.emoji}</span>
+                        <span className="style-pixel px-2 py-0.5 text-[10px] font-bold text-[#111111]">
+                          {group.items.length} Perks
+                        </span>
+                      </div>
+                      <h3 className="font-display font-bold text-base text-[#111111] group-hover:text-[#D9541E] transition-colors">
+                        {group.category}
+                      </h3>
+                      <p className="text-xs text-[#4E463D] flex-1 leading-relaxed">{group.tagline}</p>
+                      <ul className="space-y-1 text-xs font-mono text-[#111111] pt-2 border-t border-[#111111]/12">
+                        {group.items.slice(0, 3).map((b) => (
+                          <li key={b.id} className="truncate">
+                            • {b.title}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </Link>
+                </Tilt3DCard>
               </RevealOnScroll>
             ))}
           </div>

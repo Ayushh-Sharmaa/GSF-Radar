@@ -14,7 +14,7 @@ export const mainNavLinks: NavLink[] = [
   { label: "Events", href: "/events", description: "Hackathons, workshops & conferences" },
   { label: "Internships", href: "/internships", description: "Internship openings" },
   { label: "Jobs", href: "/jobs", description: "Fresher & entry-level positions" },
-  { label: "Certifications", href: "/certifications", description: "Industry-recognized certificates" },
+  { label: "GSF Insider", href: "/gsf-insider", description: "48 Student ID Benefits for 2027" },
   { label: "Community", href: "/community", description: "Connect with fellow students" },
 ];
 
@@ -24,7 +24,7 @@ export const footerLinkSections: Record<string, NavLink[]> = {
     { label: "Events", href: "/events" },
     { label: "Internships", href: "/internships" },
     { label: "Jobs", href: "/jobs" },
-    { label: "Certifications", href: "/certifications" },
+    { label: "GSF Insider", href: "/gsf-insider" },
   ],
   Platform: [
     { label: "Dashboard", href: "/dashboard" },

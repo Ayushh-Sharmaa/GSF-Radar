@@ -3,7 +3,6 @@ import { jobs } from "@/features/jobs";
 import { internships } from "@/features/internships";
 import { events } from "@/features/events";
 import { programs } from "@/features/programs";
-import { certifications } from "@/features/certifications";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -22,13 +21,7 @@ export async function GET(request: Request) {
       internships: internships.length,
       events: events.length,
       programs: programs.length,
-      certifications: certifications.length,
-      total:
-        jobs.length +
-        internships.length +
-        events.length +
-        programs.length +
-        certifications.length,
+      total: jobs.length + internships.length + events.length + programs.length,
     };
 
     if (type === "summary") {
@@ -110,10 +103,6 @@ export async function GET(request: Request) {
           ? filteredPrograms.slice((page - 1) * limit, page * limit)
           : filteredPrograms;
       responseData.totalPrograms = filteredPrograms.length;
-    }
-
-    if (type === "certifications" || type === "all") {
-      responseData.certifications = certifications;
     }
 
     return NextResponse.json(responseData);

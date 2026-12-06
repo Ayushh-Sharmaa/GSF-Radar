@@ -49,6 +49,6 @@ Copy `cloud-loop-app/.env.example` to `cloud-loop-app/.env.local` and configure:
 | `/events` | Hackathons, bootcamps, and conferences |
 | `/internships` | Paid internship openings with filters |
 | `/jobs` | Fresher and entry-level jobs |
-| `/certifications` | Industry-recognized certifications |
+| `/gsf-insider` | GSF Insider — 48 Student ID Benefits 2027 |
 | `/community` | Student community channels and FAQs |
 | `/dashboard` | Clerk-protected personal tracker and upcoming deadlines |

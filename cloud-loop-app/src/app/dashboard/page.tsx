@@ -25,7 +25,6 @@ export default function DashboardPage() {
     events: liveEvents,
     internships: liveInternships,
     jobs: liveJobs,
-    certifications: liveCertifications,
     totalOpportunitiesCount,
   } = useOpportunities();
 
@@ -80,15 +79,6 @@ export default function DashboardPage() {
         link: `/jobs/${j.slug}`,
         status: (localStorage.getItem(`status_${j.id}`) || "None") as DashboardItem["status"],
       })),
-      ...liveCertifications.map((c) => ({
-        id: c.id,
-        title: c.name,
-        type: "Certification",
-        deadline: "Ongoing",
-        slug: c.slug,
-        link: `/certifications`,
-        status: (localStorage.getItem(`status_${c.id}`) || "None") as DashboardItem["status"],
-      })),
     ];
 
     const saved = allItems.filter(
@@ -121,7 +111,7 @@ export default function DashboardPage() {
       review: reviewCount,
       total: totalOpportunitiesCount || allItems.length,
     });
-  }, [livePrograms, liveEvents, liveInternships, liveJobs, liveCertifications, totalOpportunitiesCount]);
+  }, [livePrograms, liveEvents, liveInternships, liveJobs, totalOpportunitiesCount]);
 
   useEffect(() => {
     const id = requestAnimationFrame(loadData);

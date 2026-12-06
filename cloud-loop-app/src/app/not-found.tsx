@@ -92,7 +92,7 @@ export default function NotFound() {
             { label: "Programs", href: "/programs" },
             { label: "Events", href: "/events" },
             { label: "Internships", href: "/internships" },
-            { label: "Certifications", href: "/certifications" },
+            { label: "GSF Insider", href: "/gsf-insider" },
             { label: "Community", href: "/community" },
           ].map((link) => (
             <Link

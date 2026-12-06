@@ -53,6 +53,6 @@ Copy `.env.example` to `.env.local` and fill in:
 | `/events` | Hackathons, bootcamps, conferences |
 | `/internships` | Internship listings with filters |
 | `/jobs` | Entry-level jobs with category tabs |
-| `/certifications` | Industry certifications (Google, AWS, Microsoft…) |
+| `/gsf-insider` | 48 Student ID Benefits 2027 checklist (GSF Insider) |
 | `/community` | WhatsApp & LinkedIn community channels and leaderboard |
 | `/dashboard` | User dashboard (Clerk-protected) |

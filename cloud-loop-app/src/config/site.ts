@@ -7,7 +7,7 @@ export const siteConfig = {
   name: "GSF RADAR",
   tagline: "Discover Every Student Opportunity. One Platform.",
   description:
-    "GSF RADAR is the single editorial discovery platform where students find curated programs, hackathons, internships, fresher jobs, and free certifications.",
+    "GSF RADAR is the single editorial discovery platform where students find curated programs, hackathons, internships, jobs, and GSF Insider perks.",
   url: process.env.NEXT_PUBLIC_APP_URL || "https://cloud-loop.vercel.app",
   ogImage: "/gsf-radar-logo.jpg",
   keywords: [
@@ -19,7 +19,8 @@ export const siteConfig = {
     "Google Cloud Arcade",
     "GSoC",
     "MLSA",
-    "certifications",
+    "GSF Insider",
+    "student benefits",
     "campus programs",
     "fresher jobs",
     "India",

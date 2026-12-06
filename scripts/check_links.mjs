@@ -19,7 +19,7 @@ const validRoutes = new Set([
   "/internships",
   "/events",
   "/programs",
-  "/certifications",
+  "/gsf-insider",
   "/community",
   "/sign-in",
   "/sign-up",

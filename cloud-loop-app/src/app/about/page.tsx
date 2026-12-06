@@ -37,7 +37,7 @@ export default function AboutPage() {
           <section className="style-editorial-card p-6 sm:p-8">
             <h2 className="font-display text-2xl font-bold text-[#111111] mb-3">The Solution</h2>
             <p className="text-[#4E463D] leading-relaxed">
-              GSF RADAR curates <strong className="text-[#D9541E]">programs, hackathons, internships, fresher jobs, and free certifications</strong> into one unified platform with personal status tracking and deadline visibility.
+              GSF RADAR curates <strong className="text-[#D9541E]">programs, hackathons, internships, fresher jobs, and GSF Insider student benefits</strong> into one unified platform with personal status tracking and deadline visibility.
             </p>
           </section>
 

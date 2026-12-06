@@ -3,7 +3,6 @@ import { programs } from "@/features/programs";
 import { events } from "@/features/events";
 import { internships } from "@/features/internships";
 import { jobs } from "@/features/jobs";
-import { certifications } from "@/features/certifications";
 import { siteConfig } from "@/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -15,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/events`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/internships`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/jobs`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/certifications`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/gsf-insider`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/community`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/dashboard`, lastModified: new Date(), changeFrequency: "daily", priority: 0.7 },
     { url: `${base}/about`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
@@ -51,9 +50,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "weekly",
     priority: 0.7,
   }));
-
-  const certCount = certifications.length;
-  if (certCount === 0) return staticRoutes;
 
   return [...staticRoutes, ...programRoutes, ...eventRoutes, ...internshipRoutes, ...jobRoutes];
 }

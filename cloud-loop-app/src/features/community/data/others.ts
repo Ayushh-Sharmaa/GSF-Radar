@@ -33,7 +33,7 @@ export const categories = [
   { id: "events", href: "/events", name: "Events", icon: "Calendar", description: "Hackathons, workshops & summits" },
   { id: "internships", href: "/internships", name: "Internships", icon: "Briefcase", description: "Paid & remote internship roles" },
   { id: "jobs", href: "/jobs", name: "Jobs", icon: "Building2", description: "Full-time campus & fresher jobs" },
-  { id: "certifications", href: "/certifications", name: "Certifications", icon: "BadgeCheck", description: "Free verified credentials" },
+  { id: "gsf-insider", href: "/gsf-insider", name: "GSF Insider", icon: "BadgeCheck", description: "48 Student ID Benefits 2027" },
   { id: "community", href: "/community", name: "Community", icon: "Users", description: "Student channels & leaderboard" },
 ];
 
@@ -48,7 +48,7 @@ export const faqs = [
   },
   {
     q: "Do I need an account to browse listings?",
-    a: "No — you can explore all programs, events, internships, jobs, and certifications without signing up. Creating a free account unlocks cloud dashboard syncing.",
+    a: "No — you can explore all programs, events, internships, jobs, and GSF Insider perks without signing up. Creating a free account unlocks cloud dashboard syncing.",
   },
   {
     q: "Can I submit an opportunity that is not listed?",
@@ -56,6 +56,6 @@ export const faqs = [
   },
   {
     q: "Which organizations are covered?",
-    a: "We feature programs, internships, hackathons, and certifications from Google, Microsoft, Amazon, Meta, GitHub, Red Hat, MongoDB, Unstop, and many more.",
+    a: "We feature programs, internships, hackathons, and student perks from Google, Microsoft, IBM, Adobe, AWS, GitHub, Figma, JetBrains, Unstop, and many more.",
   },
 ];
