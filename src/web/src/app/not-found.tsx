@@ -8,7 +8,7 @@ export default function NotFound() {
   const router = useRouter();
 
   return (
-    <div className="min-h-[100dvh] bg-[#F3EEE3] ds-swiss flex items-center justify-center px-4 py-24 relative overflow-hidden">
+    <div className="min-h-[100dvh] bg-[#F3EEE3] style-swiss style-aurora flex items-center justify-center px-4 py-24 relative overflow-hidden">
       {/* Warm Burnt-Orange Aurora ambient highlight */}
       <div
         className="absolute inset-0 pointer-events-none"

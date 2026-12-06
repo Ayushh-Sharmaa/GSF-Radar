@@ -49,7 +49,18 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t-2 border-[#111111] bg-[#EAE3D2] text-[#111111]">
+    <footer className="relative border-t-2 border-[#111111] bg-[#EAE3D2] text-[#111111]">
+      {/* Vector Art Wave Accent Top Strip */}
+      <div className="w-full overflow-hidden leading-none bg-[#F3EEE3]" aria-hidden="true">
+        <svg viewBox="0 0 1440 36" fill="none" className="w-full h-7 block" preserveAspectRatio="none">
+          <path
+            d="M0 36V18C180 4 360 32 540 18C720 4 900 32 1080 18C1260 4 1350 22 1440 14V36H0Z"
+            fill="#EAE3D2"
+            stroke="#111111"
+            strokeWidth="2"
+          />
+        </svg>
+      </div>
       <div className="container-narrow py-14 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8">
           {/* Brand + Newsletter */}

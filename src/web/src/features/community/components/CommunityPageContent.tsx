@@ -150,7 +150,7 @@ export function CommunityPageContent() {
           </div>
         </div>
 
-        <div className="ds-victorian p-8 sm:p-10 rounded-2xl text-center">
+        <div className="style-victorian p-8 sm:p-10 text-center">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] mb-3">
             Be a Cloud Loop Campus Ambassador
           </h2>

@@ -11,7 +11,15 @@ import { cn, getDeadlineLabel, getStatusColor, getDifficultyColor } from "@/lib/
 import { Program } from "../types/Program";
 import { useState, useEffect } from "react";
 
-export function ProgramCard({ program, featured = false }: { program: Program; featured?: boolean }) {
+export function ProgramCard({
+  program,
+  featured = false,
+  variant = "editorial",
+}: {
+  program: Program;
+  featured?: boolean;
+  variant?: "editorial" | "collage";
+}) {
   const { isSignedIn } = useAuth();
   const { showToast } = useToast();
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -49,8 +57,9 @@ export function ProgramCard({ program, featured = false }: { program: Program; f
       <Link href={`/programs/${program.slug}`} className="block h-full">
         <div
           className={cn(
-            "card-base p-5 h-full flex flex-col gap-4 cursor-pointer",
-            featured && "border-2 border-[#111111] shadow-[4px_4px_0_#D9541E]"
+            "p-5 h-full flex flex-col gap-4 cursor-pointer",
+            variant === "collage" ? "style-collage" : "style-editorial-card",
+            featured && variant !== "collage" && "border-2 border-[#111111] shadow-[4px_4px_0_#D9541E]"
           )}
         >
           {/* Header */}

@@ -169,9 +169,9 @@ export default function DashboardPage() {
           ].map((stat) => {
             const Icon = stat.icon;
             return (
-              <div key={stat.label} className="card-base p-5">
+              <div key={stat.label} className="style-pixel p-5">
                 <Icon size={20} className="text-[#D9541E]" />
-                <p className="font-display text-2xl font-black text-[#111111] mt-2">{stat.value}</p>
+                <p className="font-mono text-2xl font-black text-[#111111] mt-2">{stat.value}</p>
                 <p className="text-xs font-mono text-[#4E463D] mt-0.5">{stat.label}</p>
               </div>
             );
@@ -258,7 +258,7 @@ export default function DashboardPage() {
               <div className="space-y-3">
                 {deadlines.map((d, i) => (
                   <Link key={i} href={d.link} className="block">
-                    <div className="card-base p-4">
+                    <div className="style-futuristic-card p-4">
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <p className="font-bold text-xs text-[#111111] truncate">{d.title}</p>
                         <span

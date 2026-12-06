@@ -2,7 +2,7 @@
 @import "../styles/tokens.css";
 
 /* ═══════════════════════════════════════════════════════════════════════
-   CLOUD LOOP — EDITORIAL LUXURY THEME
+   CLOUD LOOP — 20-STYLE INTEGRATED EDITORIAL DESIGN SYSTEM
    Unified Palette: Cream #F3EEE3 | Ink Black #111111 | Burnt Orange #D9541E
    ═══════════════════════════════════════════════════════════════════════ */
 
@@ -16,7 +16,7 @@
   --color-burnt:          #D9541E;
   --color-burnt-deep:     #B54012;
 
-  /* ── Semantic Aliases (unified cream + ink + burnt orange) ── */
+  /* ── Semantic Aliases ── */
   --color-background:       #F3EEE3;
   --color-background-alt:   #EAE3D2;
   --color-card-surface:     #FAF6ED;
@@ -79,14 +79,14 @@
     position: relative;
   }
 
-  /* Subtle tactile paper grain overlay (fixed, zero scroll repaint) */
+  /* Subtle tactile editorial grain overlay */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 45;
-    opacity: 0.032;
+    opacity: 0.028;
     background-image: radial-gradient(#111111 0.75px, transparent 0.75px);
     background-size: 14px 14px;
   }
@@ -122,20 +122,42 @@
   }
 
   .section-padding {
-    padding-top: 4.5rem;
-    padding-bottom: 4.5rem;
+    padding-top: 4.25rem;
+    padding-bottom: 4.25rem;
   }
 
   @media (min-width: 768px) {
     .section-padding {
-      padding-top: 6rem;
-      padding-bottom: 6rem;
+      padding-top: 5.5rem;
+      padding-bottom: 5.5rem;
     }
   }
 
   .font-display { font-family: var(--font-display); }
   .font-script  { font-family: var(--font-script); }
   .font-mono    { font-family: var(--font-mono); }
+
+  /* ── Kinetic Animations ── */
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes floatSoft {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-7px); }
+  }
+  @keyframes auroraPulse {
+    0%, 100% { opacity: 0.85; transform: scale(1); }
+    50%      { opacity: 1; transform: scale(1.04); }
+  }
+  @keyframes scanMove {
+    0%   { background-position: 0 0; }
+    100% { background-position: 0 24px; }
+  }
+
+  .animate-spin-slow   { animation: spinSlow 28s linear infinite; }
+  .animate-float-soft  { animation: floatSoft 5.5s ease-in-out infinite; }
+  .animate-aurora      { animation: auroraPulse 9s ease-in-out infinite; }
 
   /* ── Editorial Burnt Gradient Text ── */
   .text-gradient {
@@ -145,14 +167,14 @@
     background-clip: text;
   }
 
-  /* ── Primary & Secondary Interactive Buttons ── */
+  /* ── Primary & Secondary Interactive Buttons (micro-interactions) ── */
   .btn-gradient {
     background: #111111;
     color: #F3EEE3;
     font-weight: 700;
     border: 1.5px solid #111111;
     box-shadow: 0 4px 0 #D9541E;
-    transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.25s ease;
+    transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.24s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.24s ease, color 0.2s ease;
   }
   .btn-gradient:hover {
     background: #D9541E;
@@ -162,7 +184,7 @@
     box-shadow: 0 6px 0 #111111;
   }
   .btn-gradient:active {
-    transform: translateY(1px) scale(0.98);
+    transform: translateY(1px) scale(0.97);
     box-shadow: 0 2px 0 #111111;
   }
 
@@ -172,24 +194,25 @@
     font-weight: 700;
     border: 2px solid #111111;
     box-shadow: 3px 3px 0 #111111;
-    transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.24s cubic-bezier(0.32, 0.72, 0, 1);
   }
   .btn-burnt:hover {
     transform: translate(-2px, -2px);
     box-shadow: 5px 5px 0 #111111;
   }
   .btn-burnt:active {
-    transform: translate(1px, 1px) scale(0.98);
+    transform: translate(1px, 1px) scale(0.97);
+    box-shadow: 1px 1px 0 #111111;
   }
 
-  /* ── Adaptive Card Base driven by active 20-style tokens ── */
+  /* ── Base Editorial Card ── */
   .card-base {
     background: var(--ds-card-bg);
     border: var(--ds-border);
     border-radius: var(--ds-radius);
     color: #111111;
     box-shadow: var(--ds-shadow);
-    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.35s cubic-bezier(0.32, 0.72, 0, 1), border-color 0.25s ease;
+    transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.32s cubic-bezier(0.32, 0.72, 0, 1), border-color 0.25s ease;
   }
   .card-base:hover {
     transform: translateY(-4px);
@@ -197,151 +220,312 @@
     border-color: #D9541E;
   }
 
-  /* ── Double-Bezel Shell ── */
-  .bezel-outer {
-    background: rgba(17, 17, 17, 0.04);
-    border: 1px solid rgba(17, 17, 17, 0.12);
-    padding: 0.375rem;
-    border-radius: 1.5rem;
-  }
-  .bezel-inner {
+  /* ═══════════════════════════════════════════════════════════════════════
+     ALL 20 PORTION-BY-PORTION DESIGN STYLES (Cream / Ink / Burnt Orange)
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  /* 1. MINIMALISM — Whisper-quiet hairline spacing & ultra-clean prose/FAQ */
+  .style-minimal, .ds-minimal {
     background: #FAF6ED;
-    border: 1px solid rgba(17, 17, 17, 0.10);
-    border-radius: calc(1.5rem - 0.375rem);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(17, 17, 17, 0.13);
+    border-radius: 12px;
+    box-shadow: none;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+  .style-minimal:hover, .ds-minimal:hover {
+    border-color: #111111;
+    transform: translateY(-2px);
   }
 
-  /* ── 20 Style Intrinsic Surface Helpers (usable directly across sections) ── */
-
-  /* 1. Minimalism */
-  .ds-minimal {
-    border: 1px solid rgba(17, 17, 17, 0.12);
-    background: #F3EEE3;
-    border-radius: 10px;
-  }
-  /* 2. Maximalism */
-  .ds-maximal {
+  /* 2. MAXIMALISM — Triple-layered bold frames, rich stamp accents */
+  .style-maximal, .ds-maximal {
+    background: #FAF6ED;
     border: 3px solid #111111;
-    box-shadow: 6px 6px 0 #D9541E, 11px 11px 0 #111111;
-    background: #FAF6ED;
+    border-radius: 24px;
+    box-shadow: 6px 6px 0 #D9541E, 12px 12px 0 #111111;
+    background-image: radial-gradient(circle at 92% 12%, rgba(217, 84, 30, 0.12) 0%, transparent 40%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.3s ease;
   }
-  /* 3. Futuristic HUD */
-  .ds-futuristic {
+  .style-maximal:hover, .ds-maximal:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 #D9541E, 15px 15px 0 #111111;
+  }
+
+  /* 3. FUTURISTIC — HUD precision blueprint & telemetry corner reticles */
+  .style-futuristic, .ds-futuristic {
     position: relative;
-    border: 1.5px solid #111111;
-    background: #FAF6ED;
+    background-color: #F7F2E7;
     background-image:
-      linear-gradient(rgba(217, 84, 30, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(217, 84, 30, 0.06) 1px, transparent 1px);
-    background-size: 24px 24px;
+      linear-gradient(rgba(217, 84, 30, 0.065) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(217, 84, 30, 0.065) 1px, transparent 1px);
+    background-size: 28px 28px;
+    border-top: 1.5px solid #111111;
+    border-bottom: 1.5px solid #111111;
   }
-  /* 5. Collage Art */
-  .ds-collage {
-    border: 2px solid #111111;
+  .style-futuristic-card {
     background: #FAF6ED;
-    box-shadow: 5px 6px 0 rgba(17, 17, 17, 0.85);
-  }
-  /* 6. Retro Analog */
-  .ds-retro {
-    border: 2px solid #111111;
-    background: #EDE4D0;
-    box-shadow: 4px 4px 0 #D9541E;
-  }
-  /* 7. Cyberpunk Scanline */
-  .ds-cyberpunk {
+    border: 1.5px solid #111111;
+    border-radius: 8px;
+    box-shadow: inset 0 1px 0 rgba(217, 84, 30, 0.3), 0 4px 16px rgba(17, 17, 17, 0.06);
     position: relative;
-    border: 2px solid #D9541E;
-    box-shadow: -3px 3px 0 #111111;
+  }
+  .style-futuristic-card::before,
+  .style-futuristic-card::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: #D9541E;
+    border-style: solid;
+    pointer-events: none;
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+  .style-futuristic-card::before {
+    top: -1px;
+    left: -1px;
+    border-width: 2.5px 0 0 2.5px;
+  }
+  .style-futuristic-card::after {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 2.5px 2.5px 0;
+  }
+  .style-futuristic-card:hover::before,
+  .style-futuristic-card:hover::after {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* 4. VECTOR ART — Crisp flat ink strokes with geometric shadows */
+  .style-vector {
+    background: #FAF6ED;
+    border: 2px solid #111111;
+    border-radius: 20px;
+    box-shadow: 0 4px 0 #111111;
+  }
+
+  /* 5. COLLAGE ART — Cut-paper tilted stack that locks crisp on hover */
+  .style-collage, .ds-collage {
+    background: #FAF6ED;
+    border: 2px solid #111111;
+    border-radius: 6px;
+    box-shadow: 5px 6px 0 rgba(17, 17, 17, 0.9);
+    position: relative;
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.35s ease;
+  }
+  @media (min-width: 768px) {
+    .collage-tilt-left  { transform: rotate(-0.85deg); }
+    .collage-tilt-right { transform: rotate(0.85deg); }
+    .collage-tilt-left:hover,
+    .collage-tilt-right:hover {
+      transform: rotate(0deg) translateY(-5px);
+      box-shadow: 8px 10px 0 #D9541E;
+    }
+  }
+  .collage-tape {
+    position: relative;
+  }
+  .collage-tape::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 58px;
+    height: 14px;
+    background: rgba(217, 84, 30, 0.38);
+    border: 1px solid rgba(17, 17, 17, 0.35);
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  /* 6. RETRO — Warm aged cream #EDE4D0 + Burnt Orange analog offset */
+  .style-retro, .ds-retro {
+    background: #EDE4D0;
+    border: 2px solid #111111;
+    border-radius: 12px;
+    box-shadow: 5px 5px 0 #D9541E;
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.28s ease;
+  }
+  .style-retro:hover, .ds-retro:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 #111111;
+  }
+
+  /* 7. CYBERPUNK — Chamfered edge notation + subtle horizontal scanlines */
+  .style-cyberpunk, .ds-cyberpunk {
+    position: relative;
+    background-color: #FAF6ED;
+    border: 2px solid #111111;
+    border-left: 5px solid #D9541E;
+    border-radius: 2px 14px 2px 14px;
+    box-shadow: -3px 3px 0 #111111, 3px -3px 0 rgba(217, 84, 30, 0.45);
     background-image: repeating-linear-gradient(
       0deg,
       transparent,
-      transparent 3px,
-      rgba(217, 84, 30, 0.04) 3px,
-      rgba(217, 84, 30, 0.04) 4px
+      transparent 4px,
+      rgba(217, 84, 30, 0.035) 4px,
+      rgba(217, 84, 30, 0.035) 5px
     );
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
   }
-  /* 8. Pop Art Halftone */
-  .ds-popart {
+  .style-cyberpunk:hover, .ds-cyberpunk:hover {
+    transform: translateY(-4px);
+    box-shadow: -5px 5px 0 #D9541E, 4px -4px 0 #111111;
+  }
+
+  /* 8. POP ART — Burnt Orange Ben-Day halftone dot field + comic hard outline */
+  .style-popart, .ds-popart {
     border: 3px solid #111111;
+    border-radius: 16px;
     box-shadow: 5px 5px 0 #111111;
     background-color: #FAF6ED;
-    background-image: radial-gradient(rgba(217, 84, 30, 0.22) 1.5px, transparent 1.5px);
-    background-size: 12px 12px;
+    background-image: radial-gradient(rgba(217, 84, 30, 0.24) 1.6px, transparent 1.6px);
+    background-size: 13px 13px;
   }
-  /* 9. Glassmorphism */
-  .glass, .ds-glass {
-    background: rgba(243, 238, 227, 0.82);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border-bottom: 1px solid rgba(17, 17, 17, 0.10);
+
+  /* 9. GLASSMORPHISM — Frosted cream glass pane + specular border reflection */
+  .glass, .style-glass, .ds-glass {
+    background: rgba(243, 238, 227, 0.78);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1px solid rgba(17, 17, 17, 0.12);
+    box-shadow: 0 8px 28px rgba(17, 17, 17, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   }
-  /* 10. Clay Style */
-  .ds-clay {
+
+  /* 10. CLAY STYLE — Pillowy soft claymorphism on search shells & controls */
+  .style-clay, .ds-clay {
     border-radius: 26px;
     background: #F5EFE2;
-    box-shadow: 8px 8px 18px rgba(17, 17, 17, 0.09), -6px -6px 14px rgba(255, 255, 255, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      9px 9px 18px rgba(17, 17, 17, 0.10),
+      -7px -7px 16px rgba(255, 255, 255, 0.90),
+      inset 0 2px 4px rgba(255, 255, 255, 0.95);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
   }
-  /* 11. Pixel Art */
-  .ds-pixel {
-    border-radius: 0;
+  .style-clay:active {
+    transform: scale(0.99);
+    box-shadow:
+      4px 4px 10px rgba(17, 17, 17, 0.10),
+      inset 3px 3px 8px rgba(17, 17, 17, 0.06);
+  }
+
+  /* 11. PIXEL ART — Crisp 0px radius arcade counters & stepped ink shadows */
+  .style-pixel, .ds-pixel {
+    border-radius: 0px;
     border: 2.5px solid #111111;
-    box-shadow: 3px 3px 0 #D9541E;
+    background: #FAF6ED;
+    box-shadow: 3px 3px 0 #111111, 6px 6px 0 #D9541E;
     font-family: var(--font-mono);
+    transition: transform 0.18s steps(3), box-shadow 0.18s steps(3);
   }
-  /* 12. Editorial */
-  .ds-editorial {
+  .style-pixel:hover, .ds-pixel:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 #D9541E, 8px 8px 0 #111111;
+  }
+
+  /* 12. EDITORIAL — Newspaper masthead top rule + refined publication polish */
+  .style-editorial, .ds-editorial {
     border-top: 3px solid #D9541E;
     border-bottom: 1.5px solid #111111;
   }
-  /* 13. Y2K Metallic Pill */
-  .ds-y2k {
-    background: linear-gradient(135deg, #FAF6ED 0%, #F0D9C8 50%, #D9541E 100%);
-    border: 1.5px solid #111111;
+  .style-editorial-card {
+    background: #FAF6ED;
+    border: 1px solid #111111;
+    border-top: 4px solid #D9541E;
+    border-radius: 4px;
+    box-shadow: 0 2px 0 #111111;
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+  }
+  .style-editorial-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 7px 0 #D9541E;
+  }
+
+  /* 13. Y2K — Specular chrome-cream & burnt orange metallic pill sheen */
+  .style-y2k, .ds-y2k {
+    background: linear-gradient(135deg, #FAF6ED 0%, #F0D9C8 48%, #D9541E 100%);
+    border: 2px solid #111111;
     border-radius: 9999px;
     color: #111111;
     font-weight: 800;
+    box-shadow: 3px 3px 0 #111111, inset 0 2px 3px rgba(255, 255, 255, 0.85);
   }
-  /* 14. Swiss Grid */
-  .ds-swiss {
+
+  /* 14. SWISS DESIGN — Mathematical structural coordinate grid & crisp rules */
+  .style-swiss, .ds-swiss {
     background-image:
-      linear-gradient(rgba(17, 17, 17, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
-    background-size: 40px 40px;
+      linear-gradient(rgba(17, 17, 17, 0.048) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17, 17, 17, 0.048) 1px, transparent 1px);
+    background-size: 44px 44px;
   }
-  /* 15. Surreal Organic */
-  .ds-surreal {
+
+  /* 15. SURREAL DESIGN — Asymmetric fluid radii + dreamlike levitation on hover */
+  .style-surreal, .ds-surreal {
     border-radius: 28px 8px 28px 8px;
     border: 1.5px solid #D9541E;
+    background: #FAF5EB;
+    box-shadow: 0 10px 26px -10px rgba(217, 84, 30, 0.24);
+    transition: border-radius 0.4s cubic-bezier(0.32, 0.72, 0, 1), transform 0.35s ease, box-shadow 0.35s ease;
   }
-  /* 16. Bohemian Stitch */
-  .ds-bohemian {
+  .style-surreal:hover, .ds-surreal:hover {
+    border-radius: 8px 28px 8px 28px;
+    transform: translateY(-5px) scale(1.015);
+    box-shadow: 0 18px 34px -8px rgba(17, 17, 17, 0.20);
+  }
+
+  /* 16. BOHEMIAN — Warm artisanal terracotta dashed stitch borders */
+  .style-bohemian, .ds-bohemian {
     border: 2px dashed #D9541E;
-    border-radius: 20px;
-    background: #EFE7D6;
-  }
-  /* 17. Victorian Ornate */
-  .ds-victorian {
-    border: 4px double #111111;
-    box-shadow: inset 0 0 0 1px rgba(217, 84, 30, 0.35);
+    border-radius: 22px;
     background: #FAF6ED;
+    box-shadow: 0 6px 20px rgba(17, 17, 17, 0.06);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.25s ease;
   }
-  /* 18. Graffiti Stencil Tag */
-  .ds-graffiti {
+  .style-bohemian:hover, .ds-bohemian:hover {
+    border-color: #111111;
+    transform: translateY(-4px);
+    box-shadow: 5px 5px 0 #111111;
+  }
+
+  /* 17. VICTORIAN STYLE — Double-engraved heritage border & heirloom filigree */
+  .style-victorian, .ds-victorian {
+    border: 4px double #111111;
+    border-radius: 10px;
+    background: #FAF6ED;
+    box-shadow: inset 0 0 0 2px rgba(217, 84, 30, 0.26), 0 6px 18px rgba(17, 17, 17, 0.08);
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  .style-victorian:hover, .ds-victorian:hover {
+    transform: translateY(-3px);
+    box-shadow: inset 0 0 0 2px #D9541E, 0 12px 26px rgba(17, 17, 17, 0.14);
+  }
+
+  /* 18. GRAFFITI — Rotated street-stencil Burnt Orange sticker tag */
+  .style-graffiti, .ds-graffiti {
     border: 2.5px solid #111111;
     background: #D9541E;
     color: #111111;
     font-weight: 900;
-    transform: rotate(-1.5deg);
+    transform: rotate(-1.8deg);
     box-shadow: 3px 3px 0 #111111;
+    transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.22s ease;
   }
-  /* 19. Aurora Warm Wash */
-  .aurora-bg {
+  .style-graffiti:hover, .ds-graffiti:hover {
+    transform: rotate(1deg) scale(1.04);
+    box-shadow: 4px 4px 0 #111111;
+  }
+
+  /* 19. AURORA — Soft multi-stop radial Burnt Orange wash */
+  .aurora-bg, .style-aurora {
     background:
-      radial-gradient(ellipse 85% 65% at 15% 5%, rgba(217, 84, 30, 0.16) 0%, transparent 55%),
-      radial-gradient(ellipse 65% 55% at 85% 25%, rgba(217, 84, 30, 0.10) 0%, transparent 55%),
+      radial-gradient(ellipse 85% 60% at 14% 8%, rgba(217, 84, 30, 0.18) 0%, transparent 55%),
+      radial-gradient(ellipse 65% 50% at 86% 24%, rgba(217, 84, 30, 0.11) 0%, transparent 55%),
       radial-gradient(ellipse 75% 55% at 50% 95%, rgba(17, 17, 17, 0.04) 0%, transparent 60%);
   }
-  /* 20. Handwritten Underline */
+
+  /* 20. HANDWRITTEN — Script accents + expressive ink-orange brush underline */
   .handwritten-underline {
     position: relative;
     display: inline-block;
@@ -358,12 +542,25 @@
     transform: rotate(-1deg);
   }
 
+  /* ── Double-Bezel Shell ── */
+  .bezel-outer {
+    background: rgba(17, 17, 17, 0.04);
+    border: 1px solid rgba(17, 17, 17, 0.12);
+    padding: 0.4rem;
+    border-radius: 1.75rem;
+  }
+  .bezel-inner {
+    background: #FAF6ED;
+    border: 1px solid rgba(17, 17, 17, 0.10);
+    border-radius: calc(1.75rem - 0.4rem);
+  }
+
   .bg-gradient-hero { background: var(--background-image-gradient-hero); }
   .bg-gradient-brand { background: var(--background-image-gradient-brand); }
   .bg-gradient-card { background: var(--background-image-gradient-card); }
   .rounded-pill { border-radius: 9999px; }
 
-  /* ── Toast notification base (Cream / Ink / Burnt Orange) ── */
+  /* ── Toast Notification (Cream / Ink / Burnt Orange) ── */
   .toast {
     position: fixed;
     bottom: 1.5rem;

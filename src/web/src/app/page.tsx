@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight, Search, Sparkles, Zap, Globe, Briefcase, Award, Building2,
-  BadgeCheck, Users, ChevronDown, Quote, Palette, CheckCircle2, AlertCircle
+  BadgeCheck, Users, ChevronDown, Quote, CheckCircle2, AlertCircle, Terminal
 } from "lucide-react";
 import { ProgramCard } from "@/features/programs";
 import { EventCard } from "@/features/events";
@@ -14,7 +15,6 @@ import { JobCard } from "@/features/jobs";
 import { CertificationCard } from "@/features/certifications";
 import { successStories, categories, faqs } from "@/features/community";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
-import { DESIGN_STYLES, useDesignStyle } from "@/components/providers/DesignStyleProvider";
 import { RevealOnScroll, ParallaxLayer } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
 import { cn } from "@/lib/utils";
@@ -29,11 +29,11 @@ const iconMap: Record<string, React.ComponentType<{ size?: number; className?: s
 };
 
 export default function HomePage() {
+  const router = useRouter();
   const { programs, events, internships, jobs, certifications, totalOpportunitiesCount } = useOpportunities();
-  const { style, setStyle, setStudioOpen } = useDesignStyle();
   const { showToast } = useToast();
 
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterState, setNewsletterState] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -58,7 +58,7 @@ export default function HomePage() {
       showToast("Enter a keyword such as Python, Cloud, or Intern to search.", "error");
       return;
     }
-    window.location.href = `/jobs?search=${encodeURIComponent(q)}`;
+    router.push(`/jobs?search=${encodeURIComponent(q)}`);
   };
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
@@ -95,73 +95,92 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#F3EEE3] text-[#111111]">
-      {/* ── HERO (Editorial + Aurora + Parallax + Vector Art + Swiss Grid) ── */}
-      <section className="relative min-h-[92dvh] flex flex-col items-center justify-center text-center px-4 pt-28 pb-16 overflow-hidden bg-[#F3EEE3] ds-swiss aurora-bg">
-        {/* Parallax Burnt Orange Floating Vector Orbs */}
-        <ParallaxLayer offset={50} className="pointer-events-none absolute top-20 -left-24 opacity-45">
-          <div className="w-72 h-72 rounded-full bg-[#D9541E]/20 blur-3xl" />
+      {/* ── HERO: Swiss Grid + Aurora Warm Wash + Vector Orbit Art + Y2K Pill + Clay Search + Pixel Telemetry + Handwritten Script ── */}
+      <section className="relative min-h-[92dvh] flex flex-col items-center justify-center text-center px-4 pt-28 pb-20 overflow-hidden bg-[#F3EEE3] style-swiss style-aurora">
+        {/* Parallax Ambient Aurora Orbs */}
+        <ParallaxLayer offset={55} className="pointer-events-none absolute top-16 -left-24 opacity-50">
+          <div className="w-80 h-80 rounded-full bg-[#D9541E]/22 blur-3xl animate-aurora" />
         </ParallaxLayer>
-        <ParallaxLayer offset={-45} className="pointer-events-none absolute bottom-12 -right-24 opacity-45">
-          <div className="w-80 h-80 rounded-full bg-[#D9541E]/15 blur-3xl" />
+        <ParallaxLayer offset={-50} className="pointer-events-none absolute bottom-12 -right-24 opacity-45">
+          <div className="w-96 h-96 rounded-full bg-[#D9541E]/16 blur-3xl animate-aurora" />
         </ParallaxLayer>
 
-        {/* Subtle Custom Vector Art Orbit Emblem */}
-        <div className="pointer-events-none absolute top-28 right-8 hidden lg:block opacity-35">
-          <svg width="110" height="110" viewBox="0 0 110 110" fill="none" aria-hidden="true">
-            <circle cx="55" cy="55" r="46" stroke="#111111" strokeWidth="1.5" strokeDasharray="5 5" />
-            <circle cx="55" cy="55" r="28" stroke="#D9541E" strokeWidth="2" />
-            <circle cx="94" cy="30" r="6" fill="#D9541E" stroke="#111111" strokeWidth="2" />
-          </svg>
-        </div>
+        {/* Custom Vector Art Orbiting Geometry (top right) */}
+        <ParallaxLayer offset={-25} className="pointer-events-none absolute top-24 right-8 lg:right-16 hidden md:block">
+          <div className="relative animate-spin-slow opacity-70" aria-hidden="true">
+            <svg width="132" height="132" viewBox="0 0 132 132" fill="none">
+              <circle cx="66" cy="66" r="58" stroke="#111111" strokeWidth="1.5" strokeDasharray="6 6" />
+              <circle cx="66" cy="66" r="36" stroke="#D9541E" strokeWidth="2" />
+              <rect x="61" y="4" width="10" height="10" fill="#111111" />
+              <circle cx="116" cy="40" r="7" fill="#D9541E" stroke="#111111" strokeWidth="2" />
+              <path d="M66 48 L70 62 L84 66 L70 70 L66 84 L62 70 L48 66 L62 62 Z" fill="#111111" />
+            </svg>
+          </div>
+        </ParallaxLayer>
+
+        {/* Surreal Organic Floating Vector Arch (bottom left) */}
+        <ParallaxLayer offset={30} className="pointer-events-none absolute bottom-20 left-8 lg:left-14 hidden md:block">
+          <div className="animate-float-soft opacity-65" aria-hidden="true">
+            <svg width="96" height="96" viewBox="0 0 96 96" fill="none">
+              <path
+                d="M16 74 C16 32, 42 16, 76 22 C82 54, 60 82, 16 74 Z"
+                fill="#D9541E"
+                fillOpacity="0.16"
+                stroke="#111111"
+                strokeWidth="2"
+              />
+              <circle cx="48" cy="48" r="10" fill="#D9541E" stroke="#111111" strokeWidth="2" />
+            </svg>
+          </div>
+        </ParallaxLayer>
 
         <div className="relative z-10 max-w-4xl mx-auto w-full">
-          {/* Y2K Specular + Pixel Counter Badge */}
+          {/* Y2K Specular Chrome-Cream Pill Capsule */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.32, 0.72, 0, 1] }}
-            className="inline-flex items-center gap-2.5 px-4 py-1.5 ds-y2k text-xs mb-7 shadow-[3px_3px_0_#111111]"
+            className="inline-flex items-center gap-2.5 px-4 py-1.5 style-y2k text-xs mb-7"
           >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#111111] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#111111]" />
-            </span>
-            <span className="font-mono tracking-wider">
-              {totalOpportunitiesCount}+ CURATED STUDENT OPPORTUNITIES
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" fill="#111111" />
+            </svg>
+            <span className="font-mono tracking-wider uppercase">
+              {totalOpportunitiesCount}+ Curated Student Opportunities
             </span>
           </motion.div>
 
-          {/* Editorial Headline + Handwritten Accent */}
+          {/* Editorial Headline + Handwritten Script Accent */}
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.08, ease: [0.32, 0.72, 0, 1] }}
-            className="font-display text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.06] mb-6 text-[#111111]"
+            className="font-display text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.05] mb-6 text-[#111111]"
           >
             Discover Every{" "}
             <span className="text-[#D9541E] handwritten-underline">Student Opportunity.</span>
             <br />
             <span className="font-script text-5xl sm:text-7xl md:text-8xl font-bold text-[#111111]">
-              One Editorial Hub.
+              Built for Momentum.
             </span>
           </motion.h1>
 
-          {/* Subheadline */}
+          {/* Clean Subheadline */}
           <motion.p
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.16, ease: [0.32, 0.72, 0, 1] }}
             className="text-base sm:text-xl text-[#4E463D] max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            Google Cloud Arcade, MLSA, campus hackathons, paid internships, fresher jobs, and free industry certifications — curated for clarity.
+            Google Cloud Arcade, MLSA, campus hackathons, paid internships, fresher jobs, and free verified certifications — organized for speed and clarity.
           </motion.p>
 
-          {/* CTAs with Button-in-Button trailing icon */}
+          {/* CTAs with tactile spring hover & trailing circular glyph */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.24, ease: [0.32, 0.72, 0, 1] }}
-            className="flex flex-col sm:flex-row gap-3.5 justify-center mb-12"
+            className="flex flex-col sm:flex-row gap-3.5 justify-center mb-12 relative"
           >
             <Link
               href="/programs"
@@ -180,16 +199,16 @@ export default function HomePage() {
             </Link>
           </motion.div>
 
-          {/* Double-Bezel Search Bar */}
+          {/* Clay Style Double-Shell Tactile Search Bar */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.32, ease: [0.32, 0.72, 0, 1] }}
-            className="relative max-w-2xl mx-auto bezel-outer"
+            className="relative max-w-2xl mx-auto style-clay p-2"
           >
             <form
               onSubmit={handleHeroSearch}
-              className="bezel-inner flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-2.5 sm:px-4 sm:py-2.5"
+              className="bg-[#FAF6ED] border border-[#111111]/12 rounded-[20px] flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 sm:px-3.5 sm:py-2"
             >
               <div className="flex items-center gap-2.5 flex-1 min-w-0 px-2">
                 <Search size={19} className="text-[#D9541E] shrink-0" />
@@ -211,184 +230,265 @@ export default function HomePage() {
             </form>
           </motion.div>
 
-          <p className="text-xs text-[#4E463D] mt-4 flex flex-wrap items-center gap-4 justify-center font-mono">
-            <span className="flex items-center gap-1 font-semibold"><Zap size={13} className="text-[#D9541E]" /> {programs.length} Programs</span>
-            <span className="flex items-center gap-1 font-semibold"><Globe size={13} className="text-[#D9541E]" /> {events.length} Events</span>
-            <span className="flex items-center gap-1 font-semibold"><Briefcase size={13} className="text-[#D9541E]" /> {internships.length} Internships</span>
-            <span className="flex items-center gap-1 font-semibold"><Building2 size={13} className="text-[#D9541E]" /> {jobs.length} Jobs</span>
-          </p>
-        </div>
-      </section>
-
-      {/* ── 20 DESIGN STYLES SHOWCASE STRIP ── */}
-      <section className="py-12 border-y-2 border-[#111111] bg-[#EAE3D2]">
-        <div className="container-narrow">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-1.5">
-                <Palette size={13} /> Interactive Aesthetic Matrix
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111]">
-                20 Built-In Visual Styles
-              </h2>
-              <p className="text-sm text-[#4E463D] mt-1">
-                Switch any design style live across the entire site — all anchored to Cream <code className="font-mono text-[#111111]">#F3EEE3</code>, Ink <code className="font-mono text-[#111111]">#111111</code>, and Burnt Orange <code className="font-mono text-[#D9541E]">#D9541E</code>.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setStudioOpen(true)}
-              className="btn-burnt px-4 py-2 rounded-full text-xs shrink-0 self-start md:self-auto cursor-pointer"
-            >
-              Open Full Studio
-            </button>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {DESIGN_STYLES.map((item) => {
-              const active = style === item.id;
+          {/* Pixel Art Stepped Telemetry Blocks */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.4, ease: [0.32, 0.72, 0, 1] }}
+            className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto"
+          >
+            {[
+              { label: "Programs", count: programs.length, icon: Zap, href: "/programs" },
+              { label: "Events", count: events.length, icon: Globe, href: "/events" },
+              { label: "Internships", count: internships.length, icon: Briefcase, href: "/internships" },
+              { label: "Jobs", count: jobs.length, icon: Building2, href: "/jobs" },
+            ].map((stat) => {
+              const Icon = stat.icon;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setStyle(item.id)}
-                  className={cn(
-                    "px-3.5 py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer",
-                    active
-                      ? "bg-[#111111] text-[#F3EEE3] border-[#111111] shadow-[2px_2px_0_#D9541E]"
-                      : "bg-[#FAF6ED] text-[#111111] border-[#111111]/20 hover:border-[#D9541E] hover:text-[#D9541E]"
-                  )}
+                <Link
+                  key={stat.label}
+                  href={stat.href}
+                  className="style-pixel px-3 py-2.5 flex items-center justify-between gap-2 text-left group"
                 >
-                  {item.label}
-                </button>
+                  <div>
+                    <p className="font-mono text-base sm:text-lg font-black text-[#111111] leading-none">
+                      {stat.count}+
+                    </p>
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-[#4E463D] mt-1 group-hover:text-[#D9541E] transition-colors">
+                      {stat.label}
+                    </p>
+                  </div>
+                  <Icon size={15} className="text-[#D9541E] shrink-0" />
+                </Link>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* ── Featured Programs (Collage / Maximalism Edge) ── */}
-      <section className="section-padding bg-[#F3EEE3]">
+      {/* ── SECTION 1: FEATURED PROGRAMS (Collage Art + Graffiti Tag Stickers + Vector Frame) ── */}
+      <section className="section-padding bg-[#EAE3D2] border-t-2 border-[#111111] relative">
         <div className="container-narrow">
-          <SectionHeader
-            label="Spotlight • Collage & Clay"
-            title="Featured Student Programs"
-            subtitle="Hand-picked programs from top tech companies. Competitive cohorts — apply early."
-            href="/programs"
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="inline-block px-3 py-1 text-[11px] font-mono uppercase tracking-widest style-graffiti mb-3">
+                Featured Picks
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-black text-[#111111] leading-tight">
+                Spotlight Programs
+              </h2>
+              <p className="text-sm text-[#4E463D] mt-1.5 max-w-lg">
+                High-impact technical cohorts, global fellowships, and ambassador tracks curated for ambitious students.
+              </p>
+            </div>
+            <Link
+              href="/programs"
+              className="shrink-0 text-sm font-bold text-[#111111] hover:text-[#D9541E] transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto"
+            >
+              View all programs <ArrowRight size={15} className="text-[#D9541E]" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
             {featured.map((program, i) => (
               <RevealOnScroll key={program.id} delay={i * 0.08}>
-                <ProgramCard program={program} featured />
+                <div
+                  className={cn(
+                    "collage-tape h-full rounded-lg",
+                    i % 2 === 0 ? "collage-tilt-left" : "collage-tilt-right"
+                  )}
+                >
+                  <ProgramCard program={program} featured variant="collage" />
+                </div>
               </RevealOnScroll>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Popular Programs (Clay / Minimalism Rhythm) ── */}
-      <section className="section-padding bg-[#EAE3D2] ds-editorial">
+      {/* ── SECTION 2: POPULAR RIGHT NOW (Editorial Magazine Broadsheet Rules) ── */}
+      <section className="section-padding bg-[#F3EEE3] style-editorial">
         <div className="container-narrow">
-          <SectionHeader
-            label="Trending • Editorial"
-            title="Popular Right Now"
-            subtitle="Programs students are actively tracking and bookmarking this week."
-            href="/programs"
-          />
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 mb-8 border-b-2 border-[#111111]">
+            <div>
+              <div className="flex items-center gap-3 text-[11px] font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-2">
+                <span>VOL. 26 // EDITION</span>
+                <span className="h-1 w-8 bg-[#111111]" />
+                <span className="text-[#111111]">TRENDING THIS WEEK</span>
+              </div>
+              <h2 className="font-display text-3xl sm:text-4xl font-black text-[#111111]">
+                Popular Right Now
+              </h2>
+            </div>
+            <Link
+              href="/programs"
+              className="shrink-0 text-sm font-bold text-[#D9541E] hover:text-[#111111] transition-colors inline-flex items-center gap-1.5"
+            >
+              Browse full catalog <ArrowRight size={15} />
+            </Link>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {trending.map((program, i) => (
               <RevealOnScroll key={program.id} delay={Math.min(i * 0.06, 0.25)}>
-                <ProgramCard program={program} />
+                <ProgramCard program={program} variant="editorial" />
               </RevealOnScroll>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Upcoming Events (Futuristic / Pixel Accents) ── */}
-      <section className="section-padding bg-[#F3EEE3] ds-futuristic border-x-0">
+      {/* ── SECTION 3: UPCOMING HACKATHONS & EVENTS (Futuristic Blueprint Grid & HUD Reticles) ── */}
+      <section className="section-padding style-futuristic">
         <div className="container-narrow">
-          <SectionHeader
-            label="Events • Futuristic & Pixel"
-            title="Upcoming Hackathons & Events"
-            subtitle="Hackathons, competitions, bootcamps, and summits worth entering."
-            href="/events"
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+            <div>
+              <span className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-2">
+                <span className="inline-block w-2 h-2 bg-[#D9541E] animate-pulse" />
+                LIVE SCHEDULE MATRIX
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-black text-[#111111]">
+                Upcoming Hackathons & Events
+              </h2>
+              <p className="text-sm text-[#4E463D] mt-1.5 max-w-lg">
+                Global competitions, buildathons, and developer summits where ideas turn into shipped products.
+              </p>
+            </div>
+            <Link
+              href="/events"
+              className="btn-burnt px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 self-start sm:self-auto"
+            >
+              Explore Events <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {events.slice(0, 3).map((event, i) => (
               <RevealOnScroll key={event.id} delay={i * 0.08}>
-                <EventCard event={event} />
+                <EventCard event={event} variant="futuristic" />
               </RevealOnScroll>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Latest Internships (Retro / Pop Art Contrast) ── */}
-      <section className="section-padding bg-[#EAE3D2]">
+      {/* ── SECTION 4: LATEST INTERNSHIPS (Retro Warm Analog Cards & Serial Indexing) ── */}
+      <section className="section-padding bg-[#EAE3D2] border-b-2 border-[#111111]">
         <div className="container-narrow">
-          <SectionHeader
-            label="Internships • Retro & Swiss"
-            title="Latest Internship Openings"
-            subtitle="Verified remote, hybrid, and onsite student internships."
-            href="/internships"
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+            <div>
+              <span className="inline-block px-2.5 py-0.5 border border-[#111111] bg-[#EDE4D0] text-[11px] font-mono font-bold uppercase tracking-widest text-[#111111] shadow-[2px_2px_0_#D9541E] mb-3">
+                ARCHIVED VERIFIED // NO. 01–04
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-black text-[#111111]">
+                Latest Internship Openings
+              </h2>
+              <p className="text-sm text-[#4E463D] mt-1.5 max-w-lg">
+                Paid remote, hybrid, and onsite student internships across top engineering teams.
+              </p>
+            </div>
+            <Link
+              href="/internships"
+              className="shrink-0 text-sm font-bold text-[#D9541E] hover:text-[#111111] transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto"
+            >
+              All internships <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {internships.slice(0, 4).map((internship, i) => (
               <RevealOnScroll key={internship.id} delay={i * 0.07}>
-                <InternshipCard internship={internship} />
+                <InternshipCard internship={internship} variant="retro" />
               </RevealOnScroll>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Latest Jobs (Cyberpunk / Graffiti Highlights) ── */}
+      {/* ── SECTION 5: FRESHER & ENTRY-LEVEL JOBS (Pop Art Halftone Banner + Cyberpunk Scanline Cards) ── */}
       <section className="section-padding bg-[#F3EEE3]">
         <div className="container-narrow">
-          <SectionHeader
-            label="Jobs • Pop & Cyberpunk"
-            title="Fresher & Entry-Level Jobs"
-            subtitle="Full-time graduate and junior engineering positions."
-            href="/jobs"
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="style-popart p-6 sm:p-8 mb-9 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[#111111] text-[#F3EEE3] font-mono text-[10px] font-bold uppercase tracking-widest mb-2.5">
+                <Terminal size={12} className="text-[#D9541E]" />
+                SYS // GRADUATE CAREERS
+              </div>
+              <h2 className="font-display text-3xl sm:text-4xl font-black text-[#111111]">
+                Fresher & Entry-Level Jobs
+              </h2>
+              <p className="text-sm text-[#4E463D] mt-1 max-w-lg">
+                Full-time software, cloud, AI/ML, and security roles welcoming recent graduates.
+              </p>
+            </div>
+            <Link
+              href="/jobs"
+              className="btn-gradient px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto"
+            >
+              View All Jobs <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {jobs.slice(0, 4).map((job, i) => (
               <RevealOnScroll key={job.id} delay={i * 0.07}>
-                <JobCard job={job} />
+                <JobCard job={job} variant="cyberpunk" />
               </RevealOnScroll>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Certifications (Victorian / Glassmorphism Showcase) ── */}
-      <section className="section-padding bg-[#EAE3D2]">
+      {/* ── SECTION 6: CERTIFICATIONS (Victorian Engraved Filigree Honor Frames) ── */}
+      <section className="section-padding bg-[#EAE3D2] border-y-2 border-[#111111]">
         <div className="container-narrow">
-          <SectionHeader
-            label="Credentials • Victorian & Glass"
-            title="Industry-Recognized Certificates"
-            subtitle="Free verified credentials from Google, AWS, Microsoft, Meta, MongoDB, and more."
-            href="/certifications"
-          />
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+            <div>
+              <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#D9541E] mb-2 block">
+                ◆ Guild of Verified Credentials ◆
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-black text-[#111111]">
+                Industry-Recognized Certificates
+              </h2>
+              <p className="text-sm text-[#4E463D] mt-1.5 max-w-lg">
+                Zero-cost official skill badges from Google, Microsoft, AWS, Meta, and MongoDB.
+              </p>
+            </div>
+            <Link
+              href="/certifications"
+              className="shrink-0 text-sm font-bold text-[#D9541E] hover:text-[#111111] transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto"
+            >
+              See all credentials <ArrowRight size={15} />
+            </Link>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {certifications.slice(0, 4).map((cert, i) => (
               <RevealOnScroll key={cert.id} delay={i * 0.06}>
-                <CertificationCard cert={cert} />
+                <CertificationCard cert={cert} variant="victorian" />
               </RevealOnScroll>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Browse by Category (Surreal & Bohemian Tiles) ── */}
-      <section className="section-padding bg-[#F3EEE3]">
+      {/* ── SECTION 7: BROWSE BY CATEGORY (Surreal Organic Asymmetric Tiles + Vector Art Icons) ── */}
+      <section className="section-padding bg-[#F3EEE3] overflow-hidden">
         <div className="container-narrow">
-          <SectionHeader
-            label="Browse • Surreal & Vector"
-            title="Explore by Category"
-            subtitle="Jump directly into any opportunity vertical."
-          />
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+            <div>
+              <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-2 block">
+                Discovery Verticals
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-black text-[#111111]">
+                Explore by Category
+              </h2>
+              <p className="text-sm text-[#4E463D] mt-1.5 max-w-lg">
+                Jump straight into any opportunity track tailored for students.
+              </p>
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {categories.map((cat, i) => {
               const Icon = iconMap[cat.icon] || Award;
@@ -396,9 +496,9 @@ export default function HomePage() {
                 <RevealOnScroll key={cat.id} delay={i * 0.05}>
                   <Link
                     href={cat.href}
-                    className="card-base p-5 flex flex-col gap-3 group h-full ds-surreal"
+                    className="style-surreal p-5 flex flex-col gap-3 group h-full block"
                   >
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#D9541E]/15 border border-[#111111]/25 group-hover:bg-[#D9541E] transition-colors">
+                    <div className="w-11 h-11 rounded-2xl flex items-center justify-center bg-[#D9541E]/15 border-2 border-[#111111] group-hover:bg-[#D9541E] group-hover:rotate-6 transition-all">
                       <Icon size={18} className="text-[#111111]" />
                     </div>
                     <div>
@@ -417,23 +517,37 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Success Stories (Bohemian Stitched & Victorian Frames) ── */}
-      <section className="section-padding bg-[#EAE3D2]" id="stories">
+      {/* ── SECTION 8: STUDENT SUCCESS STORIES (Bohemian Stitched Craft Frames + Handwritten Accents) ── */}
+      <section className="section-padding bg-[#EAE3D2] border-t-2 border-[#111111]" id="stories">
         <div className="container-narrow">
-          <SectionHeader
-            label="Stories • Bohemian & Handwritten"
-            title="Students Who Made It"
-            subtitle="Real journeys from campus programs to full-time engineering offers."
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+            <div>
+              <span className="font-script text-2xl font-bold text-[#D9541E] block leading-none mb-1">
+                From campus to production
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-black text-[#111111]">
+                Students Who Made It
+              </h2>
+              <p className="text-sm text-[#4E463D] mt-1.5 max-w-lg">
+                Real journeys from first open-source PRs and campus programs to engineering offers.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {successStories.map((story, i) => (
               <RevealOnScroll key={story.id} delay={i * 0.08}>
-                <div className="ds-bohemian p-6 h-full flex flex-col gap-4 hover:shadow-[5px_5px_0_#111111] transition-all">
-                  <Quote size={24} className="text-[#D9541E]" />
+                <div className="style-bohemian p-6 h-full flex flex-col gap-4">
+                  <div className="flex items-center justify-between">
+                    <Quote size={24} className="text-[#D9541E]" />
+                    <span className="font-script text-lg text-[#D9541E] font-bold">
+                      Verified Alumni
+                    </span>
+                  </div>
                   <p className="text-sm text-[#111111] leading-relaxed flex-1">
                     &quot;{story.quote}&quot;
                   </p>
-                  <div className="flex items-center gap-3 pt-3 border-t border-[#111111]/15">
+                  <div className="flex items-center gap-3 pt-3 border-t border-dashed border-[#D9541E]/50">
                     <div className="w-10 h-10 rounded-full bg-[#111111] text-[#F3EEE3] border-2 border-[#D9541E] flex items-center justify-center font-bold text-sm shrink-0">
                       {story.name[0]}
                     </div>
@@ -450,12 +564,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Newsletter CTA (Maximalism + Graffiti Badge + Pop Art Outline) ── */}
-      <section className="section-padding bg-[#F3EEE3]">
+      {/* ── SECTION 9: NEWSLETTER CTA (Maximalism Stacked Frames + Graffiti Sticker Badge + Aurora Glow) ── */}
+      <section className="section-padding bg-[#F3EEE3] style-aurora">
         <div className="container-narrow">
           <RevealOnScroll>
-            <div className="ds-maximal rounded-3xl p-8 sm:p-12 md:p-16 text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-mono ds-graffiti mb-5">
+            <div className="style-maximal p-8 sm:p-12 md:p-16 text-center relative overflow-hidden">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-mono style-graffiti mb-6">
                 <Sparkles size={13} />
                 <span>FREE FRIDAY DIGEST</span>
               </div>
@@ -509,17 +623,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── FAQ (Minimalism Accordion) ── */}
-      <section className="section-padding bg-[#EAE3D2]" id="faq">
+      {/* ── SECTION 10: FAQ (Ultra-Clean Minimalism Accordion) ── */}
+      <section className="section-padding bg-[#EAE3D2] border-t border-[#111111]/15" id="faq">
         <div className="container-narrow max-w-2xl">
-          <SectionHeader
-            label="FAQ • Minimalism"
-            title="Common Questions"
-            subtitle="Everything you need to know about Cloud Loop."
-          />
+          <div className="mb-8 text-center">
+            <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-2 block">
+              Questions & Answers
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#111111]">
+              Common Questions
+            </h2>
+            <p className="text-sm text-[#4E463D] mt-1.5">
+              Clear answers about how Cloud Loop curates and tracks opportunities.
+            </p>
+          </div>
+
           <div className="space-y-3">
             {faqs.map((faq, i) => (
-              <div key={i} className="card-base overflow-hidden">
+              <div key={i} className="style-minimal overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
@@ -535,52 +656,26 @@ export default function HomePage() {
                     )}
                   />
                 </button>
-                {openFaq === i && (
-                  <div className="px-5 pb-5 text-sm text-[#4E463D] leading-relaxed border-t border-[#111111]/12 pt-4">
-                    {faq.a}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {openFaq === i && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-5 pb-5 text-sm text-[#4E463D] leading-relaxed border-t border-[#111111]/10 pt-4">
+                        {faq.a}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ))}
           </div>
         </div>
       </section>
-    </div>
-  );
-}
-
-function SectionHeader({
-  label,
-  title,
-  subtitle,
-  href,
-}: {
-  label: string;
-  title: string;
-  subtitle: string;
-  href?: string;
-}) {
-  return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-      <div>
-        <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-2 block">
-          {label}
-        </span>
-        <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-[#111111] leading-tight">
-          {title}
-        </h2>
-        <p className="text-sm text-[#4E463D] mt-1.5 max-w-lg">
-          {subtitle}
-        </p>
-      </div>
-      {href && (
-        <Link
-          href={href}
-          className="shrink-0 text-sm font-bold text-[#D9541E] hover:text-[#111111] transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto"
-        >
-          View all <ArrowRight size={15} />
-        </Link>
-      )}
     </div>
   );
 }

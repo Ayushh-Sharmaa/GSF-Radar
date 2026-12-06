@@ -4,9 +4,16 @@ import { Star, Users, ExternalLink } from "lucide-react";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector } from "@/components/ui/StatusSelector";
 import { Tilt3DCard } from "@/components/ui/MotionPrimitives";
+import { cn } from "@/lib/utils";
 import { Certification } from "../types/Certification";
 
-export function CertificationCard({ cert }: { cert: Certification }) {
+export function CertificationCard({
+  cert,
+  variant = "victorian",
+}: {
+  cert: Certification;
+  variant?: "victorian" | "editorial";
+}) {
   return (
     <Tilt3DCard className="h-full">
       <a
@@ -15,7 +22,12 @@ export function CertificationCard({ cert }: { cert: Certification }) {
         rel="noopener noreferrer"
         className="block h-full group"
       >
-        <div className="card-base p-0 h-full flex flex-col overflow-hidden">
+        <div
+          className={cn(
+            "p-0 h-full flex flex-col overflow-hidden",
+            variant === "victorian" ? "style-victorian" : "style-editorial-card"
+          )}
+        >
           {/* Editorial Ink & Burnt-Orange Top Band */}
           <div className="w-full h-36 bg-[#111111] flex flex-col justify-between p-4 relative overflow-hidden shrink-0 border-b-2 border-[#D9541E]">
             <div

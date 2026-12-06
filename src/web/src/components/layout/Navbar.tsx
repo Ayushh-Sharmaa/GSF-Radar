@@ -5,11 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Palette, Phone, Mail } from "lucide-react";
+import { Phone, Mail } from "lucide-react";
 import { useUser, useClerk } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import { LiveScraperStatus } from "@/components/ui/LiveScraperStatus";
-import { useDesignStyle } from "@/components/providers/DesignStyleProvider";
 import { mainNavLinks } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 
@@ -19,7 +18,6 @@ export function Navbar() {
   const pathname = usePathname();
   const { isSignedIn, user } = useUser();
   const { openSignIn, openSignUp } = useClerk();
-  const { setStudioOpen } = useDesignStyle();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 18);
@@ -105,17 +103,6 @@ export function Navbar() {
         {/* Right Controls */}
         <div className="flex items-center gap-2">
           <LiveScraperStatus className="hidden xl:inline-flex" />
-
-          {/* 20 Design Styles Studio Trigger */}
-          <button
-            type="button"
-            onClick={() => setStudioOpen(true)}
-            aria-label="Switch from 20 design styles"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#111111]/25 bg-[#FAF6ED] text-[#111111] text-xs font-bold hover:border-[#D9541E] hover:text-[#D9541E] transition-colors cursor-pointer min-h-[40px]"
-          >
-            <Palette size={14} className="text-[#D9541E]" />
-            <span>20 Styles</span>
-          </button>
 
           {/* Auth Controls */}
           {isSignedIn ? (
@@ -221,21 +208,6 @@ export function Navbar() {
                   </motion.div>
                 );
               })}
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  setStudioOpen(true);
-                }}
-                className="mt-1 flex items-center justify-between px-4 py-3 rounded-xl border-2 border-[#D9541E] bg-[#FAF6ED] text-[#111111] text-sm font-bold min-h-[44px] cursor-pointer"
-              >
-                <span className="flex items-center gap-2">
-                  <Palette size={16} className="text-[#D9541E]" />
-                  Explore All 20 Design Styles
-                </span>
-                <span className="text-xs font-mono text-[#D9541E]">Open</span>
-              </button>
 
               {/* Clickable Contact Channels inside mobile drawer */}
               <div className="flex flex-wrap gap-3 pt-3 mt-2 border-t border-[#111111]/12 text-xs font-semibold text-[#111111]">

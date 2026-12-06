@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Fraunces, JetBrains_Mono, Caveat } from "next/font/google";
 import "./globals.css";
-import { DesignStyleProvider } from "@/components/providers/DesignStyleProvider";
 import { OpportunitiesProvider } from "@/components/providers/OpportunitiesProvider";
 import { ToastProvider } from "@/components/common/Toast";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -9,7 +8,6 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CursorDot } from "@/components/ui/CursorDot";
 import { SmoothRouteLoader } from "@/components/ui/MotionPrimitives";
-import { StyleStudioDrawer } from "@/components/ui/StyleStudioDrawer";
 import { siteConfig } from "@/config/site";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -77,23 +75,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-style="editorial">
+    <html lang="en">
       <body
         className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} ${caveat.variable} font-sans antialiased bg-[#F3EEE3] text-[#111111]`}
       >
         <ClerkProvider>
-          <DesignStyleProvider>
-            <ToastProvider>
-              <OpportunitiesProvider>
-                <SmoothRouteLoader />
-                <CursorDot />
-                <Navbar />
-                <main className="min-h-[80dvh]">{children}</main>
-                <Footer />
-                <StyleStudioDrawer />
-              </OpportunitiesProvider>
-            </ToastProvider>
-          </DesignStyleProvider>
+          <ToastProvider>
+            <OpportunitiesProvider>
+              <SmoothRouteLoader />
+              <CursorDot />
+              <Navbar />
+              <main className="min-h-[80dvh]">{children}</main>
+              <Footer />
+            </OpportunitiesProvider>
+          </ToastProvider>
         </ClerkProvider>
       </body>
     </html>

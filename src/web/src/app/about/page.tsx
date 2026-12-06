@@ -26,27 +26,27 @@ export default function AboutPage() {
         </div>
 
         <div className="space-y-8">
-          <section className="card-base p-6 sm:p-8">
+          <section className="style-minimal p-6 sm:p-8">
             <h2 className="font-display text-2xl font-bold text-[#111111] mb-3">The Problem</h2>
             <p className="text-[#4E463D] leading-relaxed">
               Finding genuine opportunities meant checking LinkedIn, Unstop, company career portals, community Discord servers, and dozens of messaging groups every day. Many talented students miss out simply because announcements are fragmented.
             </p>
           </section>
 
-          <section className="card-base p-6 sm:p-8">
+          <section className="style-editorial-card p-6 sm:p-8">
             <h2 className="font-display text-2xl font-bold text-[#111111] mb-3">The Solution</h2>
             <p className="text-[#4E463D] leading-relaxed">
               Cloud Loop curates <strong className="text-[#D9541E]">programs, hackathons, internships, fresher jobs, and free certifications</strong> into one unified platform with personal status tracking and deadline visibility.
             </p>
           </section>
 
-          <section className="card-base p-6 sm:p-8">
+          <section className="style-popart p-6 sm:p-8">
             <h2 className="font-display text-2xl font-bold text-[#111111] mb-4">Technology Stack</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Supabase", "Clerk Auth", "Framer Motion", "Vercel"].map((tech) => (
                 <div
                   key={tech}
-                  className="px-4 py-2.5 rounded-xl border border-[#111111]/20 bg-[#F3EEE3] text-xs font-mono font-bold text-[#111111] text-center"
+                  className="style-pixel px-4 py-2.5 text-xs font-mono font-bold text-[#111111] text-center"
                 >
                   {tech}
                 </div>
@@ -54,7 +54,7 @@ export default function AboutPage() {
             </div>
           </section>
 
-          <section className="ds-victorian p-6 sm:p-8 rounded-2xl">
+          <section className="style-victorian p-6 sm:p-8">
             <h2 className="font-display text-2xl font-bold text-[#111111] mb-3">Creator</h2>
             <p className="text-[#4E463D] leading-relaxed">
               Built by{" "}

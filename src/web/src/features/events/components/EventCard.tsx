@@ -4,14 +4,25 @@ import Link from "next/link";
 import { Calendar, MapPin, Globe, Users } from "lucide-react";
 import { StatusSelector } from "@/components/ui/StatusSelector";
 import { Tilt3DCard } from "@/components/ui/MotionPrimitives";
-import { formatDate } from "@/lib/utils";
+import { formatDate, cn } from "@/lib/utils";
 import { Event } from "../types/Event";
 
-export function EventCard({ event }: { event: Event }) {
+export function EventCard({
+  event,
+  variant = "futuristic",
+}: {
+  event: Event;
+  variant?: "futuristic" | "editorial";
+}) {
   return (
     <Tilt3DCard className="h-full">
       <Link href={`/events/${event.slug}`} className="block h-full">
-        <div className="card-base p-5 h-full flex flex-col gap-4">
+        <div
+          className={cn(
+            "p-5 h-full flex flex-col gap-4",
+            variant === "futuristic" ? "style-futuristic-card" : "style-editorial-card"
+          )}
+        >
           {/* Type & Format badges */}
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#111111] text-[#F3EEE3]">

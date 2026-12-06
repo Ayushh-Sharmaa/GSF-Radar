@@ -17,7 +17,7 @@ export default function GlobalError({
 
   return (
     <div className="min-h-[100dvh] bg-[#F3EEE3] text-[#111111] flex items-center justify-center px-4 py-20">
-      <div className="max-w-md w-full ds-editorial bg-[#FAF6ED] border-2 border-[#111111] p-8 rounded-2xl text-center shadow-[6px_6px_0_#D9541E]">
+      <div className="max-w-md w-full style-editorial-card p-8 rounded-2xl text-center shadow-[6px_6px_0_#D9541E]">
         <span className="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-widest bg-[#D9541E]/15 text-[#D9541E] border border-[#D9541E]/30 mb-4">
           Runtime Recovery
         </span>

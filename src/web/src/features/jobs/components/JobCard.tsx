@@ -17,7 +17,13 @@ const locationColors = {
   onsite: "bg-[#FAF6ED] text-[#111111] border border-[#111111]/25",
 };
 
-export function JobCard({ job }: { job: Job }) {
+export function JobCard({
+  job,
+  variant = "cyberpunk",
+}: {
+  job: Job;
+  variant?: "cyberpunk" | "editorial";
+}) {
   const { isSignedIn } = useAuth();
   const { showToast } = useToast();
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -59,7 +65,12 @@ export function JobCard({ job }: { job: Job }) {
   return (
     <Tilt3DCard className="h-full">
       <Link href={`/jobs/${job.slug}`} className="block h-full">
-        <div className="card-base p-5 h-full flex flex-col gap-3 relative group">
+        <div
+          className={cn(
+            "p-5 h-full flex flex-col gap-3 relative group",
+            variant === "cyberpunk" ? "style-cyberpunk" : "style-editorial-card"
+          )}
+        >
           {/* Header */}
           <div className="flex items-start gap-3">
             <ProviderLogo

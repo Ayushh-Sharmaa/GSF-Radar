@@ -38,9 +38,9 @@ export default function ProgramsPage() {
   ].filter(Boolean) as Array<{ label: string; clear: () => void }>;
 
   return (
-    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-24 pb-16">
+    <div className="min-h-screen bg-[#F3EEE3] style-swiss text-[#111111] pt-24 pb-16">
       <div className="container-narrow">
-        <div className="mb-10 border-b-2 border-[#D9541E] pb-6">
+        <div className="mb-10 style-editorial-card p-6 sm:p-8">
           <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-2 block">
             Programs • Curated Cohorts
           </span>
@@ -60,7 +60,7 @@ export default function ProgramsPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search programs or providers..."
               aria-label="Search programs"
-              className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] text-[#111111] placeholder:text-[#4E463D]/70 text-sm focus:outline-none focus:border-[#D9541E]"
+              className="w-full pl-11 pr-4 py-3 style-clay text-[#111111] placeholder:text-[#4E463D]/70 text-sm focus:outline-none focus:ring-2 focus:ring-[#D9541E]"
             />
           </div>
 

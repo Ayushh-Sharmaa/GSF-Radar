@@ -40,9 +40,9 @@ export default function CertificationsPage() {
   }, [filtered]);
 
   return (
-    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-24 pb-16">
+    <div className="min-h-screen bg-[#F3EEE3] style-swiss text-[#111111] pt-24 pb-16">
       <div className="container-narrow">
-        <div className="mb-10 border-b-2 border-[#D9541E] pb-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+        <div className="mb-10 style-victorian p-6 sm:p-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
           <div>
             <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-2 block">
               Certifications • Verified Credentials
@@ -68,7 +68,7 @@ export default function CertificationsPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search certifications or providers..."
               aria-label="Search certifications"
-              className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] text-[#111111] placeholder:text-[#4E463D]/70 text-sm focus:outline-none focus:border-[#D9541E]"
+              className="w-full pl-11 pr-4 py-3 style-clay text-[#111111] placeholder:text-[#4E463D]/70 text-sm focus:outline-none focus:ring-2 focus:ring-[#D9541E]"
             />
           </div>
           <div className="flex flex-col gap-3">
