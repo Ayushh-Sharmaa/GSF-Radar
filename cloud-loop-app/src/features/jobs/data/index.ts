@@ -6,6 +6,7 @@ interface SeedJob {
   slug?: string;
   org?: string;
   organization?: string;
+  domain?: string;
   title?: string;
   role?: string;
   location?: string;
@@ -41,11 +42,15 @@ export const jobs: Job[] = (jobsSeed as SeedJob[]).map((j) => {
     locationType = "hybrid";
   }
 
+  const orgName = String(j.org || j.organization || "Company");
+  const domain =
+    j.domain || `${orgName.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`;
+
   return {
     id: String(j.id || j.slug),
     slug: String(j.slug || j.id),
-    company: String(j.org || j.organization || "Company"),
-    companyLogo: `https://www.google.com/s2/favicons?domain=${String(j.org || "google").toLowerCase().replace(/[^a-z0-9]/g, "")}.com&sz=64`,
+    company: orgName,
+    companyLogo: `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
     role: String(j.title || j.role || "Software Engineer"),
     location,
     locationType,
@@ -55,11 +60,11 @@ export const jobs: Job[] = (jobsSeed as SeedJob[]).map((j) => {
     skills,
     isEasyApply: Boolean(j.isEasyApply),
     deadline: j.deadline || "Ongoing",
-    posted: j.posted || "2026-08-01",
-    description: j.description || `${j.title} at ${j.org}`,
-    tags: j.tags || ["Full-time", "Active"],
+    posted: j.posted || "2026-12-06",
+    description: j.description || `${j.title} at ${orgName}`,
+    tags: j.tags || skills.slice(0, 4),
     applyUrl: j.apply_url || j.applyUrl || "#",
-    eligibleBatch: j.eligibleBatch || "2024-2027",
+    eligibleBatch: j.eligibleBatch || "2024-2026",
     isNew: true,
   };
 });

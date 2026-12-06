@@ -8,8 +8,8 @@ import { FilterGroup } from "@/components/ui/FilterGroup";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { cn } from "@/lib/utils";
 
-const locationTypes = ["All", "Remote", "Hybrid", "Onsite"];
-const payTypes = ["All", "Paid", "Unpaid"];
+const locationTypes = ["All", "Onsite", "Hybrid"];
+const payTypes = ["All", "Paid"];
 const ITEMS_PER_PAGE = 30;
 
 export default function InternshipsPage() {
@@ -46,7 +46,7 @@ export default function InternshipsPage() {
             Internship Openings
           </h1>
           <p className="text-[#4E463D] max-w-xl">
-            Curated internships at leading technology teams — Google, Amazon, Microsoft, ISRO, CERN, and fast-growing startups.
+            Verified technical internships at HP, Honeywell, GE Appliances (Haier), IBM Research, and Johnson Controls.
           </p>
         </div>
 

@@ -8,8 +8,8 @@ import { FilterGroup } from "@/components/ui/FilterGroup";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { cn } from "@/lib/utils";
 
-const categories = ["All", "Software", "AI/ML", "Cloud", "Frontend", "Backend", "Data", "DevOps"];
-const locationTypes = ["All", "Remote", "Hybrid", "Onsite"];
+const categories = ["All", "Software", "Backend", "Frontend", "AI/ML", "Data", "Operations"];
+const locationTypes = ["All", "Onsite", "Hybrid"];
 const ITEMS_PER_PAGE = 30;
 
 export default function JobsPage() {

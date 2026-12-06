@@ -6,6 +6,7 @@ interface SeedInternship {
   slug?: string;
   org?: string;
   organization?: string;
+  domain?: string;
   title?: string;
   role?: string;
   location?: string;
@@ -38,11 +39,15 @@ export const internships: Internship[] = (internshipsSeed as SeedInternship[]).m
     locationType = "hybrid";
   }
 
+  const orgName = String(i.org || i.organization || "Company");
+  const domain =
+    i.domain || `${orgName.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`;
+
   return {
     id: String(i.id || i.slug),
     slug: String(i.slug || i.id),
-    company: String(i.org || i.organization || "Company"),
-    companyLogo: `https://www.google.com/s2/favicons?domain=${String(i.org || "google").toLowerCase().replace(/[^a-z0-9]/g, "")}.com&sz=64`,
+    company: orgName,
+    companyLogo: `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
     role: String(i.title || i.role || "Intern"),
     location,
     locationType,

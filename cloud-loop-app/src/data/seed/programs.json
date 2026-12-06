@@ -152,5 +152,27 @@
     "skills": "Leadership, Competitions, Unstop Pro, Merchandise, Internship",
     "keyBenefit": "Certificate of Excellence, Unstop Pro, CEO Session, Internship Opportunity & Grand Prizes",
     "description": "Become the face of Unstop on your campus — organize competitions, hackathons, and workshops while unlocking Unstop Pro, exclusive merch, and internship opportunities."
+  },
+  {
+    "id": "ieee-yesist12-pilots-2027",
+    "kind": "program",
+    "slug": "ieee-yesist12-call-for-pilots-2027",
+    "title": "IEEE YESIST12 2027 – Call for Pilots",
+    "org": "IEEE YESIST12",
+    "category": "Ambassador",
+    "difficulty": "Beginner",
+    "status": "open",
+    "duration": "2027 Cycle",
+    "featured": false,
+    "applicants": 8500,
+    "location": "Global / Regional Host",
+    "mode": "onsite",
+    "deadline": "2027-01-15",
+    "posted": "2026-12-06",
+    "apply_url": "http://yesist12.org/call-for-pilots-2027",
+    "source": "curated",
+    "skills": "IEEE YESIST12, Pilot Host, Innovation, Leadership, Community",
+    "keyBenefit": "Lead IEEE YESIST12 regional rounds, global IEEE networking & ecosystem leadership",
+    "description": "Become a Pilot Host for IEEE YESIST12 2027 — lead regional innovation preliminary rounds, connect with young innovators worldwide, and represent the global IEEE movement."
   }
 ]

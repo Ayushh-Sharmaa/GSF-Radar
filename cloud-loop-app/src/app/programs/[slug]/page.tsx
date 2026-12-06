@@ -1277,6 +1277,95 @@ function UnstopChampionsPage({ program }: { program: (typeof programs)[0] }) {
 }
 
 // ─────────────────────────────────────────
+// 8. IEEE YESIST12 2027 Call for Pilots
+// ─────────────────────────────────────────
+
+function IEEEYesistPilotPage({ program }: { program: (typeof programs)[0] }) {
+  const applyUrl = "http://yesist12.org/call-for-pilots-2027";
+
+  return (
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111]">
+      <div className="style-swiss style-aurora border-b-2 border-[#111111] pt-24 pb-14 px-4">
+        <div className="container-narrow">
+          <Link href="/programs" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#4E463D] hover:text-[#D9541E] transition-colors mb-7">
+            ← Back to Programs
+          </Link>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 mb-7">
+            <ProviderLogo src={program.providerLogo} alt="IEEE YESIST12" fallback="IEEE" size="lg" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="style-graffiti text-xs font-mono px-3 py-1 uppercase">
+                  CALL FOR PILOTS 2027
+                </span>
+                <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-[#111111] text-[#F3EEE3]">
+                  Deadline: January 15, 2027
+                </span>
+              </div>
+              <h1 className="font-display text-3xl md:text-4xl font-black text-[#111111]">
+                IEEE YESIST12 2027 – Call for Pilots
+              </h1>
+              <p className="text-[#4E463D] font-mono text-sm mt-1">
+                Don&apos;t just be part of the innovation. Lead the movement as a Pilot Host.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3 items-center">
+            <a
+              href={applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-gradient inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm min-h-[44px]"
+            >
+              Apply Now <ExternalLink size={15} />
+            </a>
+            <BookmarkAndStatusControls programId={program.id} programName={program.name} />
+          </div>
+        </div>
+      </div>
+
+      <div className="container-narrow py-12 space-y-7">
+        <GuideSection icon={<BookOpen size={18} />} title="Why Become an IEEE YESIST12 Pilot?" variant="victorian">
+          <ul className="space-y-3 text-sm text-[#111111]">
+            {[
+              "Lead and represent IEEE YESIST12 in your region.",
+              "Connect with young innovators and aspiring entrepreneurs.",
+              "Organize regional preliminary rounds at your institution or region.",
+              "Build meaningful connections with the global IEEE community.",
+              "Provide talented innovators with a platform to showcase their ideas internationally.",
+            ].map((point) => (
+              <li key={point} className="flex items-start gap-2.5">
+                <CheckCircle2 size={16} className="text-[#D9541E] shrink-0 mt-0.5" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </GuideSection>
+
+        <GuideSection icon={<Zap size={18} />} title="Your Community, Your Leadership, Your Impact" variant="editorial">
+          <p className="text-sm text-[#4E463D] leading-relaxed mb-5">
+            Becoming an IEEE YESIST12 Pilot Host goes beyond organizing a single event — you build a regional innovation ecosystem, empower student builders, and unlock an international stage for high-impact engineering ideas.
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#111111]/12">
+            <span className="style-pixel px-3 py-1.5 text-xs font-bold text-[#111111]">
+              Application Deadline: January 15, 2027
+            </span>
+            <a
+              href={applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-burnt inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm min-h-[44px]"
+            >
+              Submit Pilot Host Application <ExternalLink size={14} />
+            </a>
+          </div>
+        </GuideSection>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────
 // Generic Program Fallback
 // ─────────────────────────────────────────
 
@@ -1383,6 +1472,10 @@ export default function ProgramDetailPage({ params }: { params: Promise<{ slug: 
 
   if (slug === "unstop-campus-champions") {
     return <UnstopChampionsPage program={program} />;
+  }
+
+  if (slug === "ieee-yesist12-call-for-pilots-2027") {
+    return <IEEEYesistPilotPage program={program} />;
   }
 
   return <GenericProgramPage program={program} related={related} />;
