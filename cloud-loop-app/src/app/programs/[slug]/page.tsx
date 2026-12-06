@@ -1366,6 +1366,127 @@ function IEEEYesistPilotPage({ program }: { program: (typeof programs)[0] }) {
 }
 
 // ─────────────────────────────────────────
+// 9. NVIDIA 6G Developer Program
+// ─────────────────────────────────────────
+
+function Nvidia6GProgramPage({ program }: { program: (typeof programs)[0] }) {
+  const applyUrl = "https://developer.nvidia.com/6g-program";
+  const accountUrl = "https://developer.nvidia.com/developer-program";
+
+  return (
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111]">
+      <div className="style-futuristic border-b-2 border-[#111111] pt-24 pb-14 px-4">
+        <div className="container-narrow">
+          <Link href="/programs" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#4E463D] hover:text-[#D9541E] transition-colors mb-7">
+            ← Back to Programs
+          </Link>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 mb-7">
+            <ProviderLogo src={program.providerLogo} alt="NVIDIA" fallback="NVIDIA" size="lg" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="style-graffiti text-xs font-mono px-3 py-1 uppercase">
+                  DEVELOPER &amp; RESEARCH PROGRAM
+                </span>
+                <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-[#111111] text-[#F3EEE3]">
+                  AI Aerial &amp; Omniverse
+                </span>
+              </div>
+              <h1 className="font-display text-3xl md:text-4xl font-black text-[#111111]">
+                NVIDIA 6G Developer Program
+              </h1>
+              <p className="text-[#4E463D] font-mono text-sm mt-1">
+                by NVIDIA • Accelerate 6G research &amp; development with NVIDIA AI Aerial
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3 items-center">
+            <a
+              href={applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-gradient inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm min-h-[44px]"
+            >
+              Apply for 6G Program <ExternalLink size={15} />
+            </a>
+            <a
+              href={accountUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-burnt inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm min-h-[44px]"
+            >
+              Register NVIDIA Developer Account <ExternalLink size={15} />
+            </a>
+            <BookmarkAndStatusControls programId={program.id} programName={program.name} />
+          </div>
+        </div>
+      </div>
+
+      <div className="container-narrow py-12 space-y-7">
+        <GuideSection icon={<BookOpen size={18} />} title="About the Program" variant="editorial">
+          <div className="space-y-3 text-sm text-[#4E463D] leading-relaxed">
+            <p>
+              The <strong className="text-[#111111]">NVIDIA 6G Developer Program</strong> equips developers and researchers with the learning resources and technical support needed to accelerate 6G wireless development using the <strong className="text-[#111111]">NVIDIA AI Aerial</strong> platform.
+            </p>
+            <p>
+              Members receive updates on new software releases, invitations to NVIDIA 6G events, dedicated technical training for NVIDIA AI Aerial, and access to <strong className="text-[#D9541E]">NVIDIA Aerial Omniverse™ Digital Twin</strong> software.
+            </p>
+          </div>
+        </GuideSection>
+
+        <GuideSection icon={<CheckCircle2 size={18} />} title="How to Join (4 Steps)" variant="futuristic">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {[
+              {
+                step: "1. Register for an Account",
+                desc: "Access requires an NVIDIA Developer account. Register first if you are not already a member.",
+                ctaLabel: "Create NVIDIA Developer Account",
+                ctaHref: accountUrl,
+              },
+              {
+                step: "2. Apply for the 6G Program",
+                desc: "Complete the 6G request form using your organization or institutional email address — applications with personal emails will not be accepted.",
+                ctaLabel: "Open 6G Request Form",
+                ctaHref: applyUrl,
+              },
+              {
+                step: "3. Await Email Confirmation",
+                desc: "When your membership is approved, you receive a welcome email. Add nvidia.com domains to your safe sender list so approval isn't flagged as spam.",
+              },
+              {
+                step: "4. Access the Member Page",
+                desc: "Follow the direct portal link inside your welcome email to access NVIDIA AI Aerial software, Aerial Omniverse Digital Twin, documentation, and technical training.",
+              },
+            ].map((item) => (
+              <div key={item.step} className="p-5 rounded-xl border-2 border-[#111111] bg-[#FAF6ED] flex flex-col justify-between gap-3">
+                <div>
+                  <h3 className="font-display font-bold text-base text-[#111111] mb-1.5">{item.step}</h3>
+                  <p className="text-xs text-[#4E463D] leading-relaxed">{item.desc}</p>
+                </div>
+                {item.ctaHref && item.ctaLabel && (
+                  <a
+                    href={item.ctaHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-burnt inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs w-fit"
+                  >
+                    {item.ctaLabel} <ExternalLink size={12} />
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-5 p-4 rounded-xl border-2 border-[#D9541E] bg-[#D9541E]/12 text-xs text-[#111111] leading-relaxed">
+            <strong>Important Eligibility Reminder:</strong> Apply exclusively with your <strong>university/organization email address</strong> (personal emails are rejected), and safelist <code className="font-mono font-bold text-[#D9541E]">nvidia.com</code> domains so your membership email arrives safely.
+          </div>
+        </GuideSection>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────
 // Generic Program Fallback
 // ─────────────────────────────────────────
 
@@ -1476,6 +1597,10 @@ export default function ProgramDetailPage({ params }: { params: Promise<{ slug: 
 
   if (slug === "ieee-yesist12-call-for-pilots-2027") {
     return <IEEEYesistPilotPage program={program} />;
+  }
+
+  if (slug === "nvidia-6g-developer-program") {
+    return <Nvidia6GProgramPage program={program} />;
   }
 
   return <GenericProgramPage program={program} related={related} />;

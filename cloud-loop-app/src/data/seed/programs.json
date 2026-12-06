@@ -174,5 +174,27 @@
     "skills": "IEEE YESIST12, Pilot Host, Innovation, Leadership, Community",
     "keyBenefit": "Lead IEEE YESIST12 regional rounds, global IEEE networking & ecosystem leadership",
     "description": "Become a Pilot Host for IEEE YESIST12 2027 — lead regional innovation preliminary rounds, connect with young innovators worldwide, and represent the global IEEE movement."
+  },
+  {
+    "id": "nvidia-6g-developer-program",
+    "kind": "program",
+    "slug": "nvidia-6g-developer-program",
+    "title": "NVIDIA 6G Developer Program",
+    "org": "NVIDIA",
+    "category": "Developer",
+    "difficulty": "Intermediate",
+    "status": "open",
+    "duration": "Ongoing Access",
+    "featured": false,
+    "applicants": 14000,
+    "location": "Global / Remote",
+    "mode": "remote",
+    "deadline": "Ongoing",
+    "posted": "2026-12-06",
+    "apply_url": "https://developer.nvidia.com/6g-program",
+    "source": "curated",
+    "skills": "NVIDIA AI Aerial, 6G, Aerial Omniverse Digital Twin, Wireless AI, CUDA",
+    "keyBenefit": "NVIDIA AI Aerial training, release updates, 6G events & Aerial Omniverse Digital Twin software",
+    "description": "Equips developers and researchers with learning resources and support to accelerate 6G development using NVIDIA AI Aerial and NVIDIA Aerial Omniverse™ Digital Twin software."
   }
 ]

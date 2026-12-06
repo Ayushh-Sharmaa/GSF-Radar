@@ -7,8 +7,8 @@ import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { FilterGroup } from "@/components/ui/FilterGroup";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 
-const categories = ["All", "Cloud", "Ambassador"];
-const difficulties = ["All", "Beginner"];
+const categories = ["All", "Cloud", "Ambassador", "Developer"];
+const difficulties = ["All", "Beginner", "Intermediate"];
 const statuses = ["All", "Open", "Closed"];
 
 export default function ProgramsPage() {
