@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { Mail, Phone, CheckCircle2, AlertCircle } from "lucide-react";
+import { Mail, Phone, CheckCircle2, AlertCircle, ExternalLink } from "lucide-react";
 import { footerLinkSections } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { useToast } from "@/components/common/Toast";
@@ -175,8 +175,46 @@ export function Footer() {
           ))}
         </div>
 
+        {/* Clickable Website Creator Signature Strip */}
+        <div className="mt-12 pt-8 border-t border-[#111111]/15">
+          <a
+            href={siteConfig.socials.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Website designed and developed by Ayush Sharma on LinkedIn"
+            className="style-editorial-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group block"
+          >
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-[#111111] shadow-[2px_2px_0_#D9541E] bg-[#FAF6ED] shrink-0 group-hover:scale-105 transition-transform">
+                <Image
+                  src="/ayush-sharma.png"
+                  alt="Ayush Sharma"
+                  fill
+                  className="object-cover object-top"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#D9541E]">
+                  Website designed &amp; developed by
+                </p>
+                <p className="font-display font-black text-base sm:text-lg text-[#111111] group-hover:text-[#D9541E] transition-colors truncate">
+                  Ayush Sharma
+                </p>
+                <p className="text-xs sm:text-sm text-[#4E463D]">
+                  Associate Cloud Engineer • Founder, GSF • Organizer, GDG on Campus GL Bajaj Mathura
+                </p>
+              </div>
+            </div>
+            <span className="btn-burnt px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5 self-start sm:self-center shrink-0">
+              <LinkedInIcon />
+              <span>LinkedIn Profile</span>
+              <ExternalLink size={12} />
+            </span>
+          </a>
+        </div>
+
         {/* Bottom bar with fixed copyright year */}
-        <div className="mt-12 pt-6 border-t border-[#111111]/15 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-6 pt-5 border-t border-[#111111]/12 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm font-medium text-[#4E463D]">
             © {currentYear} GSF RADAR. Crafted for students.
           </p>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -55,19 +56,26 @@ export default function AboutPage() {
           </section>
 
           <section className="style-victorian p-6 sm:p-8">
-            <h2 className="font-display text-2xl font-bold text-[#111111] mb-3">Creator</h2>
-            <p className="text-[#4E463D] leading-relaxed">
-              Built by{" "}
-              <a
-                href={siteConfig.socials.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#D9541E] font-bold hover:underline"
-              >
-                Ayush Sharma
-              </a>{" "}
-              — a student developer from India dedicated to open-access career discovery.
-            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+              <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-[#111111] shadow-[3px_3px_0_#D9541E] bg-[#FAF6ED] shrink-0">
+                <Image src="/ayush-sharma.png" alt="Ayush Sharma" fill className="object-cover object-top" />
+              </div>
+              <div>
+                <h2 className="font-display text-2xl font-bold text-[#111111] mb-1">Creator</h2>
+                <p className="text-[#4E463D] leading-relaxed">
+                  Website designed &amp; developed by{" "}
+                  <a
+                    href={siteConfig.socials.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#D9541E] font-bold hover:underline"
+                  >
+                    Ayush Sharma
+                  </a>{" "}
+                  — Associate Cloud Engineer • Founder, GSF • Organizer, GDG on Campus GL Bajaj Mathura.
+                </p>
+              </div>
+            </div>
             <div className="mt-5 flex flex-wrap gap-3">
               <a
                 href={siteConfig.socials.linkedin}

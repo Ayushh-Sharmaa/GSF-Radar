@@ -441,9 +441,14 @@ function ArcadeFacilitatorPage({
                 key={facilitator.name}
                 className="flex flex-col items-center gap-4 p-6 rounded-2xl border-2 border-[#111111] bg-[#EAE3D2]"
               >
-                <div className="w-20 h-20 rounded-full overflow-hidden bg-[#111111] border-2 border-[#D9541E] flex items-center justify-center text-[#F3EEE3] text-3xl font-black relative">
+                <div
+                  className={cn(
+                    "w-20 h-20 rounded-full overflow-hidden border-2 border-[#D9541E] flex items-center justify-center text-3xl font-black relative",
+                    facilitator.image ? "bg-[#FAF6ED]" : "bg-[#111111] text-[#F3EEE3]"
+                  )}
+                >
                   {facilitator.image ? (
-                    <Image src={facilitator.image} alt={facilitator.name} fill className="object-cover" />
+                    <Image src={facilitator.image} alt={facilitator.name} fill className="object-cover object-top" />
                   ) : (
                     facilitator.initial
                   )}
