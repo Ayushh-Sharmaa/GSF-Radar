@@ -3,7 +3,7 @@ import { SignIn } from "@clerk/nextjs";
 
 export const metadata: Metadata = {
   title: "Sign In",
-  description: "Sign in to Cloud Loop to sync your saved bookmarks and application dashboard.",
+  description: "Sign in to GSF RADAR to sync your saved bookmarks and application dashboard.",
 };
 
 export default function SignInPage() {

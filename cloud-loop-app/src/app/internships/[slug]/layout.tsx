@@ -11,7 +11,7 @@ export async function generateMetadata({
   if (!item) {
     return {
       title: "Internship Not Found",
-      description: "Explore verified student internships on Cloud Loop.",
+      description: "Explore verified student internships on GSF RADAR.",
     };
   }
   return {

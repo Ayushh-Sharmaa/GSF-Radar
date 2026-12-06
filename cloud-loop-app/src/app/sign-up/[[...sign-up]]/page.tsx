@@ -3,7 +3,7 @@ import { SignUp } from "@clerk/nextjs";
 
 export const metadata: Metadata = {
   title: "Create Account",
-  description: "Create a free student account on Cloud Loop to bookmark opportunities and track deadlines.",
+  description: "Create a free student account on GSF RADAR to bookmark opportunities and track deadlines.",
 };
 
 export default function SignUpPage() {

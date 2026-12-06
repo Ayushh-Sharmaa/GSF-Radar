@@ -3,8 +3,8 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "About Cloud Loop",
-  description: "Learn about Cloud Loop — built to help students discover every opportunity from one editorial platform.",
+  title: "About GSF RADAR",
+  description: "Learn about GSF RADAR — built to help students discover every opportunity from one editorial platform.",
 };
 
 export default function AboutPage() {
@@ -21,7 +21,7 @@ export default function AboutPage() {
             by a Student.
           </h1>
           <p className="text-lg text-[#4E463D] leading-relaxed">
-            Cloud Loop was born from a simple frustration — too many scattered portals, too little time.
+            GSF RADAR was born from a simple frustration — too many scattered portals, too little time.
           </p>
         </div>
 
@@ -36,7 +36,7 @@ export default function AboutPage() {
           <section className="style-editorial-card p-6 sm:p-8">
             <h2 className="font-display text-2xl font-bold text-[#111111] mb-3">The Solution</h2>
             <p className="text-[#4E463D] leading-relaxed">
-              Cloud Loop curates <strong className="text-[#D9541E]">programs, hackathons, internships, fresher jobs, and free certifications</strong> into one unified platform with personal status tracking and deadline visibility.
+              GSF RADAR curates <strong className="text-[#D9541E]">programs, hackathons, internships, fresher jobs, and free certifications</strong> into one unified platform with personal status tracking and deadline visibility.
             </p>
           </section>
 
@@ -91,7 +91,7 @@ export default function AboutPage() {
 
         <div className="mt-12 pt-8 border-t border-[#111111]/15">
           <Link href="/" className="text-sm font-bold text-[#D9541E] hover:text-[#111111] transition-colors">
-            ← Back to Cloud Loop
+            ← Back to GSF RADAR
           </Link>
         </div>
       </div>

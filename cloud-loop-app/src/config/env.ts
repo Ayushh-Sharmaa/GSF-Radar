@@ -22,7 +22,7 @@ export const clerkConfig = {
 
 /** App-level settings */
 export const appConfig = {
-  baseUrl: process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXT_PUBLIC_BASE_URL ?? "https://cloudloop.dev",
+  baseUrl: process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXT_PUBLIC_BASE_URL ?? "https://cloud-loop.vercel.app",
   nodeEnv: process.env.NODE_ENV ?? "development",
   isDev: process.env.NODE_ENV === "development",
   isProd: process.env.NODE_ENV === "production",

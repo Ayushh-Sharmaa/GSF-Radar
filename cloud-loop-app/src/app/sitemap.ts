@@ -4,9 +4,10 @@ import { events } from "@/features/events";
 import { internships } from "@/features/internships";
 import { jobs } from "@/features/jobs";
 import { certifications } from "@/features/certifications";
+import { siteConfig } from "@/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://cloudloop.dev";
+  const base = siteConfig.url;
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, lastModified: new Date(), changeFrequency: "daily", priority: 1 },

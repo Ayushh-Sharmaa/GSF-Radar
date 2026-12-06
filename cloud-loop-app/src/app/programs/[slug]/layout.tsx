@@ -11,7 +11,7 @@ export async function generateMetadata({
   if (!program) {
     return {
       title: "Program Not Found",
-      description: "Explore campus and technical student programs on Cloud Loop.",
+      description: "Explore campus and technical student programs on GSF RADAR.",
     };
   }
   return {

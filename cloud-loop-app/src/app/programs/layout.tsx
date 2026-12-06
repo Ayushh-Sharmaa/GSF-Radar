@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Student Programs & Campus Ambassadorships — Cloud Loop",
+  title: "Student Programs & Campus Ambassadorships — GSF RADAR",
   description: "Explore Google Cloud Arcade, Microsoft Learn Student Ambassadors (MLSA), GitHub Campus Experts, and exclusive developer fellowship programs.",
 };
 

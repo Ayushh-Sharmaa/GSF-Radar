@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       status: "subscribed",
       email,
-      message: "Subscribed to Cloud Loop Weekly Digest.",
+      message: "Subscribed to GSF RADAR Weekly Digest.",
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to process subscription";

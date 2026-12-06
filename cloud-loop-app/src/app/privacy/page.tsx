@@ -4,7 +4,7 @@ import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Privacy policy for Cloud Loop — how student account and tracking preferences are handled.",
+  description: "Privacy policy for GSF RADAR — how student account and tracking preferences are handled.",
 };
 
 export default function PrivacyPage() {
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           <section className="style-minimal p-6">
             <h2 className="font-display text-xl font-bold text-[#111111] mb-2">1. Information We Collect</h2>
             <p>
-              Cloud Loop collects only the minimal details needed to personalize your dashboard: your account identity via Clerk when you sign in, and the opportunity statuses or bookmarks you save. We never sell student data.
+              GSF RADAR collects only the minimal details needed to personalize your dashboard: your account identity via Clerk when you sign in, and the opportunity statuses or bookmarks you save. We never sell student data.
             </p>
           </section>
           <section className="style-minimal p-6">
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
         <div className="mt-12 pt-6 border-t border-[#111111]/15">
           <Link href="/" className="text-sm font-bold text-[#D9541E] hover:text-[#111111]">
-            ← Back to Cloud Loop
+            ← Back to GSF RADAR
           </Link>
         </div>
       </div>

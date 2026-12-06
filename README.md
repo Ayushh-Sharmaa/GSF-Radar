@@ -1,6 +1,6 @@
-# Cloud-Loop
+# GSF RADAR
 
-**Cloud Loop** is the single place students go to discover every opportunity — programs, events, internships, jobs, and certifications — instead of checking a dozen different websites.
+**GSF RADAR** is the single place students go to discover every opportunity — programs, events, internships, jobs, and certifications — instead of checking a dozen different websites.
 
 ## Tech Stack
 

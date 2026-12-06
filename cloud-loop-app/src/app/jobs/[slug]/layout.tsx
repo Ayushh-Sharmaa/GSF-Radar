@@ -11,7 +11,7 @@ export async function generateMetadata({
   if (!job) {
     return {
       title: "Job Not Found",
-      description: "Explore fresher and entry-level engineering jobs on Cloud Loop.",
+      description: "Explore fresher and entry-level engineering jobs on GSF RADAR.",
     };
   }
   return {

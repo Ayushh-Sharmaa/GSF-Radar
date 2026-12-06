@@ -1,6 +1,6 @@
-# Cloud Loop — Student Opportunity Discovery Platform
+# GSF RADAR — Student Opportunity Discovery Platform
 
-**Cloud Loop** is the single place students go to discover every opportunity — programs, events, internships, jobs, and certifications — instead of checking a dozen different websites.
+**GSF RADAR** is the single place students go to discover every opportunity — programs, events, internships, jobs, and certifications — instead of checking a dozen different websites.
 
 ## Tech Stack
 
@@ -11,12 +11,12 @@
 - **Icons:** Lucide React
 - **Auth:** Clerk
 - **Database:** Supabase
-- **Theme:** next-themes (system-aware dark/light mode)
+- **Design System:** Unified Cream (`#F3EEE3`), Ink (`#111111`), and Burnt Orange (`#D9541E`) palette with 20 native visual styles
 
 ## Getting Started
 
 ```bash
-cd src/web
+cd cloud-loop-app
 npm install
 npm run dev
 ```
@@ -34,12 +34,12 @@ Copy `.env.example` to `.env.local` and fill in:
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key |
-| `NEXT_PUBLIC_APP_URL` | App URL (e.g. https://cloudloop.dev) |
+| `NEXT_PUBLIC_APP_URL` | App URL |
 
 ## Deploy on Vercel
 
 1. Push to GitHub
-2. Root `vercel.json` points to `src/web` automatically
+2. Root Directory is set to `cloud-loop-app`
 3. Add environment variables in Vercel dashboard
 4. Deploy
 
@@ -54,5 +54,5 @@ Copy `.env.example` to `.env.local` and fill in:
 | `/internships` | Internship listings with filters |
 | `/jobs` | Entry-level jobs with category tabs |
 | `/certifications` | Industry certifications (Google, AWS, Microsoft…) |
-| `/community` | Discord, Telegram, leaderboard |
+| `/community` | WhatsApp & LinkedIn community channels and leaderboard |
 | `/dashboard` | User dashboard (Clerk-protected) |

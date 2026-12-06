@@ -4,13 +4,15 @@
  */
 
 export const siteConfig = {
-  name: "Cloud Loop",
+  name: "GSF RADAR",
   tagline: "Discover Every Student Opportunity. One Platform.",
   description:
-    "Cloud Loop is the single editorial discovery platform where students find curated programs, hackathons, internships, fresher jobs, and free certifications.",
-  url: process.env.NEXT_PUBLIC_APP_URL || "https://cloudloop.dev",
-  ogImage: "/logo-v2.png",
+    "GSF RADAR is the single editorial discovery platform where students find curated programs, hackathons, internships, fresher jobs, and free certifications.",
+  url: process.env.NEXT_PUBLIC_APP_URL || "https://cloud-loop.vercel.app",
+  ogImage: "/gsf-radar-logo.jpg",
   keywords: [
+    "GSF RADAR",
+    "Global Society of Founders",
     "student opportunities",
     "internships",
     "hackathons",
@@ -22,18 +24,17 @@ export const siteConfig = {
     "fresher jobs",
     "India",
   ],
-  authors: [{ name: "Ayush Sharma", url: "https://github.com/Ayushh-Sharmaa" }],
+  authors: [{ name: "Ayush Sharma", url: "https://www.linkedin.com/in/ayushh-sharmaa/" }],
   socials: {
     linkedin: "https://www.linkedin.com/in/ayushh-sharmaa/",
-    telegram: "https://t.me/cloudloopupdates",
-    whatsapp: "https://www.whatsapp.com/channel/0029VbAiEFzAe5VikdanX42e",
+    whatsapp: "https://chat.whatsapp.com/DY3qanzEo2lAOLA4laqp3F",
     github: "https://github.com/Ayushh-Sharmaa/Cloud-Loop",
   },
   contact: {
-    email: "hello@cloudloop.dev",
-    emailHref: "mailto:hello@cloudloop.dev",
-    phone: "+91 98765 43210",
-    phoneHref: "tel:+919876543210",
+    email: "Globalsocietyoffounders@gmail.com",
+    emailHref: "mailto:Globalsocietyoffounders@gmail.com",
+    phone: "8923995135",
+    phoneHref: "tel:+918923995135",
   },
 };
 

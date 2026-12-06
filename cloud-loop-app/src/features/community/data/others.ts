@@ -5,7 +5,7 @@ export const successStories = [
     role: "SDE at Google",
     university: "IIT Bombay",
     quote:
-      "Cloud Loop helped me discover Google Cloud Arcade in my second year. I earned 50+ badges, got shortlisted for STEP internship, and landed a full-time offer.",
+      "GSF RADAR helped me discover Google Cloud Arcade in my second year. I earned 50+ badges, got shortlisted for STEP internship, and landed a full-time offer.",
     program: "Google Cloud Arcade → STEP Intern → Google FTE",
   },
   {
@@ -14,7 +14,7 @@ export const successStories = [
     role: "ML Engineer at Microsoft",
     university: "NIT Trichy",
     quote:
-      "I stumbled upon the MLSA program on Cloud Loop during my third year. The Azure credits and certification pathways gave me a clear roadmap.",
+      "I stumbled upon the MLSA program on GSF RADAR during my third year. The Azure credits and certification pathways gave me a clear roadmap.",
     program: "MLSA → Azure Certifications → Microsoft FTE",
   },
   {
@@ -23,7 +23,7 @@ export const successStories = [
     role: "Open Source Engineer at Red Hat",
     university: "BITS Pilani",
     quote:
-      "I used Cloud Loop to plan my open source journey across GSSoC and GitHub Campus Expert. Having deadlines and guides in one place saved hours every week.",
+      "I used GSF RADAR to plan my open source journey across GSSoC and GitHub Campus Expert. Having deadlines and guides in one place saved hours every week.",
     program: "GSSoC → GitHub Campus Expert → Red Hat FTE",
   },
 ];
@@ -39,8 +39,8 @@ export const categories = [
 
 export const faqs = [
   {
-    q: "Is Cloud Loop free to use?",
-    a: "Yes, Cloud Loop is completely free for students. We curate high-signal opportunities so you never have to check dozens of tabs every morning.",
+    q: "Is GSF RADAR free to use?",
+    a: "Yes, GSF RADAR is completely free for students. We curate high-signal opportunities so you never have to check dozens of tabs every morning.",
   },
   {
     q: "How do I bookmark and track applications?",
@@ -52,7 +52,7 @@ export const faqs = [
   },
   {
     q: "Can I submit an opportunity that is not listed?",
-    a: "Yes! Visit our Contact page or reach out directly via email at hello@cloudloop.dev with details and the official application link.",
+    a: "Yes! Visit our Contact page or reach out directly via email at Globalsocietyoffounders@gmail.com with details and the official application link.",
   },
   {
     q: "Which organizations are covered?",

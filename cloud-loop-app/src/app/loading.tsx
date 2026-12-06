@@ -8,7 +8,7 @@ export default function GlobalLoading() {
             <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#D9541E] border-r-[#111111] animate-spin" />
           </div>
           <div className="text-center">
-            <p className="font-display font-bold text-lg text-[#111111]">Cloud Loop</p>
+            <p className="font-display font-bold text-lg text-[#111111]">GSF RADAR</p>
             <p className="text-xs font-mono uppercase tracking-widest text-[#4E463D] mt-0.5">
               Loading opportunities...
             </p>

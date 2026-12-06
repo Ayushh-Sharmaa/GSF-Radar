@@ -11,7 +11,7 @@ export async function generateMetadata({
   if (!event) {
     return {
       title: "Event Not Found",
-      description: "Explore student hackathons, competitions, and workshops on Cloud Loop.",
+      description: "Explore student hackathons, competitions, and workshops on GSF RADAR.",
     };
   }
   return {

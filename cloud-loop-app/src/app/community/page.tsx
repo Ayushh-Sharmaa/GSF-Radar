@@ -3,7 +3,7 @@ import { CommunityPageContent } from "@/features/community";
 
 export const metadata: Metadata = {
   title: "Community",
-  description: "Join the Cloud Loop community — WhatsApp, Telegram, and LinkedIn.",
+  description: "Join the GSF RADAR community on WhatsApp and LinkedIn.",
 };
 
 export default function CommunityPage() {

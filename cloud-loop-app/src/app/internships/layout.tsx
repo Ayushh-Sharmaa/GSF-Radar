@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Tech Internships & Summer Programs — Cloud Loop",
+  title: "Tech Internships & Summer Programs — GSF RADAR",
   description: "Find high-stipend software engineering, data science, AI, and cloud internships from top global tech companies.",
 };
 

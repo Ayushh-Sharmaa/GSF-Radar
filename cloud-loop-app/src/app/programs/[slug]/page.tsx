@@ -178,10 +178,10 @@ function ArcadeFacilitatorPage({
           </div>
         </RevealOnScroll>
 
-        {/* ── WELCOME TO CLOUD LOOP (Editorial Broadsheet) ── */}
-        <ArcadeSection icon={<Zap size={18} />} title="Welcome to Cloud Loop" variant="editorial">
+        {/* ── WELCOME TO GSF RADAR (Editorial Broadsheet) ── */}
+        <ArcadeSection icon={<Zap size={18} />} title="Welcome to GSF RADAR" variant="editorial">
           <p className="text-sm text-[#4E463D] leading-relaxed mb-5">
-            Cloud Loop is your central companion for Google Cloud Arcade — uniting announcements, lab guides, progress report checkers, and community doubt resolution.
+            GSF RADAR is your central companion for Google Cloud Arcade — uniting announcements, lab guides, progress report checkers, and community doubt resolution.
           </p>
           <div className="border-t border-[#111111]/15 pt-5">
             <h3 className="font-display font-bold text-sm text-[#111111] mb-3">
@@ -287,7 +287,7 @@ function ArcadeFacilitatorPage({
                 desc: "Contact official support team",
               },
               {
-                name: "Cloud Loop Home",
+                name: "GSF RADAR Home",
                 href: "/",
                 desc: "Return to the main discovery directory",
               },
@@ -411,24 +411,14 @@ function ArcadeFacilitatorPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               {
-                name: "Cloud Loop WhatsApp Channel",
-                href: "https://www.whatsapp.com/channel/0029VbAiEFzAe5VikdanX42e",
-                desc: "Official Channel updates",
+                name: "GSF RADAR WhatsApp Community",
+                href: "https://chat.whatsapp.com/DY3qanzEo2lAOLA4laqp3F",
+                desc: "Official GSF RADAR WhatsApp community",
               },
               {
-                name: "Cloud Loop Telegram Channel",
-                href: "https://t.me/cloudloopupdates",
-                desc: "Announcements & Alerts",
-              },
-              {
-                name: "Telegram Discussion Group",
-                href: "https://t.me/cloudloopp",
-                desc: "Guidance & Doubt Solving",
-              },
-              {
-                name: "WhatsApp Community",
-                href: "https://chat.whatsapp.com/BvkoxWY8KZd1m3xTpdp2WX",
-                desc: "Peer Support community",
+                name: "LinkedIn",
+                href: "https://www.linkedin.com/in/ayushh-sharmaa/",
+                desc: "Connect directly for guidance and updates",
               },
             ].map((community) => (
               <a
@@ -1081,7 +1071,7 @@ function AWSSBCLPage({ program }: { program: (typeof programs)[0] }) {
             <div className="p-5 rounded-xl border-2 border-[#111111] bg-[#FAF6ED] space-y-3">
               <h3 className="font-display font-bold text-sm text-[#111111]">Path A: Referral Application</h3>
               <p className="text-xs text-[#4E463D] leading-relaxed">
-                Apply via the Cloud Loop facilitator referral intake form.
+                Apply via the GSF RADAR facilitator referral intake form.
               </p>
               <a
                 href="https://forms.gle/2WbSMSpwX9nKUpoz6"
@@ -1211,7 +1201,7 @@ function AWSSBGLPage({ program }: { program: (typeof programs)[0] }) {
             <div className="p-5 rounded-xl border-2 border-[#111111] bg-[#FAF6ED] space-y-3">
               <h3 className="font-display font-bold text-sm text-[#111111]">Path A: Referral Application</h3>
               <p className="text-xs text-[#4E463D] leading-relaxed">
-                Apply via the Cloud Loop facilitator referral intake form.
+                Apply via the GSF RADAR facilitator referral intake form.
               </p>
               <a
                 href="https://forms.gle/39m9vHB8LHLtceoR9"

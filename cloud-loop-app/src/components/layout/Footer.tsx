@@ -39,7 +39,7 @@ export function Footer() {
       setSubStatus("success");
       setFeedbackMsg("Subscribed! You will receive our Friday opportunity digest.");
       setEmail("");
-      showToast("Subscribed to Cloud Loop Weekly!", "success");
+      showToast("Subscribed to GSF RADAR Weekly!", "success");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Could not subscribe right now.";
       setSubStatus("error");
@@ -69,19 +69,19 @@ export function Footer() {
             <Link
               href="/"
               className="inline-flex items-center gap-2.5 mb-4 group"
-              aria-label="Cloud Loop home"
+              aria-label="GSF RADAR home"
             >
-              <span className="rounded-full border-2 border-[#111111] shadow-[2px_2px_0_#D9541E]">
+              <span className="rounded-full border-2 border-[#111111] shadow-[2px_2px_0_#D9541E] bg-[#111111] overflow-hidden">
                 <Image
-                  src="/cloud-loop-logo.jpg"
-                  alt="Cloud Loop Logo"
+                  src="/gsf-radar-logo.jpg"
+                  alt="GSF RADAR Logo"
                   width={34}
                   height={34}
                   className="rounded-full object-cover"
                 />
               </span>
               <span className="font-display font-bold text-xl tracking-tight text-[#111111] group-hover:text-[#D9541E] transition-colors">
-                Cloud Loop
+                GSF RADAR
               </span>
             </Link>
 
@@ -93,16 +93,16 @@ export function Footer() {
             <div className="flex flex-col gap-2 mb-6 text-sm">
               <a
                 href={siteConfig.contact.emailHref}
-                className="inline-flex items-center gap-2 font-semibold text-[#111111] hover:text-[#D9541E] transition-colors w-fit"
+                className="inline-flex items-center gap-2 font-semibold text-[#111111] hover:text-[#D9541E] transition-colors w-fit break-all"
               >
-                <Mail size={15} className="text-[#D9541E]" />
+                <Mail size={15} className="text-[#D9541E] shrink-0" />
                 <span>{siteConfig.contact.email}</span>
               </a>
               <a
                 href={siteConfig.contact.phoneHref}
                 className="inline-flex items-center gap-2 font-semibold text-[#111111] hover:text-[#D9541E] transition-colors w-fit"
               >
-                <Phone size={15} className="text-[#D9541E]" />
+                <Phone size={15} className="text-[#D9541E] shrink-0" />
                 <span>{siteConfig.contact.phone}</span>
               </a>
             </div>
@@ -178,7 +178,7 @@ export function Footer() {
         {/* Bottom bar with fixed copyright year */}
         <div className="mt-12 pt-6 border-t border-[#111111]/15 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm font-medium text-[#4E463D]">
-            © {currentYear} Cloud Loop. Crafted for students.
+            © {currentYear} GSF RADAR. Crafted for students.
           </p>
 
           <div className="flex items-center gap-2.5">
@@ -186,28 +186,20 @@ export function Footer() {
               href={siteConfig.socials.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Cloud Loop on LinkedIn"
+              aria-label="GSF RADAR LinkedIn"
               className="p-2.5 rounded-xl border border-[#111111]/20 bg-[#FAF6ED] text-[#111111] hover:border-[#D9541E] hover:text-[#D9541E] transition-colors"
             >
               <LinkedInIcon />
             </a>
             <a
-              href={siteConfig.socials.telegram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Cloud Loop Telegram channel"
-              className="p-2.5 rounded-xl border border-[#111111]/20 bg-[#FAF6ED] text-[#111111] hover:border-[#D9541E] hover:text-[#D9541E] transition-colors"
-            >
-              <TelegramIcon />
-            </a>
-            <a
               href={siteConfig.socials.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Cloud Loop WhatsApp channel"
-              className="p-2.5 rounded-xl border border-[#111111]/20 bg-[#FAF6ED] text-[#111111] hover:border-[#D9541E] hover:text-[#D9541E] transition-colors"
+              aria-label="GSF RADAR WhatsApp community"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#111111]/20 bg-[#FAF6ED] text-xs font-bold text-[#111111] hover:border-[#D9541E] hover:text-[#D9541E] transition-colors"
             >
               <WhatsAppIcon />
+              <span>GSF RADAR</span>
             </a>
           </div>
         </div>
@@ -220,13 +212,6 @@ function LinkedInIcon() {
   return (
     <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-    </svg>
-  );
-}
-function TelegramIcon() {
-  return (
-    <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
     </svg>
   );
 }

@@ -5,8 +5,8 @@ import { siteConfig } from "@/config/site";
 import { ContactForm } from "@/components/ui/ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact Cloud Loop",
-  description: "Reach the Cloud Loop team via email, phone, community channels, or GitHub.",
+  title: "Contact GSF RADAR",
+  description: "Reach the GSF RADAR team via email, phone, LinkedIn, or WhatsApp.",
 };
 
 export default function ContactPage() {
@@ -64,24 +64,24 @@ export default function ContactPage() {
               <MessageSquare size={20} className="text-[#D9541E]" />
             </div>
             <div className="flex-1">
-              <h2 className="font-display font-bold text-lg text-[#111111] mb-1">Community Channels</h2>
-              <p className="text-[#4E463D] text-sm mb-3">Join instant alert channels for new openings:</p>
+              <h2 className="font-display font-bold text-lg text-[#111111] mb-1">Connect with Us</h2>
+              <p className="text-[#4E463D] text-sm mb-3">Join GSF RADAR for instant opportunity alerts:</p>
               <div className="flex flex-wrap gap-3">
-                <a
-                  href={siteConfig.socials.telegram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-gradient px-4 py-2 rounded-full text-xs"
-                >
-                  Telegram Channel
-                </a>
                 <a
                   href={siteConfig.socials.whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-burnt px-4 py-2 rounded-full text-xs"
                 >
-                  WhatsApp Channel
+                  GSF RADAR WhatsApp
+                </a>
+                <a
+                  href={siteConfig.socials.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-gradient px-4 py-2 rounded-full text-xs"
+                >
+                  LinkedIn Profile
                 </a>
               </div>
             </div>
@@ -108,7 +108,7 @@ export default function ContactPage() {
 
         <div className="mt-10 pt-6 border-t border-[#111111]/15">
           <Link href="/" className="text-sm font-bold text-[#D9541E] hover:text-[#111111] transition-colors">
-            ← Back to Cloud Loop
+            ← Back to GSF RADAR
           </Link>
         </div>
       </div>

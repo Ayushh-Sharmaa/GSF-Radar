@@ -62,12 +62,12 @@ export function Navbar() {
         <Link
           href="/"
           className="flex items-center gap-2.5 shrink-0 group min-h-[44px] pr-2"
-          aria-label="Cloud Loop home"
+          aria-label="GSF RADAR home"
         >
-          <span className="relative flex items-center justify-center rounded-full border-2 border-[#111111] shadow-[2px_2px_0_#D9541E] group-hover:scale-105 transition-transform">
+          <span className="relative flex items-center justify-center rounded-full border-2 border-[#111111] shadow-[2px_2px_0_#D9541E] group-hover:scale-105 transition-transform bg-[#111111] overflow-hidden">
             <Image
-              src="/cloud-loop-logo.jpg"
-              alt="Cloud Loop Logo"
+              src="/gsf-radar-logo.jpg"
+              alt="GSF RADAR Logo"
               width={34}
               height={34}
               className="rounded-full object-cover"
@@ -75,7 +75,7 @@ export function Navbar() {
             />
           </span>
           <span className="font-display font-bold text-lg tracking-tight text-[#111111] group-hover:text-[#D9541E] transition-colors">
-            Cloud Loop
+            GSF RADAR
           </span>
         </Link>
 

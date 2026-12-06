@@ -84,7 +84,7 @@ export default function HomePage() {
       setNewsletterState("success");
       setNewsletterMsg("Subscribed! Expect our Friday opportunity digest in your inbox.");
       setNewsletterEmail("");
-      showToast("Subscribed to Cloud Loop Weekly Digest!", "success");
+      showToast("Subscribed to GSF RADAR Weekly Digest!", "success");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Subscription failed. Please try again.";
       setNewsletterState("error");
@@ -634,7 +634,7 @@ export default function HomePage() {
               Common Questions
             </h2>
             <p className="text-sm text-[#4E463D] mt-1.5">
-              Clear answers about how Cloud Loop curates and tracks opportunities.
+              Clear answers about how GSF RADAR curates and tracks opportunities.
             </p>
           </div>
 

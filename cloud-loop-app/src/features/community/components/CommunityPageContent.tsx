@@ -1,30 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { MessageCircle, Send, Users, Trophy, ExternalLink, X } from "lucide-react";
+import { MessageCircle, Users, Trophy, ExternalLink, X } from "lucide-react";
 import { RevealOnScroll, Tilt3DCard } from "@/components/ui/MotionPrimitives";
+import { siteConfig } from "@/config/site";
 
 const platforms = [
   {
     name: "LinkedIn",
-    description: "Professional updates, alumni network, and career referrals",
+    description: "Connect with Ayush Sharma for updates, network opportunities, and career referrals",
     icon: LinkedInIcon,
     members: "6,800+",
-    href: "https://www.linkedin.com/in/ayushh-sharmaa/",
+    href: siteConfig.socials.linkedin,
   },
   {
-    name: "Telegram",
-    description: "Instant alerts for newly opened opportunities and deadlines",
-    icon: Send,
-    members: "15,600+",
-    href: "https://t.me/cloudloopupdates",
-  },
-  {
-    name: "WhatsApp",
-    description: "Quick updates, deadline reminders, and peer support",
+    name: "GSF RADAR WhatsApp",
+    description: "Official GSF RADAR WhatsApp community for instant alerts, deadline reminders, and peer support",
     icon: MessageCircle,
     members: "8,200+",
-    href: "https://chat.whatsapp.com/JlAx2MYkAfZLBoy4Jx9J7X",
+    href: siteConfig.socials.whatsapp,
   },
 ];
 
@@ -60,7 +54,7 @@ export function CommunityPageContent() {
                 Applications Currently Closed
               </h3>
               <p className="text-sm text-[#4E463D] leading-relaxed">
-                Campus Ambassador cohort applications open next cycle. Follow our Telegram or WhatsApp channels for the announcement.
+                Campus Ambassador cohort applications open next cycle. Join the GSF RADAR WhatsApp community for the announcement.
               </p>
             </div>
             <button
@@ -80,14 +74,14 @@ export function CommunityPageContent() {
             Community • Student Network
           </span>
           <h1 className="font-display text-4xl md:text-5xl font-black text-[#111111] mb-4">
-            Join 30,000+ Students
+            Join GSF RADAR Community
           </h1>
           <p className="text-[#4E463D] text-lg">
-            Connect, collaborate, and never miss a deadline with India&apos;s student opportunity community.
+            Connect, collaborate, and never miss a deadline with GSF RADAR.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-3xl mx-auto mb-16">
           {platforms.map((platform, idx) => {
             const Icon = platform.icon;
             return (
@@ -152,10 +146,10 @@ export function CommunityPageContent() {
 
         <div className="style-victorian p-8 sm:p-10 text-center">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] mb-3">
-            Be a Cloud Loop Campus Ambassador
+            Be a GSF RADAR Campus Ambassador
           </h2>
           <p className="text-[#4E463D] mb-6 max-w-md mx-auto text-sm">
-            Represent Cloud Loop at your university. Host sessions, share verified opportunities, and build your leadership profile.
+            Represent GSF RADAR at your university. Host sessions, share verified opportunities, and build your leadership profile.
           </p>
           <button
             type="button"
@@ -170,7 +164,7 @@ export function CommunityPageContent() {
   );
 }
 
-function LinkedInIcon({ size = 22 }: { size?: number }) {
+function LinkedInIcon({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
