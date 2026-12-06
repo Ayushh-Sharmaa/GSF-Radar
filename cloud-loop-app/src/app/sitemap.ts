@@ -3,6 +3,7 @@ import { programs } from "@/features/programs";
 import { events } from "@/features/events";
 import { internships } from "@/features/internships";
 import { jobs } from "@/features/jobs";
+import { insiderThreads } from "@/features/insider/data/threads";
 import { siteConfig } from "@/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -51,5 +52,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...programRoutes, ...eventRoutes, ...internshipRoutes, ...jobRoutes];
+  const insiderRoutes: MetadataRoute.Sitemap = insiderThreads.map((t) => ({
+    url: `${base}/gsf-insider/${t.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...programRoutes, ...eventRoutes, ...internshipRoutes, ...jobRoutes, ...insiderRoutes];
 }

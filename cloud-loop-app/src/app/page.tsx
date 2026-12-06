@@ -455,7 +455,7 @@ export default function HomePage() {
               </p>
             </div>
             <Link
-              href="/gsf-insider"
+              href="/gsf-insider/48-student-id-benefits-2027"
               className="btn-burnt px-5 py-2.5 rounded-full text-xs inline-flex items-center gap-1.5 self-start sm:self-auto"
             >
               View All 48 Benefits <ArrowRight size={14} />
@@ -466,7 +466,7 @@ export default function HomePage() {
             {benefitGroups.slice(0, 4).map((group, i) => (
               <RevealOnScroll key={group.category} delay={i * 0.06}>
                 <Tilt3DCard className="h-full">
-                  <Link href="/gsf-insider" className="block h-full group">
+                  <Link href="/gsf-insider/48-student-id-benefits-2027" className="block h-full group">
                     <div className="style-victorian p-5 h-full flex flex-col gap-3">
                       <div className="flex items-center justify-between">
                         <span className="text-2xl">{group.emoji}</span>
