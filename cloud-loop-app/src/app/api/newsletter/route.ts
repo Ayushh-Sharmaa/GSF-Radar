@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { googleSheetsConfig } from "@/config/env";
+import { validatePhoneForCountry } from "@/config/phoneCountries";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const CONTACT_DIGITS_RE = /^\d{7,15}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(req: Request) {
   try {
@@ -11,6 +11,7 @@ export async function POST(req: Request) {
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     const contact = typeof body?.contact === "string" ? body.contact.trim() : "";
+    const countryIso = typeof body?.countryIso === "string" ? body.countryIso.trim() : "OTHER";
     const source = typeof body?.source === "string" ? body.source.trim() : "GSF RADAR";
 
     if (name.length < 2) {
@@ -27,10 +28,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const digitsOnly = contact.replace(/[\s\-()+]/g, "");
-    if (!CONTACT_DIGITS_RE.test(digitsOnly)) {
+    const phoneCheck = validatePhoneForCountry(contact, countryIso);
+    if (!phoneCheck.valid) {
       return NextResponse.json(
-        { error: "Please enter a valid contact number (7–15 digits)." },
+        { error: phoneCheck.error || "Please enter a valid contact number." },
         { status: 400 }
       );
     }
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
         body: JSON.stringify({
           name,
           email,
-          contact,
+          contact: phoneCheck.formatted,
           source,
           subscribedAt,
         }),
@@ -73,7 +74,7 @@ export async function POST(req: Request) {
       status: "subscribed",
       name,
       email,
-      contact,
+      contact: phoneCheck.formatted,
       sheetSynced,
       message: "Subscribed to GSF RADAR Weekly Digest.",
     });
