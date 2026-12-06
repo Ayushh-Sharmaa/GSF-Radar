@@ -4,7 +4,7 @@ import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const webDir = path.resolve(__dirname, "../src/web");
+const webDir = path.resolve(__dirname, "../cloud-loop-app");
 
 console.log("🔍 Scanning codebase for broken internal links & empty anchors...");
 

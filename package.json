@@ -2,10 +2,9 @@
   "name": "cloud-loop-monorepo",
   "private": true,
   "scripts": {
-    "build": "npm --prefix src/web run build",
-    "dev": "npm --prefix src/web run dev",
-    "start": "npm --prefix src/web run start",
-    "lint": "npm --prefix src/web run lint"
+    "build": "npm --prefix cloud-loop-app run build",
+    "dev": "npm --prefix cloud-loop-app run dev",
+    "start": "npm --prefix cloud-loop-app run start",
+    "lint": "npm --prefix cloud-loop-app run lint"
   }
 }
-

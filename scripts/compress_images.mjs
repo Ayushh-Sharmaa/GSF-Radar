@@ -4,14 +4,14 @@ import { createRequire } from "module";
 import { fileURLToPath } from "url";
 
 const require = createRequire(import.meta.url);
-const sharp = require(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/web/node_modules/sharp"));
+const sharp = require(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../cloud-loop-app/node_modules/sharp"));
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const publicDir = path.resolve(__dirname, "../src/web/public");
+const publicDir = path.resolve(__dirname, "../cloud-loop-app/public");
 
 async function optimizeImages() {
-  console.log("Compressing and auditing images in src/web/public...");
+  console.log("Compressing and auditing images in cloud-loop-app/public...");
   if (!fs.existsSync(publicDir)) {
     console.log("No public directory found.");
     return;

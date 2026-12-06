@@ -11,12 +11,12 @@
 - **Icons:** Lucide React
 - **Auth:** Clerk
 - **Database:** Supabase (tracked opportunities & bookmarks)
-- **Theme:** `next-themes` (dark/light mode)
+- **Design System:** Unified Cream (`#F3EEE3`), Ink (`#111111`), and Burnt Orange (`#D9541E`) palette with 20 native visual styles
 
 ## Getting Started
 
 ```bash
-cd src/web
+cd cloud-loop-app
 npm install
 npm run dev
 ```
@@ -31,7 +31,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Environment Variables
 
-Copy `src/web/.env.example` to `src/web/.env.local` and configure:
+Copy `cloud-loop-app/.env.example` to `cloud-loop-app/.env.local` and configure:
 
 - `NEXT_PUBLIC_APP_URL`
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`

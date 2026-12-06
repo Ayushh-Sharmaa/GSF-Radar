@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "npm --prefix src/web install --no-audit --no-fund",
-  "buildCommand": "npm --prefix src/web run build",
-  "outputDirectory": "src/web/.next"
+  "installCommand": "npm --prefix cloud-loop-app install --no-audit --no-fund",
+  "buildCommand": "npm --prefix cloud-loop-app run build",
+  "outputDirectory": "cloud-loop-app/.next"
 }
