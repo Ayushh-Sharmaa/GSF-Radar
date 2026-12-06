@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, Phone, MessageSquare, Code2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { ContactForm } from "@/components/ui/ContactForm";
 
 export const metadata: Metadata = {
   title: "Contact Cloud Loop",
@@ -10,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-28 pb-20">
+    <div className="min-h-screen bg-[#F3EEE3] style-swiss text-[#111111] pt-28 pb-20">
       <div className="container-narrow max-w-2xl">
-        <div className="mb-10 border-b-2 border-[#D9541E] pb-6">
+        <div className="mb-10 style-editorial-card p-6 sm:p-8">
           <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-3 block">
             Contact • Direct Channels
           </span>
@@ -25,6 +26,7 @@ export default function ContactPage() {
         </div>
 
         <div className="space-y-5">
+          <ContactForm />
           <div className="card-base p-6 flex items-start gap-4">
             <div className="w-11 h-11 rounded-xl bg-[#D9541E]/15 border border-[#111111]/20 flex items-center justify-center shrink-0">
               <Mail size={20} className="text-[#D9541E]" />

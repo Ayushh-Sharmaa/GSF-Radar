@@ -19,26 +19,26 @@ export default function PrivacyPage() {
           <p className="text-[#4E463D] text-sm font-mono">Updated 2026</p>
         </div>
 
-        <div className="space-y-6 text-[#4E463D] leading-relaxed">
-          <section className="card-base p-6">
+        <div className="space-y-5 text-[#4E463D] leading-relaxed">
+          <section className="style-minimal p-6">
             <h2 className="font-display text-xl font-bold text-[#111111] mb-2">1. Information We Collect</h2>
             <p>
               Cloud Loop collects only the minimal details needed to personalize your dashboard: your account identity via Clerk when you sign in, and the opportunity statuses or bookmarks you save. We never sell student data.
             </p>
           </section>
-          <section className="card-base p-6">
+          <section className="style-minimal p-6">
             <h2 className="font-display text-xl font-bold text-[#111111] mb-2">2. How We Use Your Data</h2>
             <p>
               Your saved items and application statuses are stored strictly to keep your dashboard synchronized across devices, plus optional Friday digest emails if you choose to subscribe.
             </p>
           </section>
-          <section className="card-base p-6">
+          <section className="style-minimal p-6">
             <h2 className="font-display text-xl font-bold text-[#111111] mb-2">3. Infrastructure Partners</h2>
             <p>
               We use <strong>Clerk</strong> for authentication and <strong>Supabase</strong> for encrypted tracking persistence.
             </p>
           </section>
-          <section className="card-base p-6">
+          <section className="style-minimal p-6">
             <h2 className="font-display text-xl font-bold text-[#111111] mb-2">4. Contact</h2>
             <p>
               Questions about privacy? Email{" "}
