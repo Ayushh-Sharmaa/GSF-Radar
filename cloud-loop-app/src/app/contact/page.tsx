@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Mail, Phone, MessageSquare, Code2 } from "lucide-react";
+import { Mail, Phone, MessageSquare } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { ContactForm } from "@/components/ui/ContactForm";
 
@@ -84,24 +84,6 @@ export default function ContactPage() {
                   LinkedIn Profile
                 </a>
               </div>
-            </div>
-          </div>
-
-          <div className="card-base p-6 flex items-start gap-4">
-            <div className="w-11 h-11 rounded-xl bg-[#D9541E]/15 border border-[#111111]/20 flex items-center justify-center shrink-0">
-              <Code2 size={20} className="text-[#D9541E]" />
-            </div>
-            <div>
-              <h2 className="font-display font-bold text-lg text-[#111111] mb-1">GitHub Repository</h2>
-              <p className="text-[#4E463D] text-sm mb-2">Report issues, contribute listings, or inspect source code:</p>
-              <a
-                href={siteConfig.socials.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#D9541E] hover:underline font-bold text-sm break-all"
-              >
-                github.com/Ayushh-Sharmaa/Cloud-Loop →
-              </a>
             </div>
           </div>
         </div>

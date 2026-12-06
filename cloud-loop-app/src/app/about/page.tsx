@@ -70,20 +70,20 @@ export default function AboutPage() {
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <a
-                href={siteConfig.socials.github}
+                href={siteConfig.socials.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-gradient px-5 py-2.5 rounded-full text-sm inline-flex items-center gap-2"
               >
-                GitHub →
+                LinkedIn →
               </a>
               <a
-                href={siteConfig.socials.linkedin}
+                href={siteConfig.socials.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-burnt px-5 py-2.5 rounded-full text-sm inline-flex items-center gap-2"
               >
-                LinkedIn →
+                GSF RADAR WhatsApp →
               </a>
             </div>
           </section>

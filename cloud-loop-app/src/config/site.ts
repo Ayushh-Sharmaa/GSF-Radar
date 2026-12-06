@@ -28,7 +28,6 @@ export const siteConfig = {
   socials: {
     linkedin: "https://www.linkedin.com/in/ayushh-sharmaa/",
     whatsapp: "https://chat.whatsapp.com/DY3qanzEo2lAOLA4laqp3F",
-    github: "https://github.com/Ayushh-Sharmaa/Cloud-Loop",
   },
   contact: {
     email: "Globalsocietyoffounders@gmail.com",
