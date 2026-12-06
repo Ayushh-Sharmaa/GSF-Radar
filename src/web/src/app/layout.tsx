@@ -1,18 +1,38 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans, Fraunces, JetBrains_Mono, Caveat } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { DesignStyleProvider } from "@/components/providers/DesignStyleProvider";
 import { OpportunitiesProvider } from "@/components/providers/OpportunitiesProvider";
 import { ToastProvider } from "@/components/common/Toast";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CursorDot } from "@/components/ui/CursorDot";
+import { SmoothRouteLoader } from "@/components/ui/MotionPrimitives";
+import { StyleStudioDrawer } from "@/components/ui/StyleStudioDrawer";
 import { siteConfig } from "@/config/site";
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  variable: "--font-caveat",
   display: "swap",
 });
 
@@ -33,6 +53,7 @@ export const metadata: Metadata = {
     title: `${siteConfig.name} — ${siteConfig.tagline}`,
     description: siteConfig.description,
     siteName: siteConfig.name,
+    images: [{ url: siteConfig.ogImage }],
   },
   twitter: {
     card: "summary_large_image",
@@ -46,8 +67,8 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/favicon.png", type: "image/png", sizes: "32x32" },
-      { url: "/logo-v2.png", type: "image/png", sizes: "192x192" },
     ],
     apple: "/logo-v2.png",
     shortcut: "/favicon.png",
@@ -56,19 +77,23 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`} style={{ overflowX: "hidden" }}>
+    <html lang="en" data-style="editorial">
+      <body
+        className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} ${caveat.variable} font-sans antialiased bg-[#F3EEE3] text-[#111111]`}
+      >
         <ClerkProvider>
-          <ThemeProvider>
+          <DesignStyleProvider>
             <ToastProvider>
               <OpportunitiesProvider>
+                <SmoothRouteLoader />
                 <CursorDot />
                 <Navbar />
-                <main>{children}</main>
+                <main className="min-h-[80dvh]">{children}</main>
                 <Footer />
+                <StyleStudioDrawer />
               </OpportunitiesProvider>
             </ToastProvider>
-          </ThemeProvider>
+          </DesignStyleProvider>
         </ClerkProvider>
       </body>
     </html>

@@ -1,7 +1,6 @@
 /**
  * @file navigation.ts
- * @description Centralised navigation link definitions.
- * Single source of truth for Navbar, Footer, and mobile menu.
+ * @description Centralised navigation links shared across Navbar and Footer.
  */
 
 export interface NavLink {
@@ -10,35 +9,33 @@ export interface NavLink {
   description?: string;
 }
 
-/** Main top-level navigation links */
 export const mainNavLinks: NavLink[] = [
   { label: "Programs", href: "/programs", description: "Student ambassador & campus programs" },
   { label: "Events", href: "/events", description: "Hackathons, workshops & conferences" },
-  { label: "Internships", href: "/internships", description: "Paid internship openings" },
+  { label: "Internships", href: "/internships", description: "Internship openings" },
   { label: "Jobs", href: "/jobs", description: "Fresher & entry-level positions" },
   { label: "Certifications", href: "/certifications", description: "Industry-recognized certificates" },
   { label: "Community", href: "/community", description: "Connect with fellow students" },
 ];
 
-/** Footer link sections */
 export const footerLinkSections: Record<string, NavLink[]> = {
-  Product: [
+  Discover: [
     { label: "Programs", href: "/programs" },
     { label: "Events", href: "/events" },
     { label: "Internships", href: "/internships" },
     { label: "Jobs", href: "/jobs" },
     { label: "Certifications", href: "/certifications" },
   ],
-  Resources: [
+  Platform: [
+    { label: "Dashboard", href: "/dashboard" },
+    { label: "Community", href: "/community" },
     { label: "Success Stories", href: "/#stories" },
     { label: "FAQ", href: "/#faq" },
-    { label: "Community", href: "/community" },
   ],
   Company: [
     { label: "About", href: "/about" },
+    { label: "Contact", href: "/contact" },
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms of Service", href: "/terms" },
-    { label: "Contact", href: "/contact" },
   ],
 };
-

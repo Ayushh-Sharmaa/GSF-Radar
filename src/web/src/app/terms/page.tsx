@@ -2,48 +2,55 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — Cloud Loop",
-  description: "Terms of service for using Cloud Loop.",
+  title: "Terms of Service",
+  description: "Terms of service for using the Cloud Loop student opportunity platform.",
 };
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-background dark:bg-dark-background pt-28 pb-20">
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-28 pb-20">
       <div className="container-narrow max-w-3xl">
-        <div className="mb-10 border-b-2 border-[#C6F432] pb-6">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#C6F432] mb-3 block">Legal</span>
-          <h1 className="text-4xl font-black text-text-primary dark:text-dark-text-primary mb-2">Terms of Service</h1>
-          <p className="text-text-secondary dark:text-dark-text-secondary text-sm">Last updated: {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
+        <div className="mb-10 border-b-2 border-[#D9541E] pb-6">
+          <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-3 block">
+            Legal
+          </span>
+          <h1 className="font-display text-4xl font-black text-[#111111] mb-2">Terms of Service</h1>
+          <p className="text-[#4E463D] text-sm font-mono">Updated 2026</p>
         </div>
 
-        <div className="space-y-8 text-text-secondary dark:text-dark-text-secondary leading-relaxed">
-          <section>
-            <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">1. Acceptance</h2>
-            <p>By using Cloud Loop, you agree to these terms. Cloud Loop is provided free of charge to students for personal, non-commercial use.</p>
+        <div className="space-y-6 text-[#4E463D] leading-relaxed">
+          <section className="card-base p-6">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-2">1. Acceptance</h2>
+            <p>
+              By accessing Cloud Loop, you agree to these terms. Cloud Loop is provided free of charge to students for personal, educational, and career discovery use.
+            </p>
           </section>
-          <section>
-            <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">2. Use of the Service</h2>
-            <p>Cloud Loop aggregates publicly available opportunity listings. We do not guarantee the accuracy, availability, or completeness of any listing. Always verify opportunities directly with the company or organiser.</p>
+          <section className="card-base p-6">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-2">2. Opportunity Listings</h2>
+            <p>
+              Cloud Loop links to official hiring portals, hackathons, and student programs. Always verify eligibility criteria and deadlines directly on the organizer&apos;s official site before applying.
+            </p>
           </section>
-          <section>
-            <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">3. Intellectual Property</h2>
-            <p>Cloud Loop&apos;s codebase is open-source (MIT). The brand, logo, and design are owned by Ayush Sharma. Opportunity data belongs to their respective owners.</p>
+          <section className="card-base p-6">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-2">3. Intellectual Property</h2>
+            <p>
+              The Cloud Loop web platform is built by Ayush Sharma. Third-party company names, logos, and opportunity descriptions belong to their respective organizations.
+            </p>
           </section>
-          <section>
-            <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">4. Limitation of Liability</h2>
-            <p>Cloud Loop is provided &quot;as is&quot; without warranty. We are not responsible for any employment decisions, missed applications, or outcomes resulting from using the platform.</p>
-          </section>
-          <section>
-            <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">5. Changes</h2>
-            <p>We may update these terms. Continued use after changes constitutes acceptance.</p>
+          <section className="card-base p-6">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-2">4. Limitation of Liability</h2>
+            <p>
+              Cloud Loop is offered on an &quot;as-is&quot; basis without warranty regarding external hiring decisions or third-party portal availability.
+            </p>
           </section>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-border dark:border-dark-border">
-          <Link href="/" className="text-sm text-[#C6F432] hover:underline">← Back to Cloud Loop</Link>
+        <div className="mt-12 pt-6 border-t border-[#111111]/15">
+          <Link href="/" className="text-sm font-bold text-[#D9541E] hover:text-[#111111]">
+            ← Back to Cloud Loop
+          </Link>
         </div>
       </div>
     </div>
   );
 }
-

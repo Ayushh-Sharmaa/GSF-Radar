@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { motion } from "framer-motion";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { ProgramCard } from "@/features/programs";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
-import { cn } from "@/lib/utils";
+import { FilterGroup } from "@/components/ui/FilterGroup";
+import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 
 const categories = ["All", "Cloud", "Ambassador", "Open Source", "AI/ML", "Technology", "Networking", "Community"];
 const difficulties = ["All", "Beginner", "Intermediate", "Advanced"];
@@ -20,7 +20,8 @@ export default function ProgramsPage() {
 
   const filtered = useMemo(() => {
     return programList.filter((p) => {
-      const matchSearch = search === "" ||
+      const matchSearch =
+        search === "" ||
         p.name.toLowerCase().includes(search.toLowerCase()) ||
         p.provider.toLowerCase().includes(search.toLowerCase());
       const matchCategory = category === "All" || p.category === category;
@@ -30,41 +31,40 @@ export default function ProgramsPage() {
     });
   }, [programList, search, category, difficulty, status]);
 
-
   const activeFilters = [
-    category !== "All" && category,
-    difficulty !== "All" && difficulty,
-    status !== "All" && status,
-  ].filter(Boolean) as string[];
+    category !== "All" ? { label: category, clear: () => setCategory("All") } : null,
+    difficulty !== "All" ? { label: difficulty, clear: () => setDifficulty("All") } : null,
+    status !== "All" ? { label: status, clear: () => setStatus("All") } : null,
+  ].filter(Boolean) as Array<{ label: string; clear: () => void }>;
 
   return (
-    <div className="min-h-screen bg-background dark:bg-dark-background pt-24 pb-16">
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-24 pb-16">
       <div className="container-narrow">
-        {/* Header */}
-        <div className="mb-10">
-          <span className="text-xs font-semibold uppercase tracking-widest text-primary mb-2 block">Programs</span>
-          <h1 className="text-4xl md:text-5xl font-bold text-text-primary dark:text-dark-text-primary mb-3">
+        <div className="mb-10 border-b-2 border-[#D9541E] pb-6">
+          <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-2 block">
+            Programs • Curated Cohorts
+          </span>
+          <h1 className="font-display text-4xl md:text-5xl font-black text-[#111111] mb-3">
             Student Programs
           </h1>
-          <p className="text-text-secondary dark:text-dark-text-secondary max-w-xl">
-            Ambassador programs, learning programs, open source initiatives — hand-picked from Google, Microsoft, GitHub, AWS and more.
+          <p className="text-[#4E463D] max-w-xl">
+            Ambassador programs, fellowships, and open source cohorts from Google, Microsoft, GitHub, AWS, and more.
           </p>
         </div>
 
-        {/* Search + Filters */}
         <div className="mb-8 flex flex-col gap-4">
           <div className="relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D9541E]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search programs, providers..."
-              className="w-full pl-10 pr-4 py-3 rounded-xl border border-border dark:border-dark-border bg-white dark:bg-dark-card text-text-primary dark:text-dark-text-primary placeholder:text-text-secondary text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+              placeholder="Search programs or providers..."
+              aria-label="Search programs"
+              className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] text-[#111111] placeholder:text-[#4E463D]/70 text-sm focus:outline-none focus:border-[#D9541E]"
             />
           </div>
 
-          {/* Filter pills */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-3">
             <FilterGroup label="Category" options={categories} value={category} onChange={setCategory} />
             <FilterGroup label="Level" options={difficulties} value={difficulty} onChange={setDifficulty} />
             <FilterGroup label="Status" options={statuses} value={status} onChange={setStatus} />
@@ -72,76 +72,54 @@ export default function ProgramsPage() {
 
           {activeFilters.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs text-text-secondary">Active filters:</span>
+              <span className="text-xs font-mono text-[#4E463D]">Active filters:</span>
               {activeFilters.map((f) => (
-                <span key={f} className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-secondary/10 text-secondary dark:bg-primary/10 dark:text-primary font-medium">
-                  {f}
-                  <button onClick={() => { setCategory("All"); setDifficulty("All"); setStatus("All"); }}>
-                    <X size={10} />
-                  </button>
-                </span>
+                <button
+                  key={f.label}
+                  type="button"
+                  onClick={f.clear}
+                  aria-label={`Remove filter ${f.label}`}
+                  className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-[#D9541E]/15 border border-[#D9541E] text-[#111111] font-semibold cursor-pointer"
+                >
+                  <span>{f.label}</span>
+                  <X size={12} />
+                </button>
               ))}
-              <button onClick={() => { setCategory("All"); setDifficulty("All"); setStatus("All"); setSearch(""); }}
-                className="text-xs text-text-secondary hover:text-text-primary underline">
+              <button
+                type="button"
+                onClick={() => {
+                  setCategory("All");
+                  setDifficulty("All");
+                  setStatus("All");
+                  setSearch("");
+                }}
+                className="text-xs font-bold text-[#D9541E] hover:underline cursor-pointer"
+              >
                 Clear all
               </button>
             </div>
           )}
         </div>
 
-        {/* Results count */}
-        <p className="text-sm text-text-secondary dark:text-dark-text-secondary mb-6">
+        <p className="text-sm font-mono text-[#4E463D] mb-6">
           {filtered.length} program{filtered.length !== 1 ? "s" : ""} found
         </p>
 
-        {/* Grid */}
         {filtered.length === 0 ? (
-          <div className="text-center py-20 text-text-secondary dark:text-dark-text-secondary">
-            <p className="text-lg font-medium mb-2">No programs found</p>
-            <p className="text-sm">Try adjusting your filters or search term.</p>
+          <div className="card-base p-12 text-center">
+            <p className="font-display text-lg font-bold text-[#111111] mb-2">No programs found</p>
+            <p className="text-sm text-[#4E463D]">Try adjusting your filters or search term.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filtered.map((program, i) => (
-              <motion.div
-                key={program.id}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: i * 0.04 }}
-              >
+              <RevealOnScroll key={program.id} delay={Math.min(i * 0.04, 0.25)}>
                 <ProgramCard program={program} featured={program.featured} />
-              </motion.div>
+              </RevealOnScroll>
             ))}
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function FilterGroup({ label, options, value, onChange }: {
-  label: string;
-  options: string[];
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div className="flex items-center gap-1.5 flex-wrap">
-      <span className="text-xs text-text-secondary dark:text-dark-text-secondary font-medium">{label}:</span>
-      {options.map((opt) => (
-        <button
-          key={opt}
-          onClick={() => onChange(opt)}
-          className={cn(
-            "text-xs px-3 py-1.5 rounded-full border transition-colors cursor-pointer",
-            value === opt
-              ? "bg-secondary text-white border-secondary dark:bg-primary dark:border-primary dark:text-dark-background font-semibold"
-              : "border-border dark:border-dark-border text-text-secondary dark:text-dark-text-secondary hover:border-secondary/40 dark:hover:border-primary/40"
-          )}
-        >
-          {opt}
-        </button>
-      ))}
     </div>
   );
 }

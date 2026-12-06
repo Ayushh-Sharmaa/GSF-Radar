@@ -19,7 +19,6 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-/** Wrap your app with this provider to enable toasts everywhere */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
@@ -39,11 +38,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast, success, error }}>
       {children}
-      {/* Toast container */}
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2 pointer-events-none"
+        className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"
         style={{ maxWidth: "calc(100vw - 2.5rem)" }}
       >
         {toasts.map((toast) => (
@@ -61,29 +59,30 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
     requestAnimationFrame(() => setVisible(true));
   }, []);
 
-  const borderColor = toast.type === "success" ? "#C6F432" : toast.type === "error" ? "#ef4444" : "#C6F432";
-  const Icon = toast.type === "success" ? CheckCircle : toast.type === "error" ? XCircle : CheckCircle;
-  const iconColor = toast.type === "success" ? "#C6F432" : toast.type === "error" ? "#ef4444" : "#C6F432";
+  const isError = toast.type === "error";
+  const Icon = isError ? XCircle : CheckCircle;
 
   return (
     <div
       role="alert"
-      className="pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white shadow-2xl"
+      className="pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-[#111111]"
       style={{
-        background: "#0B0B0C",
-        border: `1.5px solid ${borderColor}`,
+        background: isError ? "#D9541E" : "#FAF6ED",
+        border: "2px solid #111111",
+        boxShadow: isError ? "4px 4px 0 #111111" : "4px 4px 0 #D9541E",
         opacity: visible ? 1 : 0,
         transform: visible ? "translateY(0) scale(1)" : "translateY(12px) scale(0.95)",
         transition: "opacity 0.25s ease, transform 0.25s ease",
         maxWidth: "380px",
       }}
     >
-      <Icon size={18} style={{ color: iconColor, flexShrink: 0, marginTop: 1 }} />
+      <Icon size={18} style={{ color: isError ? "#111111" : "#D9541E", flexShrink: 0, marginTop: 1 }} />
       <span className="flex-1 leading-snug">{toast.message}</span>
       <button
+        type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="shrink-0 text-white/50 hover:text-white transition-colors cursor-pointer"
+        className="shrink-0 text-[#111111]/60 hover:text-[#111111] transition-colors cursor-pointer"
       >
         <X size={15} />
       </button>
@@ -91,10 +90,8 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
   );
 }
 
-/** Hook to use toast from any component */
 export function useToast() {
   const ctx = useContext(ToastContext);
   if (!ctx) throw new Error("useToast must be used inside <ToastProvider>");
   return ctx;
 }
-

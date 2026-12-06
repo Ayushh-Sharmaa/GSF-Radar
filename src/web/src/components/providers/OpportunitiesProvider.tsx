@@ -95,15 +95,20 @@ export function OpportunitiesProvider({ children }: { children: React.ReactNode 
   }, [mergeOpportunities]);
 
   useEffect(() => {
-    fetchLiveFeed(false);
+    const id = requestAnimationFrame(() => {
+      void fetchLiveFeed(false);
+    });
 
     const interval = setInterval(() => {
       if (document.visibilityState === "visible") {
-        fetchLiveFeed(false);
+        void fetchLiveFeed(false);
       }
     }, 3 * 60 * 1000);
 
-    return () => clearInterval(interval);
+    return () => {
+      cancelAnimationFrame(id);
+      clearInterval(interval);
+    };
   }, [fetchLiveFeed]);
 
   const triggerSync = useCallback(async () => {

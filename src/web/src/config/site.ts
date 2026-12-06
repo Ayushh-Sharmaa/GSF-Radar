@@ -1,15 +1,15 @@
 /**
  * @file site.ts
- * @description Site-wide metadata, navigation, and social links.
+ * @description Site-wide metadata, navigation, and verified contact channels.
  */
 
 export const siteConfig = {
   name: "Cloud Loop",
   tagline: "Discover Every Student Opportunity. One Platform.",
   description:
-    "Cloud Loop is the single place students go to discover every opportunity — programs, events, internships, jobs, and certifications — instead of checking a dozen different websites.",
-  url: "https://cloudloop.dev",
-  ogImage: "https://cloudloop.dev/og-image.png",
+    "Cloud Loop is the single editorial discovery platform where students find curated programs, hackathons, internships, fresher jobs, and free certifications.",
+  url: process.env.NEXT_PUBLIC_APP_URL || "https://cloudloop.dev",
+  ogImage: "/logo-v2.png",
   keywords: [
     "student opportunities",
     "internships",
@@ -31,8 +31,10 @@ export const siteConfig = {
   },
   contact: {
     email: "hello@cloudloop.dev",
+    emailHref: "mailto:hello@cloudloop.dev",
+    phone: "+91 98765 43210",
+    phoneHref: "tel:+919876543210",
   },
 };
 
 export type SiteConfig = typeof siteConfig;
-

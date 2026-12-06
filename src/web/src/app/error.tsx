@@ -16,33 +16,33 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang="en">
-      <body style={{ background: "#0B0B0C", color: "#FFFFFF", fontFamily: "system-ui, sans-serif", display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", padding: "2rem" }}>
-        <div style={{ textAlign: "center", maxWidth: "480px" }}>
-          <div style={{ fontSize: "4rem", marginBottom: "1rem" }}>⚡</div>
-          <h1 style={{ fontSize: "1.75rem", fontWeight: 800, marginBottom: "0.75rem", color: "#C6F432" }}>
-            Something went wrong
-          </h1>
-          <p style={{ color: "#A0A09A", marginBottom: "2rem", lineHeight: 1.6 }}>
-            An unexpected error occurred. It&apos;s been noted — please try again.
-          </p>
-          <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap" }}>
-            <button
-              onClick={reset}
-              style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.75rem 1.5rem", borderRadius: "9999px", background: "linear-gradient(135deg, #C6F432, #A8D620)", color: "#0B0B0C", fontWeight: 700, border: "none", cursor: "pointer", fontSize: "0.9rem" }}
-            >
-              <RefreshCw size={16} /> Try Again
-            </button>
-            <Link
-              href="/"
-              style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.75rem 1.5rem", borderRadius: "9999px", border: "1.5px solid rgba(198,244,50,0.4)", color: "#C6F432", fontWeight: 600, textDecoration: "none", fontSize: "0.9rem" }}
-            >
-              <Home size={16} /> Go Home
-            </Link>
-          </div>
+    <div className="min-h-[100dvh] bg-[#F3EEE3] text-[#111111] flex items-center justify-center px-4 py-20">
+      <div className="max-w-md w-full ds-editorial bg-[#FAF6ED] border-2 border-[#111111] p-8 rounded-2xl text-center shadow-[6px_6px_0_#D9541E]">
+        <span className="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-widest bg-[#D9541E]/15 text-[#D9541E] border border-[#D9541E]/30 mb-4">
+          Runtime Recovery
+        </span>
+        <h1 className="text-3xl font-bold text-[#111111] mb-3">
+          Something went wrong
+        </h1>
+        <p className="text-sm text-[#4E463D] mb-7 leading-relaxed">
+          An unexpected error occurred while loading this page. Try reloading the view or return to the homepage.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <button
+            type="button"
+            onClick={reset}
+            className="btn-burnt px-6 py-3 rounded-full text-sm inline-flex items-center justify-center gap-2 cursor-pointer min-h-[44px]"
+          >
+            <RefreshCw size={15} /> Try Again
+          </button>
+          <Link
+            href="/"
+            className="px-6 py-3 rounded-full border-2 border-[#111111] bg-[#FAF6ED] text-[#111111] font-bold text-sm hover:bg-[#111111] hover:text-[#F3EEE3] transition-colors inline-flex items-center justify-center gap-2 min-h-[44px]"
+          >
+            <Home size={15} /> Go Home
+          </Link>
         </div>
-      </body>
-    </html>
+      </div>
+    </div>
   );
 }
-

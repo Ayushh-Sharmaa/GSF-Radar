@@ -37,5 +37,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...programRoutes, ...eventRoutes];
+  const internshipRoutes: MetadataRoute.Sitemap = internships.map((i) => ({
+    url: `${base}/internships/${i.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+
+  const jobRoutes: MetadataRoute.Sitemap = jobs.map((j) => ({
+    url: `${base}/jobs/${j.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+
+  const certCount = certifications.length;
+  if (certCount === 0) return staticRoutes;
+
+  return [...staticRoutes, ...programRoutes, ...eventRoutes, ...internshipRoutes, ...jobRoutes];
 }

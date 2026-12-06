@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { motion } from "framer-motion";
-import { Search, Award, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Search, ShieldCheck } from "lucide-react";
 import { certifications, CertificationCard, Certification } from "@/features/certifications";
-import { cn } from "@/lib/utils";
+import { ProviderLogo } from "@/components/ui/ProviderLogo";
+import { FilterGroup } from "@/components/ui/FilterGroup";
+import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 
 const providers = ["All", "MongoDB", "GeeksforGeeks", "Google", "Microsoft", "AWS", "IBM", "Meta"];
 const difficulties = ["All", "Beginner", "Intermediate", "Advanced"];
@@ -29,129 +30,99 @@ export default function CertificationsPage() {
     });
   }, [search, provider, difficulty, cost]);
 
-  // Group certifications by company/provider
   const groupedByProvider = useMemo(() => {
     const groups: Record<string, Certification[]> = {};
     filtered.forEach((c) => {
-      if (!groups[c.provider]) {
-        groups[c.provider] = [];
-      }
+      if (!groups[c.provider]) groups[c.provider] = [];
       groups[c.provider].push(c);
     });
     return groups;
   }, [filtered]);
 
   return (
-    <div className="min-h-screen bg-background dark:bg-dark-background pt-24 pb-16">
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-24 pb-16">
       <div className="container-narrow">
-        
-        {/* Header Section */}
-        <div className="mb-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+        <div className="mb-10 border-b-2 border-[#D9541E] pb-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-widest text-primary mb-2 block">Certifications</span>
-            <h1 className="text-4xl md:text-5xl font-bold text-text-primary dark:text-dark-text-primary mb-3">
+            <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-2 block">
+              Certifications • Verified Credentials
+            </span>
+            <h1 className="font-display text-4xl md:text-5xl font-black text-[#111111] mb-3">
               Free Verified Certifications
             </h1>
-            <p className="text-text-secondary dark:text-dark-text-secondary max-w-xl">
-              Google, Microsoft, AWS, IBM, Meta, and MongoDB. Learn for free and earn verified credentials to build your resume.
+            <p className="text-[#4E463D] max-w-xl">
+              Google, Microsoft, AWS, Meta, MongoDB, and more. Learn for free and build credentials that strengthen your resume.
             </p>
           </div>
-          <div className="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold shadow-sm">
-            <ShieldCheck size={14} />
+          <div className="shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#D9541E]/15 border-2 border-[#111111] text-[#111111] text-xs font-bold shadow-[2px_2px_0_#D9541E]">
+            <ShieldCheck size={15} className="text-[#D9541E]" />
             <span>100% Free & Verified</span>
           </div>
         </div>
 
-        {/* Filter controls */}
         <div className="mb-8 flex flex-col gap-4">
           <div className="relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
-            <input 
-              value={search} 
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D9541E]" />
+            <input
+              value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search certifications, providers..."
-              className="w-full pl-10 pr-4 py-3 rounded-xl border border-border dark:border-dark-border bg-white dark:bg-dark-card text-text-primary dark:text-dark-text-primary placeholder:text-text-secondary text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" 
+              placeholder="Search certifications or providers..."
+              aria-label="Search certifications"
+              className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] text-[#111111] placeholder:text-[#4E463D]/70 text-sm focus:outline-none focus:border-[#D9541E]"
             />
           </div>
-          <div className="flex flex-wrap gap-4 items-center">
+          <div className="flex flex-col gap-3">
             <FilterGroup label="Provider" options={providers} value={provider} onChange={setProvider} />
-            <FilterGroup label="Level" options={difficulties} value={difficulty} onChange={setDifficulty} />
-            <FilterGroup label="Cost" options={costs} value={cost} onChange={setCost} />
+            <div className="flex flex-wrap gap-4">
+              <FilterGroup label="Level" options={difficulties} value={difficulty} onChange={setDifficulty} />
+              <FilterGroup label="Cost" options={costs} value={cost} onChange={setCost} />
+            </div>
           </div>
         </div>
 
-        {/* Dynamic content rendering grouped by company */}
-        <div className="space-y-12">
+        <div className="space-y-10">
           {Object.keys(groupedByProvider).length === 0 ? (
-            <div className="card-base p-12 text-center text-text-secondary dark:text-dark-text-secondary">
-              No verified free certifications found matching your filters.
+            <div className="card-base p-12 text-center">
+              <p className="font-display text-lg font-bold text-[#111111] mb-2">No certifications match</p>
+              <p className="text-sm text-[#4E463D]">Try adjusting your provider or difficulty filters.</p>
             </div>
           ) : (
             Object.entries(groupedByProvider).map(([providerName, certList], i) => (
-              <motion.div 
-                key={providerName}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
-                className="card-base p-6 border border-border/80 dark:border-dark-border/80 bg-white/40 dark:bg-dark-card/40 backdrop-blur-sm shadow-md"
-              >
-                {/* Provider Section Title Bar */}
-                <div className="flex items-center justify-between mb-6 pb-3 border-b border-border/60 dark:border-dark-border/60">
-                  <div className="flex items-center gap-3">
-                    {certList[0]?.providerLogo && (
-                      <img 
-                        src={certList[0].providerLogo} 
-                        alt={providerName} 
-                        className="w-8 h-8 rounded-lg object-contain bg-white dark:bg-neutral-800 p-1 border border-border/50" 
+              <RevealOnScroll key={providerName} delay={i * 0.05}>
+                <div className="card-base p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-[#111111]/12">
+                    <div className="flex items-center gap-3">
+                      <ProviderLogo
+                        src={certList[0]?.providerLogo}
+                        alt={providerName}
+                        fallback={providerName}
+                        size="sm"
                       />
-                    )}
-                    <div>
-                      <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary">
-                        {providerName} Free Offerings
-                      </h2>
-                      <p className="text-[10px] text-text-secondary dark:text-dark-text-secondary font-medium uppercase tracking-wide">
-                        Verified Credentials
-                      </p>
+                      <div>
+                        <h2 className="font-display text-xl font-bold text-[#111111]">
+                          {providerName} Free Offerings
+                        </h2>
+                        <p className="text-[10px] font-mono text-[#4E463D] font-bold uppercase tracking-wider">
+                          Verified Credentials
+                        </p>
+                      </div>
                     </div>
+                    <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-[#111111] text-[#F3EEE3]">
+                      {certList.length} Certificate{certList.length !== 1 ? "s" : ""}
+                    </span>
                   </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/15">
-                    {certList.length} Certificate{certList.length !== 1 ? "s" : ""} Available
-                  </span>
-                </div>
 
-                {/* Grid layout for Certificates of this provider */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {certList.map((cert) => (
-                    <CertificationCard key={cert.id} cert={cert} />
-                  ))}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    {certList.map((cert) => (
+                      <CertificationCard key={cert.id} cert={cert} />
+                    ))}
+                  </div>
                 </div>
-              </motion.div>
+              </RevealOnScroll>
             ))
           )}
         </div>
-
       </div>
-    </div>
-  );
-}
-
-function FilterGroup({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (v: string) => void }) {
-  return (
-    <div className="flex items-center gap-1.5 flex-wrap">
-      <span className="text-xs text-text-secondary dark:text-dark-text-secondary font-medium">{label}:</span>
-      {options.map((opt) => (
-        <button 
-          key={opt} 
-          onClick={() => onChange(opt)}
-          className={cn("text-xs px-3 py-1.5 rounded-full border transition-colors cursor-pointer",
-            value === opt 
-              ? "bg-secondary text-white border-secondary dark:bg-primary dark:border-primary dark:text-dark-background font-semibold" 
-              : "border-border dark:border-dark-border text-text-secondary dark:text-dark-text-secondary hover:border-secondary/40 dark:hover:border-primary/40"
-          )}
-        >
-          {opt}
-        </button>
-      ))}
     </div>
   );
 }

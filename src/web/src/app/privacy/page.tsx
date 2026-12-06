@@ -1,45 +1,64 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Cloud Loop",
-  description: "Privacy policy for Cloud Loop — how we handle your data.",
+  title: "Privacy Policy",
+  description: "Privacy policy for Cloud Loop — how student account and tracking preferences are handled.",
 };
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-background dark:bg-dark-background pt-28 pb-20">
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-28 pb-20">
       <div className="container-narrow max-w-3xl">
-        <div className="mb-10 border-b-2 border-[#C6F432] pb-6">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#C6F432] mb-3 block">Legal</span>
-          <h1 className="text-4xl font-black text-text-primary dark:text-dark-text-primary mb-2">Privacy Policy</h1>
-          <p className="text-text-secondary dark:text-dark-text-secondary text-sm">Last updated: {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
+        <div className="mb-10 border-b-2 border-[#D9541E] pb-6">
+          <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-3 block">
+            Legal
+          </span>
+          <h1 className="font-display text-4xl font-black text-[#111111] mb-2">Privacy Policy</h1>
+          <p className="text-[#4E463D] text-sm font-mono">Updated 2026</p>
         </div>
 
-        <div className="space-y-8 text-text-secondary dark:text-dark-text-secondary leading-relaxed">
-          <section>
-            <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">1. Information We Collect</h2>
-            <p>Cloud Loop collects only the minimum information needed to provide the service: your email address and name when you sign up via Clerk, and opportunity tracking preferences. We do not sell your data.</p>
+        <div className="space-y-6 text-[#4E463D] leading-relaxed">
+          <section className="card-base p-6">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-2">1. Information We Collect</h2>
+            <p>
+              Cloud Loop collects only the minimal details needed to personalize your dashboard: your account identity via Clerk when you sign in, and the opportunity statuses or bookmarks you save. We never sell student data.
+            </p>
           </section>
-          <section>
-            <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">2. How We Use Your Data</h2>
-            <p>Your data is used to: personalise your opportunity feed, remember your saved/tracked opportunities on the dashboard, and send optional weekly digest emails (only if you subscribe).</p>
+          <section className="card-base p-6">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-2">2. How We Use Your Data</h2>
+            <p>
+              Your saved items and application statuses are stored strictly to keep your dashboard synchronized across devices, plus optional Friday digest emails if you choose to subscribe.
+            </p>
           </section>
-          <section>
-            <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">3. Third-Party Services</h2>
-            <p>We use <strong>Clerk</strong> for secure authentication and <strong>Supabase</strong> for encrypted database storage and opportunity tracking. Each maintains rigorous privacy and security certifications.</p>
+          <section className="card-base p-6">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-2">3. Infrastructure Partners</h2>
+            <p>
+              We use <strong>Clerk</strong> for authentication and <strong>Supabase</strong> for encrypted tracking persistence.
+            </p>
           </section>
-          <section>
-            <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-3">4. Contact</h2>
-            <p>For privacy questions, email <a href="mailto:hello@cloudloop.dev" className="text-[#C6F432] hover:underline">hello@cloudloop.dev</a>.</p>
+          <section className="card-base p-6">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-2">4. Contact</h2>
+            <p>
+              Questions about privacy? Email{" "}
+              <a href={siteConfig.contact.emailHref} className="text-[#D9541E] font-bold hover:underline">
+                {siteConfig.contact.email}
+              </a>{" "}
+              or call{" "}
+              <a href={siteConfig.contact.phoneHref} className="text-[#D9541E] font-bold hover:underline">
+                {siteConfig.contact.phone}
+              </a>.
+            </p>
           </section>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-border dark:border-dark-border">
-          <Link href="/" className="text-sm text-[#C6F432] hover:underline">← Back to Cloud Loop</Link>
+        <div className="mt-12 pt-6 border-t border-[#111111]/15">
+          <Link href="/" className="text-sm font-bold text-[#D9541E] hover:text-[#111111]">
+            ← Back to Cloud Loop
+          </Link>
         </div>
       </div>
     </div>
   );
 }
-

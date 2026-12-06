@@ -1,10 +1,37 @@
 import programsSeed from "@/data/seed/programs.json";
 import { Program } from "../types/Program";
 
-export const programs: Program[] = (programsSeed as any[]).map((p) => {
+interface SeedProgram {
+  id?: string;
+  slug?: string;
+  title?: string;
+  name?: string;
+  org?: string;
+  provider?: string;
+  category?: string;
+  status?: string;
+  difficulty?: string;
+  duration?: string;
+  deadline?: string;
+  eligibility?: string;
+  keyBenefit?: string;
+  description?: string;
+  tags?: string[];
+  skills?: string | string[];
+  apply_url?: string;
+  website?: string;
+  featured?: boolean;
+  applicants?: number;
+  registrationForm?: string;
+  facilitatorCode?: string;
+}
+
+export const programs: Program[] = (programsSeed as SeedProgram[]).map((p) => {
   const skills = Array.isArray(p.skills)
     ? p.skills
-    : (typeof p.skills === "string" ? p.skills.split(",").map((s: string) => s.trim()) : []);
+    : typeof p.skills === "string"
+      ? p.skills.split(",").map((s: string) => s.trim())
+      : [];
 
   return {
     id: String(p.id || p.slug),

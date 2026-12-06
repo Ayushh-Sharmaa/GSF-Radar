@@ -1,25 +1,24 @@
 "use client";
 
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, use } from "react";
 import {
-  ExternalLink, Clock, MapPin, Calendar, CheckCircle2,
-  Gift, Globe, Bookmark, Zap, ArrowLeft, Star
+  ExternalLink, MapPin, Bookmark, ArrowLeft, Banknote, Briefcase
 } from "lucide-react";
 import { jobs } from "@/features/jobs";
 import { JobCard } from "@/features/jobs/components/JobCard";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector } from "@/components/ui/StatusSelector";
+import { useToast } from "@/components/common/Toast";
 import { useAuth } from "@clerk/nextjs";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
-import { cn, formatDate, getDeadlineLabel } from "@/lib/utils";
+import { cn, getDeadlineLabel } from "@/lib/utils";
 
 const locationColors = {
-  remote: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-  hybrid: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  onsite: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+  remote: "bg-[#D9541E]/15 text-[#111111] border border-[#D9541E]/40",
+  hybrid: "bg-[#EAE3D2] text-[#111111] border border-[#111111]/25",
+  onsite: "bg-[#FAF6ED] text-[#111111] border border-[#111111]/25",
 };
 
 export default function JobDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -27,12 +26,15 @@ export default function JobDetailPage({ params }: { params: Promise<{ slug: stri
   const { getJobBySlug, jobs: liveJobs } = useOpportunities();
   const job = getJobBySlug(slug) || jobs.find((j) => j.slug === slug || j.id === slug);
   const { isSignedIn } = useAuth();
+  const { showToast } = useToast();
   const [isBookmarked, setIsBookmarked] = useState(false);
 
   useEffect(() => {
-    if (job && typeof window !== "undefined") {
+    if (!job) return;
+    const id = requestAnimationFrame(() => {
       setIsBookmarked(localStorage.getItem(`bookmarked_${job.id}`) === "true");
-    }
+    });
+    return () => cancelAnimationFrame(id);
   }, [job]);
 
   if (!job) notFound();
@@ -41,11 +43,11 @@ export default function JobDetailPage({ params }: { params: Promise<{ slug: stri
     .filter((j) => j.id !== job.id && (j.company === job.company || j.locationType === job.locationType))
     .slice(0, 2);
 
-
   const handleBookmark = async () => {
     const next = !isBookmarked;
     localStorage.setItem(`bookmarked_${job.id}`, next ? "true" : "false");
     setIsBookmarked(next);
+    showToast(next ? `Bookmarked ${job.role}` : "Removed from bookmarks", "success");
 
     if (isSignedIn) {
       try {
@@ -54,58 +56,69 @@ export default function JobDetailPage({ params }: { params: Promise<{ slug: stri
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ opportunityId: job.id, bookmarked: next }),
         });
-      } catch (err) {
-        console.error("Failed to sync bookmark to Supabase:", err);
+      } catch {
+        // saved locally
       }
     }
   };
 
   return (
-    <div className="min-h-screen bg-background dark:bg-dark-background pt-20">
-      <div className="bg-gradient-hero border-b border-border dark:border-dark-border py-14 px-4">
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-20">
+      <div className="bg-[#EAE3D2] border-b-2 border-[#111111] py-12 px-4">
         <div className="container-narrow">
-          <Link href="/jobs" className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-primary mb-6 transition-colors">
+          <Link href="/jobs" className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#4E463D] hover:text-[#D9541E] mb-6 transition-colors">
             <ArrowLeft size={14} /> Back to Jobs
           </Link>
-          <div className="flex items-start gap-5 mb-6">
+          <div className="flex items-start gap-4 sm:gap-5 mb-6">
             <ProviderLogo src={job.companyLogo} alt={job.company} fallback={job.company} size="lg" />
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 uppercase tracking-wide">
+                <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#111111] text-[#F3EEE3] uppercase tracking-wide">
                   Open
                 </span>
-                <span className={cn("text-xs font-semibold px-2.5 py-0.5 rounded-full uppercase", locationColors[job.locationType])}>
+                <span className={cn("text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase", locationColors[job.locationType])}>
                   {job.locationType}
                 </span>
                 {job.isEasyApply && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-primary/15 text-primary uppercase tracking-wide">
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#D9541E] text-[#111111] uppercase">
                     Easy Apply
                   </span>
                 )}
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-text-primary dark:text-dark-text-primary leading-tight">{job.role}</h1>
-              <p className="text-text-secondary dark:text-dark-text-secondary mt-1">at {job.company}</p>
+              <h1 className="font-display text-3xl md:text-4xl font-black text-[#111111] leading-tight">
+                {job.role}
+              </h1>
+              <p className="text-[#4E463D] font-mono text-sm mt-1">at {job.company}</p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-6 text-sm text-text-secondary dark:text-dark-text-secondary mb-8">
-            <span className="flex items-center gap-1.5"><MapPin size={14} /> {job.location}</span>
-            <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">💰 {job.salaryRange}</span>
-            <span className="flex items-center gap-1.5"><Calendar size={14} /> Posted: {formatDate(job.posted)}</span>
+
+          <div className="flex flex-wrap gap-5 text-sm text-[#4E463D] mb-8">
+            <span className="flex items-center gap-1.5"><MapPin size={14} className="text-[#D9541E]" /> {job.location}</span>
+            <span className="flex items-center gap-1.5"><Briefcase size={14} className="text-[#D9541E]" /> {job.experience}</span>
+            <span className="flex items-center gap-1.5 font-bold text-[#111111]"><Banknote size={14} className="text-[#D9541E]" /> {job.salaryRange}</span>
           </div>
+
           <div className="flex flex-wrap gap-3 items-center">
-            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer"
-              className="btn-gradient px-6 py-3 rounded-pill text-sm font-semibold text-white inline-flex items-center gap-2 shadow-lg hover:scale-[1.02] transition-transform">
+            <a
+              href={job.applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-gradient px-6 py-3 rounded-full text-sm inline-flex items-center gap-2 min-h-[44px]"
+            >
               Apply Now <ExternalLink size={15} />
             </a>
             <button
+              type="button"
               onClick={handleBookmark}
               className={cn(
-                "p-3 rounded-full border border-border dark:border-dark-border text-text-primary dark:text-dark-text-primary hover:bg-black/5 dark:hover:bg-white/5 transition-all",
-                isBookmarked ? "text-amber-500 bg-amber-50 dark:bg-amber-950/20 border-amber-300" : ""
+                "p-3 rounded-full border-2 transition-all cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center",
+                isBookmarked
+                  ? "bg-[#D9541E]/15 border-[#D9541E] text-[#D9541E]"
+                  : "border-[#111111]/25 bg-[#FAF6ED] text-[#111111] hover:border-[#D9541E]"
               )}
-              aria-label="Bookmark this job"
+              aria-label={isBookmarked ? "Remove job bookmark" : "Bookmark this job"}
             >
-              <Bookmark size={16} className={isBookmarked ? "fill-amber-500" : ""} />
+              <Bookmark size={16} className={isBookmarked ? "fill-[#D9541E]" : ""} />
             </button>
             <StatusSelector id={job.id} />
           </div>
@@ -114,60 +127,60 @@ export default function JobDetailPage({ params }: { params: Promise<{ slug: stri
 
       <div className="container-narrow py-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          <div className="lg:col-span-2 space-y-10">
-            <div>
-              <h2 className="text-lg font-bold text-text-primary dark:text-dark-text-primary mb-4 pb-2 border-b border-border dark:border-dark-border">
+          <div className="lg:col-span-2 space-y-8">
+            <div className="card-base p-6">
+              <h2 className="font-display text-xl font-bold text-[#111111] mb-3 pb-2 border-b border-[#111111]/12">
                 Job Description
               </h2>
-              <p className="text-text-secondary dark:text-dark-text-secondary leading-relaxed">{job.description}</p>
+              <p className="text-[#4E463D] leading-relaxed">{job.description}</p>
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-text-primary dark:text-dark-text-primary mb-4 pb-2 border-b border-border dark:border-dark-border">
+            <div className="card-base p-6">
+              <h2 className="font-display text-xl font-bold text-[#111111] mb-3 pb-2 border-b border-[#111111]/12">
                 Required Skills
               </h2>
               <div className="flex flex-wrap gap-2">
                 {job.skills.map((skill) => (
-                  <span key={skill} className="text-xs px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800 text-text-primary dark:text-dark-text-primary font-medium">
+                  <span key={skill} className="text-xs px-3 py-1.5 rounded-full bg-[#EAE3D2] text-[#111111] font-semibold">
                     {skill}
                   </span>
                 ))}
               </div>
             </div>
             {job.eligibleBatch && (
-              <div>
-                <h2 className="text-lg font-bold text-text-primary dark:text-dark-text-primary mb-4 pb-2 border-b border-border dark:border-dark-border">
+              <div className="card-base p-6">
+                <h2 className="font-display text-xl font-bold text-[#111111] mb-3 pb-2 border-b border-[#111111]/12">
                   Eligible Batches
                 </h2>
-                <div className="p-4 rounded-xl border border-border dark:border-dark-border bg-gray-50 dark:bg-dark-card/50 text-sm text-text-secondary dark:text-dark-text-secondary">
-                  Batches: <span className="font-semibold text-text-primary dark:text-dark-text-primary">{job.eligibleBatch}</span>
-                </div>
+                <p className="text-sm text-[#4E463D]">
+                  Batches: <span className="font-bold text-[#111111]">{job.eligibleBatch}</span>
+                </p>
               </div>
             )}
           </div>
 
           <div className="space-y-5">
             <div className="card-base p-5 space-y-4">
-              <h3 className="font-semibold text-sm text-text-primary dark:text-dark-text-primary">Quick Summary</h3>
+              <h3 className="font-display font-bold text-base text-[#111111]">Quick Summary</h3>
               <div className="space-y-3 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary">Company</span>
-                  <span className="font-medium text-text-primary dark:text-dark-text-primary">{job.company}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#4E463D]">Company</span>
+                  <span className="font-bold text-[#111111] text-right">{job.company}</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary">Location Type</span>
-                  <span className="font-medium text-text-primary dark:text-dark-text-primary capitalize">{job.locationType}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#4E463D]">Location Type</span>
+                  <span className="font-bold text-[#111111] capitalize">{job.locationType}</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary">Salary Range</span>
-                  <span className="font-medium text-emerald-600 dark:text-emerald-400">{job.salaryRange}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#4E463D]">Salary Range</span>
+                  <span className="font-bold text-[#D9541E]">{job.salaryRange}</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary">Experience</span>
-                  <span className="font-medium text-text-primary dark:text-dark-text-primary">{job.experience}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#4E463D]">Experience</span>
+                  <span className="font-bold text-[#111111]">{job.experience}</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary">Deadline</span>
-                  <span className="font-medium text-text-primary dark:text-dark-text-primary">{getDeadlineLabel(job.deadline)}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#4E463D]">Deadline</span>
+                  <span className="font-bold text-[#111111]">{getDeadlineLabel(job.deadline)}</span>
                 </div>
               </div>
             </div>
@@ -175,10 +188,12 @@ export default function JobDetailPage({ params }: { params: Promise<{ slug: stri
         </div>
 
         {related.length > 0 && (
-          <div className="mt-14 pt-10 border-t border-border dark:border-dark-border">
-            <h2 className="text-xl font-bold text-text-primary dark:text-dark-text-primary mb-6">Related Jobs</h2>
+          <div className="mt-14 pt-10 border-t border-[#111111]/15">
+            <h2 className="font-display text-2xl font-bold text-[#111111] mb-6">Related Jobs</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {related.map((j) => <JobCard key={j.id} job={j} />)}
+              {related.map((j) => (
+                <JobCard key={j.id} job={j} />
+              ))}
             </div>
           </div>
         )}

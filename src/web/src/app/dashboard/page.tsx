@@ -124,10 +124,11 @@ export default function DashboardPage() {
   }, [livePrograms, liveEvents, liveInternships, liveJobs, liveCertifications, totalOpportunitiesCount]);
 
   useEffect(() => {
-    loadData();
+    const id = requestAnimationFrame(loadData);
     window.addEventListener("status-changed", loadData);
     window.addEventListener("storage", loadData);
     return () => {
+      cancelAnimationFrame(id);
       window.removeEventListener("status-changed", loadData);
       window.removeEventListener("storage", loadData);
     };
@@ -135,77 +136,77 @@ export default function DashboardPage() {
 
   if (!isLoaded || !isSignedIn) {
     return (
-      <div className="min-h-screen bg-background dark:bg-dark-background flex items-center justify-center pt-24">
-        <div className="animate-pulse text-text-secondary">Verifying student credentials...</div>
+      <div className="min-h-screen bg-[#F3EEE3] flex items-center justify-center pt-24">
+        <div className="animate-pulse font-mono text-sm text-[#4E463D]">Verifying student session...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background dark:bg-dark-background pt-24 pb-16 overflow-x-hidden">
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-24 pb-16">
       <div className="container-narrow">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b-2 border-[#D9541E] pb-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold bg-brand-lime/10 text-brand-black dark:text-brand-lime border border-brand-lime/30 mb-2">
-              <Sparkles size={13} />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#D9541E]/15 text-[#111111] border border-[#D9541E] mb-3">
+              <Sparkles size={13} className="text-[#D9541E]" />
               <span>Personal Application Tracker</span>
             </div>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-text-primary dark:text-dark-text-primary">
+            <h1 className="font-display text-3xl md:text-4xl font-black text-[#111111]">
               Student Career Dashboard
             </h1>
-            <p className="text-text-secondary dark:text-dark-text-secondary mt-1 text-sm">
+            <p className="text-[#4E463D] mt-1 text-sm">
               Welcome back, {user?.firstName || "Student"}. Track your saved bookmarks, applications, and deadlines.
             </p>
           </div>
         </div>
 
-        {/* ── Stats Overview ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
           {[
-            { label: "Saved Listings", value: stats.saved, icon: Bookmark, color: "text-brand-lime" },
-            { label: "Submitted Applications", value: stats.applied, icon: Send, color: "text-emerald-400" },
-            { label: "Under Review", value: stats.review, icon: Clock, color: "text-blue-400" },
-            { label: "Live Opportunities", value: stats.total, icon: Award, color: "text-brand-lime" },
+            { label: "Saved Listings", value: stats.saved, icon: Bookmark },
+            { label: "Submitted Applications", value: stats.applied, icon: Send },
+            { label: "Under Review", value: stats.review, icon: Clock },
+            { label: "Live Opportunities", value: stats.total, icon: Award },
           ].map((stat) => {
             const Icon = stat.icon;
             return (
               <div key={stat.label} className="card-base p-5">
-                <Icon size={20} className={stat.color} />
-                <p className="text-2xl font-bold text-text-primary dark:text-dark-text-primary mt-2">{stat.value}</p>
-                <p className="text-xs text-text-secondary dark:text-dark-text-secondary">{stat.label}</p>
+                <Icon size={20} className="text-[#D9541E]" />
+                <p className="font-display text-2xl font-black text-[#111111] mt-2">{stat.value}</p>
+                <p className="text-xs font-mono text-[#4E463D] mt-0.5">{stat.label}</p>
               </div>
             );
           })}
         </div>
 
-        {/* ── Saved & Tracked Pipelines ── */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
-            {/* Tracked Opportunities */}
             <section>
-              <h2 className="text-lg font-bold text-text-primary dark:text-dark-text-primary mb-4 flex items-center gap-2">
-                <Send size={18} className="text-emerald-400" /> Active Application Pipeline
+              <h2 className="font-display text-xl font-bold text-[#111111] mb-4 flex items-center gap-2">
+                <Send size={18} className="text-[#D9541E]" /> Active Application Pipeline
               </h2>
               {trackedOpps.length === 0 ? (
-                <div className="card-base p-6 text-center text-text-secondary text-sm">
+                <div className="card-base p-6 text-center text-[#4E463D] text-sm">
                   No applications tracked yet. Select a status on any opportunity card to monitor it here.
                 </div>
               ) : (
                 <div className="space-y-3">
                   {trackedOpps.map((opp) => (
                     <Link key={opp.id} href={opp.link} className="block">
-                      <div className="card-base p-4 flex items-center justify-between gap-4 hover:border-brand-lime/30 transition-all">
-                        <div>
-                          <p className="font-semibold text-sm text-text-primary dark:text-dark-text-primary">{opp.title}</p>
-                          <p className="text-xs text-text-secondary">{opp.type} · Due {opp.deadline !== "Ongoing" ? formatDate(opp.deadline) : "Ongoing"}</p>
+                      <div className="card-base p-4 flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="font-bold text-sm text-[#111111] truncate">{opp.title}</p>
+                          <p className="text-xs text-[#4E463D]">
+                            {opp.type} · Due {opp.deadline !== "Ongoing" ? formatDate(opp.deadline) : "Ongoing"}
+                          </p>
                         </div>
-                        <span className={cn(
-                          "text-[10px] font-semibold px-2 py-0.5 rounded-full",
-                          opp.status === "Applied" && "bg-emerald-950/40 text-emerald-400 border border-emerald-800",
-                          opp.status === "Under Review" && "bg-blue-950/40 text-blue-400 border border-blue-800",
-                          opp.status === "Not Interested" && "bg-zinc-800 text-zinc-400"
-                        )}>
+                        <span
+                          className={cn(
+                            "text-[10px] font-mono font-bold px-2.5 py-1 rounded-full shrink-0 border",
+                            opp.status === "Applied" && "bg-[#D9541E] text-[#111111] border-[#111111]",
+                            opp.status === "Under Review" && "bg-[#111111] text-[#F3EEE3] border-[#111111]",
+                            opp.status === "Not Interested" && "bg-[#EAE3D2] text-[#4E463D] border-[#111111]/20"
+                          )}
+                        >
                           {opp.status}
                         </span>
                       </div>
@@ -215,26 +216,27 @@ export default function DashboardPage() {
               )}
             </section>
 
-            {/* Saved Opportunities */}
             <section>
-              <h2 className="text-lg font-bold text-text-primary dark:text-dark-text-primary mb-4 flex items-center gap-2">
-                <Bookmark size={18} className="text-brand-lime" /> Saved Bookmarks
+              <h2 className="font-display text-xl font-bold text-[#111111] mb-4 flex items-center gap-2">
+                <Bookmark size={18} className="text-[#D9541E]" /> Saved Bookmarks
               </h2>
               {savedOpps.length === 0 ? (
-                <div className="card-base p-6 text-center text-text-secondary text-sm">
+                <div className="card-base p-6 text-center text-[#4E463D] text-sm">
                   No bookmarked opportunities yet. Bookmark opportunities to review them later.
                 </div>
               ) : (
                 <div className="space-y-3">
                   {savedOpps.map((opp) => (
                     <Link key={opp.id} href={opp.link} className="block">
-                      <div className="card-base p-4 flex items-center justify-between gap-4 hover:border-brand-lime/30 transition-all">
-                        <div>
-                          <p className="font-semibold text-sm text-text-primary dark:text-dark-text-primary">{opp.title}</p>
-                          <p className="text-xs text-text-secondary">{opp.type} · Due {opp.deadline !== "Ongoing" ? formatDate(opp.deadline) : "Ongoing"}</p>
+                      <div className="card-base p-4 flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="font-bold text-sm text-[#111111] truncate">{opp.title}</p>
+                          <p className="text-xs text-[#4E463D]">
+                            {opp.type} · Due {opp.deadline !== "Ongoing" ? formatDate(opp.deadline) : "Ongoing"}
+                          </p>
                         </div>
-                        <span className="text-xs font-semibold text-brand-lime hover:underline">
-                          View details →
+                        <span className="text-xs font-bold text-[#D9541E] hover:underline shrink-0">
+                          View →
                         </span>
                       </div>
                     </Link>
@@ -244,30 +246,35 @@ export default function DashboardPage() {
             </section>
           </div>
 
-          {/* Right: Deadlines Priority */}
           <div>
-            <h2 className="text-lg font-bold text-text-primary dark:text-dark-text-primary mb-4 flex items-center gap-2">
-              <Clock size={18} className="text-amber-400" /> Upcoming Deadlines
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-4 flex items-center gap-2">
+              <Clock size={18} className="text-[#D9541E]" /> Upcoming Deadlines
             </h2>
             {deadlines.length === 0 ? (
-              <div className="card-base p-4 text-center text-text-secondary text-sm">
+              <div className="card-base p-5 text-center text-[#4E463D] text-sm">
                 No upcoming application deadlines approaching.
               </div>
             ) : (
               <div className="space-y-3">
                 {deadlines.map((d, i) => (
                   <Link key={i} href={d.link} className="block">
-                    <div className="card-base p-4 hover:border-brand-lime/30 transition-all">
-                      <div className="flex items-center justify-between mb-1">
-                        <p className="font-medium text-xs text-text-primary dark:text-dark-text-primary truncate max-w-[70%]">{d.title}</p>
-                        <span className={cn(
-                          "text-[10px] font-bold px-1.5 py-0.5 rounded-full font-mono",
-                          (d.daysLeft || 0) <= 7 ? "bg-red-950/40 text-red-400 border border-red-800" : "bg-amber-950/40 text-amber-400 border border-amber-800"
-                        )}>
+                    <div className="card-base p-4">
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <p className="font-bold text-xs text-[#111111] truncate">{d.title}</p>
+                        <span
+                          className={cn(
+                            "text-[10px] font-bold px-2 py-0.5 rounded-full font-mono shrink-0",
+                            (d.daysLeft || 0) <= 7
+                              ? "bg-[#D9541E] text-[#111111] border border-[#111111]"
+                              : "bg-[#EAE3D2] text-[#111111] border border-[#111111]/20"
+                          )}
+                        >
                           {d.daysLeft}d left
                         </span>
                       </div>
-                      <p className="text-[10px] text-text-secondary">{d.type} · Due {formatDate(d.deadline)}</p>
+                      <p className="text-[11px] text-[#4E463D]">
+                        {d.type} · Due {formatDate(d.deadline)}
+                      </p>
                     </div>
                   </Link>
                 ))}

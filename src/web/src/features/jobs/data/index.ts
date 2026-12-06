@@ -1,10 +1,36 @@
 import jobsSeed from "@/data/seed/jobs.json";
 import { Job } from "../types/Job";
 
-export const jobs: Job[] = (jobsSeed as any[]).map((j) => {
+interface SeedJob {
+  id?: string;
+  slug?: string;
+  org?: string;
+  organization?: string;
+  title?: string;
+  role?: string;
+  location?: string;
+  mode?: string;
+  location_type?: string;
+  salaryRange?: string;
+  experience?: string;
+  category?: string;
+  skills?: string | string[];
+  isEasyApply?: boolean;
+  deadline?: string;
+  posted?: string;
+  description?: string;
+  tags?: string[];
+  apply_url?: string;
+  applyUrl?: string;
+  eligibleBatch?: string;
+}
+
+export const jobs: Job[] = (jobsSeed as SeedJob[]).map((j) => {
   const skills = Array.isArray(j.skills)
     ? j.skills
-    : (typeof j.skills === "string" ? j.skills.split(",").map((s: string) => s.trim()) : []);
+    : typeof j.skills === "string"
+      ? j.skills.split(",").map((s: string) => s.trim())
+      : [];
 
   const location = j.location || "India";
   let locationType: "remote" | "hybrid" | "onsite" = "onsite";

@@ -1,4 +1,3 @@
-// src/lib/utils.ts
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -39,19 +38,27 @@ export function getDeadlineLabel(dateStr: string): string {
 
 export function getStatusColor(status: string): string {
   switch (status) {
-    case "open": return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400";
-    case "closed": return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400";
-    default: return "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400";
+    case "open":
+      return "bg-[#D9541E]/15 text-[#111111] border border-[#D9541E]";
+    case "closed":
+      return "bg-[#EAE3D2] text-[#4E463D] border border-[#111111]/25";
+    default:
+      return "bg-[#FAF6ED] text-[#111111] border border-[#111111]/20";
   }
 }
 
 export function getDifficultyColor(difficulty: string): string {
   switch (difficulty) {
-    case "Beginner": return "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400";
-    case "Intermediate": return "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400";
+    case "Beginner":
+      return "bg-[#F3EEE3] text-[#111111] border border-[#111111]/25";
+    case "Intermediate":
+      return "bg-[#D9541E]/12 text-[#111111] border border-[#D9541E]/50";
     case "Advanced":
-    case "Professional": return "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400";
-    case "Associate": return "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400";
-    default: return "bg-gray-100 text-gray-600";
+    case "Professional":
+      return "bg-[#111111] text-[#F3EEE3] border border-[#111111]";
+    case "Associate":
+      return "bg-[#EAE3D2] text-[#111111] border border-[#111111]/30";
+    default:
+      return "bg-[#EAE3D2] text-[#111111] border border-[#111111]/20";
   }
 }

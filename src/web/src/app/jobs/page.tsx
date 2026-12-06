@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { motion } from "framer-motion";
-import { Search, RefreshCw } from "lucide-react";
-import { JobCard, Job } from "@/features/jobs";
+import { useState, useMemo } from "react";
+import { Search } from "lucide-react";
+import { JobCard } from "@/features/jobs";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
+import { FilterGroup } from "@/components/ui/FilterGroup";
+import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { cn } from "@/lib/utils";
 
 const categories = ["All", "Software", "AI/ML", "Cloud", "Frontend", "Backend", "Data", "DevOps"];
@@ -12,27 +13,24 @@ const locationTypes = ["All", "Remote", "Hybrid", "Onsite"];
 const ITEMS_PER_PAGE = 30;
 
 export default function JobsPage() {
-  const { jobs: jobList, isSyncing, triggerSync } = useOpportunities();
-  const [search, setSearch] = useState("");
+  const { jobs: jobList } = useOpportunities();
+  const [search, setSearch] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("search") || "";
+  });
   const [category, setCategory] = useState("All");
   const [locType, setLocType] = useState("All");
   const [easyApply, setEasyApply] = useState(false);
-
-  // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Reset pagination to page 1 whenever filters or search query changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, category, locType, easyApply]);
-
-
   const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return jobList.filter((j) => {
       const matchSearch =
-        search === "" ||
-        j.role.toLowerCase().includes(search.toLowerCase()) ||
-        j.company.toLowerCase().includes(search.toLowerCase());
+        q === "" ||
+        j.role.toLowerCase().includes(q) ||
+        j.company.toLowerCase().includes(q) ||
+        j.skills.some((s) => s.toLowerCase().includes(q));
       const matchCat = category === "All" || j.category === category;
       const matchLoc = locType === "All" || j.locationType === locType.toLowerCase();
       const matchEasy = !easyApply || j.isEasyApply;
@@ -40,139 +38,148 @@ export default function JobsPage() {
     });
   }, [jobList, search, category, locType, easyApply]);
 
-  // Paginated subset of filtered items
-  const paginatedJobs = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-  }, [filtered, currentPage]);
-
-  const totalPages = useMemo(() => {
-    return Math.ceil(filtered.length / ITEMS_PER_PAGE);
-  }, [filtered]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedJobs = filtered.slice((safePage - 1) * ITEMS_PER_PAGE, safePage * ITEMS_PER_PAGE);
 
   return (
-    <div className="min-h-screen bg-background dark:bg-dark-background pt-24 pb-16">
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-24 pb-16">
       <div className="container-narrow">
-        <div className="mb-10">
-          <span className="text-xs font-semibold uppercase tracking-widest text-primary mb-2 block">Jobs</span>
-          <h1 className="text-4xl md:text-5xl font-bold text-text-primary dark:text-dark-text-primary mb-3">
+        <div className="mb-10 border-b-2 border-[#D9541E] pb-6">
+          <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D9541E] mb-2 block">
+            Jobs • Full-Time & Graduate
+          </span>
+          <h1 className="font-display text-4xl md:text-5xl font-black text-[#111111] mb-3">
             Fresher & Entry-Level Jobs
           </h1>
-          <p className="text-text-secondary dark:text-dark-text-secondary max-w-xl">
-            Full-time roles at top companies across software, AI/ML, cloud, data, and more. Freshers welcome.
+          <p className="text-[#4E463D] max-w-xl">
+            Full-time roles across software engineering, AI/ML, cloud, and data. Freshers welcome.
           </p>
         </div>
 
         <div className="mb-8 flex flex-col gap-4">
           <div className="relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
-            <input 
-              value={search} 
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search roles, companies..."
-              className="w-full pl-10 pr-4 py-3 rounded-xl border border-border dark:border-dark-border bg-white dark:bg-dark-card text-text-primary dark:text-dark-text-primary placeholder:text-text-secondary text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" 
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#D9541E]" />
+            <input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search roles, skills, or companies..."
+              aria-label="Search jobs"
+              className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] text-[#111111] placeholder:text-[#4E463D]/70 text-sm focus:outline-none focus:border-[#D9541E]"
             />
           </div>
-          <div className="flex flex-wrap gap-4 items-center">
-            <FilterGroup label="Category" options={categories} value={category} onChange={setCategory} />
-            <FilterGroup label="Location" options={locationTypes} value={locType} onChange={setLocType} />
-            <button 
-              onClick={() => setEasyApply(!easyApply)}
-              className={cn("text-xs px-3 py-1.5 rounded-full border transition-colors cursor-pointer",
-                easyApply ? "bg-primary text-white border-primary" : "border-border text-text-secondary"
-              )}
-            >
-              ⚡ Easy Apply only
-            </button>
+          <div className="flex flex-col gap-3">
+            <FilterGroup
+              label="Category"
+              options={categories}
+              value={category}
+              onChange={(v) => {
+                setCategory(v);
+                setCurrentPage(1);
+              }}
+            />
+            <div className="flex flex-wrap gap-3 items-center">
+              <FilterGroup
+                label="Location"
+                options={locationTypes}
+                value={locType}
+                onChange={(v) => {
+                  setLocType(v);
+                  setCurrentPage(1);
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setEasyApply(!easyApply);
+                  setCurrentPage(1);
+                }}
+                aria-pressed={easyApply}
+                className={cn(
+                  "text-xs px-3.5 py-2 rounded-full border font-semibold transition-all cursor-pointer min-h-[36px]",
+                  easyApply
+                    ? "bg-[#D9541E] text-[#111111] border-[#111111] shadow-[2px_2px_0_#111111]"
+                    : "bg-[#FAF6ED] border-[#111111]/20 text-[#111111] hover:border-[#D9541E]"
+                )}
+              >
+                ⚡ Easy Apply only
+              </button>
+            </div>
           </div>
         </div>
 
         <div className="flex justify-between items-center mb-6">
-          <p className="text-sm text-text-secondary">
-            Showing {filtered.length > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0}-
-            {Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)} of {filtered.length} job{filtered.length !== 1 ? "s" : ""} found
+          <p className="text-sm font-mono text-[#4E463D]">
+            Showing {filtered.length > 0 ? (safePage - 1) * ITEMS_PER_PAGE + 1 : 0}–
+            {Math.min(safePage * ITEMS_PER_PAGE, filtered.length)} of {filtered.length} job{filtered.length !== 1 ? "s" : ""}
           </p>
           {totalPages > 1 && (
-            <p className="text-xs text-text-secondary font-medium">
-              Page {currentPage} of {totalPages}
+            <p className="text-xs font-mono text-[#4E463D] font-bold">
+              Page {safePage} of {totalPages}
             </p>
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {paginatedJobs.map((job, i) => (
-            <motion.div 
-              key={job.id} 
-              initial={{ opacity: 0, y: 16 }} 
-              animate={{ opacity: 1, y: 0 }} 
-              transition={{ duration: 0.25, delay: Math.min(i * 0.015, 0.2) }}
-            >
-              <JobCard job={job} />
-            </motion.div>
-          ))}
-        </div>
+        {paginatedJobs.length === 0 ? (
+          <div className="card-base p-12 text-center">
+            <p className="font-display text-lg font-bold text-[#111111] mb-2">No jobs match your filters</p>
+            <p className="text-sm text-[#4E463D]">Try clearing your search or selecting another category.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {paginatedJobs.map((job, i) => (
+              <RevealOnScroll key={job.id} delay={Math.min(i * 0.04, 0.2)}>
+                <JobCard job={job} />
+              </RevealOnScroll>
+            ))}
+          </div>
+        )}
 
-        {/* Premium Pagination Bar */}
         {totalPages > 1 && (
-          <div className="mt-12 flex items-center justify-center gap-2">
-            <button 
-              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
-              className={cn("px-4 py-2 text-xs font-semibold rounded-lg border transition-all cursor-pointer select-none",
-                currentPage === 1 
-                  ? "opacity-50 cursor-not-allowed border-border dark:border-dark-border text-text-secondary"
-                  : "border-border dark:border-dark-border hover:bg-secondary/15 hover:text-secondary dark:hover:text-primary dark:hover:border-primary text-text-primary dark:text-dark-text-primary bg-white dark:bg-dark-card"
+          <div className="mt-12 flex items-center justify-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={safePage === 1}
+              className={cn(
+                "px-4 py-2 text-xs font-bold rounded-xl border-2 transition-all cursor-pointer",
+                safePage === 1
+                  ? "opacity-45 cursor-not-allowed border-[#111111]/20 text-[#4E463D]"
+                  : "border-[#111111] bg-[#FAF6ED] text-[#111111] hover:bg-[#D9541E]"
               )}
             >
               ← Previous
             </button>
-
-            <div className="flex items-center gap-1">
-              {Array.from({ length: Math.min(5, totalPages) }, (_, index) => {
-                let pageNum = index + 1;
-                // Center the active page button
-                if (currentPage > 3 && totalPages > 5) {
-                  pageNum = currentPage - 3 + index;
-                  if (pageNum + (4 - index) > totalPages) {
-                    pageNum = totalPages - 4 + index;
-                  }
-                }
-                if (pageNum <= 0 || pageNum > totalPages) return null;
-                
-                return (
-                  <button
-                    key={pageNum}
-                    onClick={() => setCurrentPage(pageNum)}
-                    className={cn("w-8 h-8 flex items-center justify-center text-xs font-bold rounded-lg border transition-all cursor-pointer",
-                      currentPage === pageNum
-                        ? "bg-secondary text-white border-secondary dark:bg-primary dark:text-dark-background dark:border-primary"
-                        : "border-border dark:border-dark-border text-text-secondary dark:text-dark-text-secondary hover:bg-secondary/10 bg-white dark:bg-dark-card"
-                    )}
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
-              {totalPages > 5 && currentPage + 2 < totalPages && (
-                <span className="text-text-secondary text-xs px-1 select-none">...</span>
-              )}
-              {totalPages > 5 && currentPage + 2 < totalPages && (
+            {Array.from({ length: totalPages }, (_, index) => {
+              const pageNum = index + 1;
+              return (
                 <button
-                  onClick={() => setCurrentPage(totalPages)}
-                  className="w-8 h-8 flex items-center justify-center text-xs font-bold rounded-lg border border-border dark:border-dark-border text-text-secondary bg-white dark:bg-dark-card hover:bg-secondary/10 cursor-pointer"
+                  key={pageNum}
+                  type="button"
+                  onClick={() => setCurrentPage(pageNum)}
+                  className={cn(
+                    "w-9 h-9 flex items-center justify-center text-xs font-bold rounded-xl border-2 transition-all cursor-pointer",
+                    safePage === pageNum
+                      ? "bg-[#111111] text-[#F3EEE3] border-[#111111] shadow-[2px_2px_0_#D9541E]"
+                      : "border-[#111111]/20 bg-[#FAF6ED] text-[#111111] hover:border-[#D9541E]"
+                  )}
                 >
-                  {totalPages}
+                  {pageNum}
                 </button>
-              )}
-            </div>
-
-            <button 
-              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-              disabled={currentPage === totalPages}
-              className={cn("px-4 py-2 text-xs font-semibold rounded-lg border transition-all cursor-pointer select-none",
-                currentPage === totalPages 
-                  ? "opacity-50 cursor-not-allowed border-border dark:border-dark-border text-text-secondary"
-                  : "border-border dark:border-dark-border hover:bg-secondary/15 hover:text-secondary dark:hover:text-primary dark:hover:border-primary text-text-primary dark:text-dark-text-primary bg-white dark:bg-dark-card"
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+              disabled={safePage === totalPages}
+              className={cn(
+                "px-4 py-2 text-xs font-bold rounded-xl border-2 transition-all cursor-pointer",
+                safePage === totalPages
+                  ? "opacity-45 cursor-not-allowed border-[#111111]/20 text-[#4E463D]"
+                  : "border-[#111111] bg-[#FAF6ED] text-[#111111] hover:bg-[#D9541E]"
               )}
             >
               Next →
@@ -180,27 +187,6 @@ export default function JobsPage() {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function FilterGroup({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (v: string) => void }) {
-  return (
-    <div className="flex items-center gap-1.5 flex-wrap">
-      <span className="text-xs text-text-secondary dark:text-dark-text-secondary font-medium">{label}:</span>
-      {options.map((opt) => (
-        <button 
-          key={opt} 
-          onClick={() => onChange(opt)}
-          className={cn("text-xs px-3 py-1.5 rounded-full border transition-colors cursor-pointer",
-            value === opt 
-              ? "bg-secondary text-white border-secondary dark:bg-primary dark:border-primary dark:text-dark-background font-semibold" 
-              : "border-border dark:border-dark-border text-text-secondary dark:text-dark-text-secondary hover:border-secondary/40 dark:hover:border-primary/40"
-          )}
-        >
-          {opt}
-        </button>
-      ))}
     </div>
   );
 }

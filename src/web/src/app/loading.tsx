@@ -1,30 +1,20 @@
 export default function GlobalLoading() {
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#0B0B0C",
-      }}
-    >
-      <div style={{ textAlign: "center" }}>
-        <div
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: "50%",
-            border: "3px solid rgba(198,244,50,0.2)",
-            borderTopColor: "#C6F432",
-            animation: "spin 0.8s linear infinite",
-            margin: "0 auto 1rem",
-          }}
-        />
-        <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-        <p style={{ color: "#A0A09A", fontSize: "0.875rem" }}>Loading…</p>
+    <div className="min-h-[100dvh] bg-[#F3EEE3] flex flex-col items-center justify-center px-4">
+      <div className="bezel-outer p-2">
+        <div className="bezel-inner px-8 py-6 flex flex-col items-center gap-4">
+          <div className="relative w-12 h-12">
+            <div className="absolute inset-0 rounded-full border-4 border-[#111111]/15" />
+            <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#D9541E] border-r-[#111111] animate-spin" />
+          </div>
+          <div className="text-center">
+            <p className="font-display font-bold text-lg text-[#111111]">Cloud Loop</p>
+            <p className="text-xs font-mono uppercase tracking-widest text-[#4E463D] mt-0.5">
+              Loading opportunities...
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-

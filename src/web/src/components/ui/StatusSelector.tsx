@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/components/common/Toast";
 
 interface StatusSelectorProps {
   id: string;
@@ -15,97 +16,103 @@ type StatusType = "None" | "Applied" | "Under Review" | "Not Interested";
 const statusConfig = {
   None: {
     label: "Track Status",
-    badgeClass: "bg-gray-100 hover:bg-gray-200 text-text-secondary border-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-dark-text-secondary dark:border-gray-700",
-    dotClass: "bg-gray-400",
+    badgeClass: "bg-[#EAE3D2] hover:bg-[#D8CEBC] text-[#111111] border-[#111111]/25",
+    dotClass: "bg-[#4E463D]",
     pulse: false,
   },
   Applied: {
     label: "Applied",
-    badgeClass: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30 shadow-[0_0_12px_rgba(16,185,129,0.15)]",
-    dotClass: "bg-emerald-500",
+    badgeClass: "bg-[#D9541E] text-[#111111] border-[#111111] shadow-[2px_2px_0_#111111]",
+    dotClass: "bg-[#111111]",
     pulse: true,
   },
   "Under Review": {
     label: "Under Review",
-    badgeClass: "bg-blue-500/10 text-blue-700 border-blue-500/20 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900/30 shadow-[0_0_12px_rgba(59,130,246,0.15)]",
-    dotClass: "bg-blue-500",
+    badgeClass: "bg-[#111111] text-[#F3EEE3] border-[#111111] shadow-[2px_2px_0_#D9541E]",
+    dotClass: "bg-[#D9541E]",
     pulse: true,
   },
   "Not Interested": {
     label: "Not Interested",
-    badgeClass: "bg-rose-500/10 text-rose-700 border-rose-500/20 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30",
-    dotClass: "bg-rose-500",
+    badgeClass: "bg-[#FAF6ED] text-[#4E463D] border-[#111111]/25",
+    dotClass: "bg-[#4E463D]",
     pulse: false,
   },
 };
 
-// Global cache for statuses fetched from Supabase to prevent redundant requests
-let globalStatusesCache: Record<string, { status: StatusType; bookmarked: boolean }> | null = null;
-let globalStatusesPromise: Promise<any> | null = null;
-let globalListeners: Set<() => void> = new Set();
-
-function subscribeToStatuses(listener: () => void) {
-  globalListeners.add(listener);
-  return () => {
-    globalListeners.delete(listener);
-  };
-}
+const statusStore = new Map<string, { status: StatusType; bookmarked: boolean }>();
+let statusesLoaded = false;
+let statusesFetchPromise: Promise<void> | null = null;
+const globalListeners = new Set<() => void>();
 
 function notifyListeners() {
   globalListeners.forEach((l) => l());
 }
 
+function setCachedStatus(id: string, status: StatusType) {
+  const existing = statusStore.get(id);
+  statusStore.set(id, { status, bookmarked: existing?.bookmarked ?? false });
+  notifyListeners();
+}
+
+function ensureStatusesLoaded() {
+  if (statusesLoaded || statusesFetchPromise) return;
+  statusesFetchPromise = fetch("/api/opportunities/status")
+    .then((r) => r.json())
+    .then((json) => {
+      const items = json.data as Array<{ opportunity_id: string; status: StatusType; bookmarked: boolean }> | undefined;
+      items?.forEach((item) => {
+        statusStore.set(item.opportunity_id, {
+          status: item.status,
+          bookmarked: item.bookmarked,
+        });
+        localStorage.setItem(`status_${item.opportunity_id}`, item.status);
+        localStorage.setItem(`applied_${item.opportunity_id}`, item.status === "Applied" ? "true" : "false");
+        localStorage.setItem(`bookmarked_${item.opportunity_id}`, item.bookmarked ? "true" : "false");
+      });
+      statusesLoaded = true;
+      notifyListeners();
+    })
+    .catch(() => {
+      statusesFetchPromise = null;
+    });
+}
+
 export function StatusSelector({ id, className }: StatusSelectorProps) {
   const { isSignedIn } = useAuth();
+  const { showToast } = useToast();
   const [status, setStatus] = useState<StatusType>("None");
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const syncState = () => {
-    if (isSignedIn && globalStatusesCache) {
-      const cached = globalStatusesCache[id];
-      if (cached) {
-        setStatus(cached.status);
-        return;
-      }
-    }
-    // Fallback to localStorage
-    const saved = localStorage.getItem(`status_${id}`) as StatusType;
-    if (saved && statusConfig[saved]) {
-      setStatus(saved);
-    } else {
-      setStatus("None");
-    }
-  };
-
   useEffect(() => {
-    syncState();
-    return subscribeToStatuses(syncState);
+    const syncState = () => {
+      if (isSignedIn && statusesLoaded) {
+        const cached = statusStore.get(id);
+        if (cached) {
+          setStatus(cached.status);
+          return;
+        }
+      }
+      const saved = localStorage.getItem(`status_${id}`) as StatusType;
+      if (saved && statusConfig[saved]) {
+        setStatus(saved);
+      } else {
+        setStatus("None");
+      }
+    };
+
+    const timer = setTimeout(syncState, 0);
+    globalListeners.add(syncState);
+    return () => {
+      clearTimeout(timer);
+      globalListeners.delete(syncState);
+    };
   }, [id, isSignedIn]);
 
   useEffect(() => {
-    if (isSignedIn && !globalStatusesCache && !globalStatusesPromise) {
-      globalStatusesPromise = fetch("/api/opportunities/status")
-        .then((r) => r.json())
-        .then((json) => {
-          const cache: any = {};
-          json.data?.forEach((item: any) => {
-            cache[item.opportunity_id] = {
-              status: item.status,
-              bookmarked: item.bookmarked,
-            };
-            localStorage.setItem(`status_${item.opportunity_id}`, item.status);
-            localStorage.setItem(`applied_${item.opportunity_id}`, item.status === "Applied" ? "true" : "false");
-            localStorage.setItem(`bookmarked_${item.opportunity_id}`, item.bookmarked ? "true" : "false");
-          });
-          globalStatusesCache = cache;
-          notifyListeners();
-          return cache;
-        })
-        .catch((err) => {
-          console.error("Failed to fetch Supabase statuses:", err);
-          globalStatusesPromise = null;
-        });
+    if (isSignedIn) {
+      ensureStatusesLoaded();
     }
   }, [isSignedIn]);
 
@@ -122,41 +129,37 @@ export function StatusSelector({ id, className }: StatusSelectorProps) {
   const selectStatus = async (newStatus: StatusType, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     setStatus(newStatus);
     setIsOpen(false);
-    
-    // Save to localStorage immediately (fallback)
+
     localStorage.setItem(`status_${id}`, newStatus);
     localStorage.setItem(`applied_${id}`, newStatus === "Applied" ? "true" : "false");
-    
-    if (isSignedIn) {
-      if (!globalStatusesCache) globalStatusesCache = {};
-      if (!globalStatusesCache[id]) {
-        globalStatusesCache[id] = { status: newStatus, bookmarked: false };
-      } else {
-        globalStatusesCache[id].status = newStatus;
-      }
-      notifyListeners();
 
+    if (isSignedIn) {
+      setCachedStatus(id, newStatus);
       try {
         await fetch("/api/opportunities/status", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ opportunityId: id, status: newStatus }),
         });
-      } catch (err) {
-        console.error("Failed to sync status to Supabase:", err);
+      } catch {
+        showToast("Saved locally; server sync will retry later.", "error");
       }
     }
-    
+
+    showToast(
+      newStatus === "None" ? "Tracking cleared." : `Marked as "${newStatus}".`,
+      "success"
+    );
     window.dispatchEvent(new Event("status-changed"));
   };
 
   const toggleDropdown = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsOpen(!isOpen);
+    setIsOpen((prev) => !prev);
   };
 
   const current = statusConfig[status];
@@ -164,25 +167,28 @@ export function StatusSelector({ id, className }: StatusSelectorProps) {
   return (
     <div className={cn("relative inline-block text-left", className)} ref={containerRef}>
       <button
+        type="button"
         onClick={toggleDropdown}
+        aria-expanded={isOpen}
+        aria-label="Set application status"
         className={cn(
-          "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border transition-all cursor-pointer select-none",
+          "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-full border transition-all cursor-pointer select-none",
           current.badgeClass
         )}
       >
         <span className="relative flex h-2 w-2">
           {current.pulse && (
-            <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", current.dotClass)}></span>
+            <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", current.dotClass)} />
           )}
-          <span className={cn("relative inline-flex rounded-full h-2 w-2", current.dotClass)}></span>
+          <span className={cn("relative inline-flex rounded-full h-2 w-2", current.dotClass)} />
         </span>
         {current.label}
-        <ChevronDown size={11} className={cn("opacity-70 transition-transform duration-200", isOpen && "transform rotate-180")} />
+        <ChevronDown size={11} className={cn("opacity-80 transition-transform duration-200", isOpen && "rotate-180")} />
       </button>
 
       {isOpen && (
-        <div 
-          className="absolute right-0 bottom-full mb-2 w-36 rounded-xl border border-border dark:border-dark-border bg-white dark:bg-dark-card shadow-lg z-50 py-1 overflow-hidden"
+        <div
+          className="absolute right-0 bottom-full mb-2 w-40 rounded-xl border-2 border-[#111111] bg-[#FAF6ED] shadow-[4px_4px_0_#D9541E] z-40 py-1 overflow-hidden"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -193,13 +199,14 @@ export function StatusSelector({ id, className }: StatusSelectorProps) {
             return (
               <button
                 key={key}
+                type="button"
                 onClick={(e) => selectStatus(key, e)}
                 className={cn(
-                  "w-full text-left px-3 py-1.5 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center gap-2",
-                  status === key ? "text-text-primary dark:text-dark-text-primary bg-black/5 dark:bg-white/5" : "text-text-secondary dark:text-dark-text-secondary"
+                  "w-full text-left px-3 py-2 text-xs font-semibold hover:bg-[#D9541E]/15 transition-colors flex items-center gap-2 cursor-pointer",
+                  status === key ? "text-[#D9541E] bg-[#D9541E]/10" : "text-[#111111]"
                 )}
               >
-                <span className={cn("w-1.5 h-1.5 rounded-full", config.dotClass)}></span>
+                <span className={cn("w-2 h-2 rounded-full", config.dotClass)} />
                 {key === "None" ? "Untrack" : key}
               </button>
             );

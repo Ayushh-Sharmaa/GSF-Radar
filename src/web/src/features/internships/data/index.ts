@@ -1,10 +1,33 @@
 import internshipsSeed from "@/data/seed/internships.json";
 import { Internship } from "../types/Internship";
 
-export const internships: Internship[] = (internshipsSeed as any[]).map((i) => {
+interface SeedInternship {
+  id?: string;
+  slug?: string;
+  org?: string;
+  organization?: string;
+  title?: string;
+  role?: string;
+  location?: string;
+  mode?: string;
+  location_type?: string;
+  stipend?: string;
+  duration?: string;
+  deadline?: string;
+  skills?: string | string[];
+  description?: string;
+  tags?: string[];
+  apply_url?: string;
+  applyUrl?: string;
+  eligibleBatch?: string;
+}
+
+export const internships: Internship[] = (internshipsSeed as SeedInternship[]).map((i) => {
   const skills = Array.isArray(i.skills)
     ? i.skills
-    : (typeof i.skills === "string" ? i.skills.split(",").map((s: string) => s.trim()) : []);
+    : typeof i.skills === "string"
+      ? i.skills.split(",").map((s: string) => s.trim())
+      : [];
 
   const location = i.location || "India";
   let locationType: "remote" | "hybrid" | "onsite" = "onsite";

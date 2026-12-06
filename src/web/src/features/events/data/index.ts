@@ -1,10 +1,35 @@
 import eventsSeed from "@/data/seed/events.json";
 import { Event } from "../types/Event";
 
-export const events: Event[] = (eventsSeed as any[]).map((e) => {
+interface SeedEvent {
+  id?: string;
+  slug?: string;
+  title?: string;
+  org?: string;
+  organizer?: string;
+  type?: string;
+  category?: string;
+  date?: string;
+  endDate?: string;
+  location?: string;
+  banner?: string;
+  deadline?: string;
+  registrationDeadline?: string;
+  description?: string;
+  prize?: string;
+  tags?: string[];
+  skills?: string | string[];
+  registered?: number;
+  apply_url?: string;
+  applyUrl?: string;
+}
+
+export const events: Event[] = (eventsSeed as SeedEvent[]).map((e) => {
   const skills = Array.isArray(e.skills)
     ? e.skills
-    : (typeof e.skills === "string" ? e.skills.split(",").map((s: string) => s.trim()) : []);
+    : typeof e.skills === "string"
+      ? e.skills.split(",").map((s: string) => s.trim())
+      : [];
 
   return {
     id: String(e.id || e.slug),
