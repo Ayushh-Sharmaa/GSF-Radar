@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight, Search, Sparkles, Zap, Globe, Briefcase, Award, Building2,
-  BadgeCheck, Users, ChevronDown, Quote, CheckCircle2, AlertCircle, Terminal
+  BadgeCheck, Users, ChevronDown, Quote, Terminal
 } from "lucide-react";
 import { ProgramCard } from "@/features/programs";
 import { EventCard } from "@/features/events";
@@ -16,6 +16,7 @@ import { benefitGroups } from "@/features/insider/data/benefits";
 import { successStories, categories, faqs } from "@/features/community";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { RevealOnScroll, ParallaxLayer, Tilt3DCard } from "@/components/ui/MotionPrimitives";
+import { SubscribeForm } from "@/components/ui/SubscribeForm";
 import { useToast } from "@/components/common/Toast";
 import { cn } from "@/lib/utils";
 
@@ -35,9 +36,6 @@ export default function HomePage() {
 
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [searchQuery, setSearchQuery] = useState("");
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [newsletterState, setNewsletterState] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [newsletterMsg, setNewsletterMsg] = useState("");
 
   const featured = programs.filter((p) => p.featured).slice(0, 3);
   const trending = programs.slice(0, 6);
@@ -59,38 +57,6 @@ export default function HomePage() {
       return;
     }
     router.push(`/jobs?search=${encodeURIComponent(q)}`);
-  };
-
-  const handleNewsletterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = newsletterEmail.trim();
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setNewsletterState("error");
-      setNewsletterMsg("Please enter a valid university or personal email.");
-      showToast("Please enter a valid email address.", "error");
-      return;
-    }
-
-    setNewsletterState("loading");
-    try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not subscribe.");
-
-      setNewsletterState("success");
-      setNewsletterMsg("Subscribed! Expect our Friday opportunity digest in your inbox.");
-      setNewsletterEmail("");
-      showToast("Subscribed to GSF RADAR Weekly Digest!", "success");
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Subscription failed. Please try again.";
-      setNewsletterState("error");
-      setNewsletterMsg(msg);
-      showToast(msg, "error");
-    }
   };
 
   return (
@@ -602,44 +568,7 @@ export default function HomePage() {
                 Every Friday morning — verified student programs, internships, and hackathons delivered straight to your inbox.
               </p>
 
-              <form
-                onSubmit={handleNewsletterSubmit}
-                noValidate
-                className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto"
-              >
-                <input
-                  type="email"
-                  value={newsletterEmail}
-                  onChange={(e) => {
-                    setNewsletterEmail(e.target.value);
-                    if (newsletterState !== "idle") setNewsletterState("idle");
-                  }}
-                  placeholder="student@university.edu"
-                  className="flex-1 px-4 py-3 rounded-xl bg-[#F3EEE3] border-2 border-[#111111] text-[#111111] placeholder:text-[#4E463D]/70 text-sm focus:outline-none focus:border-[#D9541E] min-h-[48px]"
-                  aria-label="Email for newsletter"
-                  required
-                />
-                <button
-                  type="submit"
-                  disabled={newsletterState === "loading"}
-                  className="btn-burnt px-6 py-3 rounded-xl text-sm whitespace-nowrap cursor-pointer min-h-[48px] disabled:opacity-50"
-                >
-                  {newsletterState === "loading" ? "Subscribing..." : "Subscribe Free"}
-                </button>
-              </form>
-
-              {newsletterState === "success" && (
-                <p className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EAE3D2] border border-[#111111] text-xs font-bold text-[#111111]" role="status">
-                  <CheckCircle2 size={15} className="text-[#D9541E]" />
-                  <span>{newsletterMsg}</span>
-                </p>
-              )}
-              {newsletterState === "error" && (
-                <p className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#D9541E]/20 border border-[#D9541E] text-xs font-bold text-[#111111]" role="alert">
-                  <AlertCircle size={15} className="text-[#D9541E]" />
-                  <span>{newsletterMsg}</span>
-                </p>
-              )}
+              <SubscribeForm variant="hero" />
             </div>
           </RevealOnScroll>
         </div>

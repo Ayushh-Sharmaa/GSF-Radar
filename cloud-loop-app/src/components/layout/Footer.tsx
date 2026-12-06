@@ -2,51 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
-import { Mail, Phone, CheckCircle2, AlertCircle, ExternalLink } from "lucide-react";
+import { Mail, Phone, ExternalLink } from "lucide-react";
 import { footerLinkSections } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
-import { useToast } from "@/components/common/Toast";
+import { SubscribeForm } from "@/components/ui/SubscribeForm";
 
 export function Footer() {
-  const [email, setEmail] = useState("");
-  const [subStatus, setSubStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [feedbackMsg, setFeedbackMsg] = useState("");
-  const { showToast } = useToast();
   const currentYear = new Date().getFullYear();
-
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = email.trim();
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setSubStatus("error");
-      setFeedbackMsg("Please enter a valid email address.");
-      showToast("Please enter a valid email address.", "error");
-      return;
-    }
-
-    setSubStatus("loading");
-    try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Subscription failed.");
-      }
-      setSubStatus("success");
-      setFeedbackMsg("Subscribed! You will receive our Friday opportunity digest.");
-      setEmail("");
-      showToast("Subscribed to GSF RADAR Weekly!", "success");
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Could not subscribe right now.";
-      setSubStatus("error");
-      setFeedbackMsg(msg);
-      showToast(msg, "error");
-    }
-  };
 
   return (
     <footer className="relative border-t-2 border-[#111111] bg-[#EAE3D2] text-[#111111]">
@@ -108,49 +70,7 @@ export function Footer() {
             </div>
 
             {/* Newsletter Form */}
-            <form onSubmit={handleSubscribe} noValidate>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <label htmlFor="footer-email" className="sr-only">
-                  Email address for weekly digest
-                </label>
-                <input
-                  id="footer-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (subStatus !== "idle") setSubStatus("idle");
-                  }}
-                  placeholder="student@university.edu"
-                  aria-label="Email address for weekly digest"
-                  className="flex-1 px-4 py-2.5 rounded-xl border-2 border-[#111111]/25 bg-[#FAF6ED] text-sm text-[#111111] placeholder:text-[#4E463D]/70 focus:outline-none focus:border-[#D9541E] min-h-[44px]"
-                />
-                <button
-                  type="submit"
-                  disabled={subStatus === "loading"}
-                  className="btn-burnt px-5 py-2.5 rounded-xl text-sm whitespace-nowrap cursor-pointer min-h-[44px] disabled:opacity-60"
-                >
-                  {subStatus === "loading" ? "Sending..." : "Subscribe"}
-                </button>
-              </div>
-              {subStatus === "success" && (
-                <p className="text-xs text-[#111111] bg-[#FAF6ED] border border-[#111111] rounded-lg px-3 py-2 mt-2.5 font-semibold inline-flex items-center gap-1.5" role="status">
-                  <CheckCircle2 size={14} className="text-[#D9541E] shrink-0" />
-                  <span>{feedbackMsg}</span>
-                </p>
-              )}
-              {subStatus === "error" && (
-                <p className="text-xs text-[#111111] bg-[#D9541E]/20 border border-[#D9541E] rounded-lg px-3 py-2 mt-2.5 font-semibold inline-flex items-center gap-1.5" role="alert">
-                  <AlertCircle size={14} className="text-[#D9541E] shrink-0" />
-                  <span>{feedbackMsg}</span>
-                </p>
-              )}
-              {(subStatus === "idle" || subStatus === "loading") && (
-                <p className="text-xs text-[#4E463D] mt-2">
-                  Friday morning digest of verified deadlines & openings.
-                </p>
-              )}
-            </form>
+            <SubscribeForm variant="footer" />
           </div>
 
           {/* Link Sections */}

@@ -27,3 +27,8 @@ export const appConfig = {
   isDev: process.env.NODE_ENV === "development",
   isProd: process.env.NODE_ENV === "production",
 };
+
+/** Google Sheets Apps Script webhook for subscriber collection */
+export const googleSheetsConfig = {
+  webhookUrl: process.env.GOOGLE_SHEETS_WEBHOOK_URL ?? "",
+};
