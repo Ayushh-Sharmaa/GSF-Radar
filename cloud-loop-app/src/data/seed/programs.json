@@ -130,5 +130,27 @@
     "skills": "Coding, Competitive Programming, Contests, Campus Community",
     "keyBenefit": "Official HackerRank contest support, exclusive swag & developer leadership credentials",
     "description": "Represent HackerRank at your university, organize coding competitions and problem-solving workshops, and empower student developers on campus."
+  },
+  {
+    "id": "unstop-campus-champions",
+    "kind": "program",
+    "slug": "unstop-campus-champions",
+    "title": "Unstop Campus Champions",
+    "org": "Unstop",
+    "category": "Ambassador",
+    "difficulty": "Beginner",
+    "status": "open",
+    "duration": "Academic Tenure",
+    "featured": false,
+    "applicants": 25000,
+    "location": "India / Campus",
+    "mode": "onsite",
+    "deadline": "Ongoing",
+    "posted": "2026-12-06",
+    "apply_url": "https://unstop.com/internships/unstop-campus-champions-applications-reopened-unstop-1783927?lb=bGNUlU8x&utm_medium=Share&utm_source=internships&utm_campaign=Ayushsha2443",
+    "source": "curated",
+    "skills": "Leadership, Competitions, Unstop Pro, Merchandise, Internship",
+    "keyBenefit": "Certificate of Excellence, Unstop Pro, CEO Session, Internship Opportunity & Grand Prizes",
+    "description": "Become the face of Unstop on your campus — organize competitions, hackathons, and workshops while unlocking Unstop Pro, exclusive merch, and internship opportunities."
   }
 ]

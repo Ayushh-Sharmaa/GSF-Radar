@@ -8,7 +8,7 @@ import { FilterGroup } from "@/components/ui/FilterGroup";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { cn } from "@/lib/utils";
 
-const types = ["All", "Hackathon", "Competition", "Bootcamp", "Workshop", "Conference"];
+const types = ["All", "Competition", "Bootcamp", "Hackathon"];
 const formats = ["All", "Online", "In-person"];
 const ITEMS_PER_PAGE = 15;
 
@@ -46,7 +46,7 @@ export default function EventsPage() {
             Hackathons & Events
           </h1>
           <p className="text-[#4E463D] max-w-xl">
-            Competitions, bootcamps, workshops, and conferences — find your next event to build, learn, and connect.
+            Verified competitions, quizzes, AI bootcamps, and live student hackathons — with step-by-step participation guides.
           </p>
         </div>
 

@@ -995,10 +995,10 @@ function NaukriAmbassadorPage({ program }: { program: (typeof programs)[0] }) {
                 Step 1
               </span>
               <p className="text-sm text-[#111111] font-semibold mb-4">
-                Sign up for the Naukri Campus Contest using the referral link.
+                Sign up for the Naukri Campus AI Quiz Challenge using the referral link.
               </p>
               <a
-                href="https://www.naukri.com/campus/contests/digiquezt-sharp-1-seo-and-sem-basics-contest-event-36479?action=enrol&referral=e36479-rUAOZYY-psap&uapp=801&utm_source=share_desktop&utm_medium=referral"
+                href="https://www.naukri.com/campus/contests/ai-quiz-challenge?action=enrol&referral=e2000132-rUAOZYY-pses&uapp=801&utm_source=share_desktop&utm_medium=referral"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-gradient inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm min-h-[44px]"
@@ -1132,6 +1132,151 @@ function HackerRankCrewPage({ program }: { program: (typeof programs)[0] }) {
 }
 
 // ─────────────────────────────────────────
+// 7. Unstop Campus Champions Program
+// ─────────────────────────────────────────
+
+function UnstopChampionsPage({ program }: { program: (typeof programs)[0] }) {
+  const applyUrl =
+    "https://unstop.com/internships/unstop-campus-champions-applications-reopened-unstop-1783927?lb=bGNUlU8x&utm_medium=Share&utm_source=internships&utm_campaign=Ayushsha2443";
+
+  return (
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111]">
+      <div className="style-swiss style-aurora border-b-2 border-[#111111] pt-24 pb-14 px-4">
+        <div className="container-narrow">
+          <Link href="/programs" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#4E463D] hover:text-[#D9541E] transition-colors mb-7">
+            ← Back to Programs
+          </Link>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 mb-7">
+            <ProviderLogo src={program.providerLogo} alt="Unstop" fallback="Unstop" size="lg" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-[#D9541E] text-[#111111] border border-[#111111] uppercase">
+                  APPLICATIONS REOPENED
+                </span>
+                <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-[#EAE3D2] text-[#111111] border border-[#111111]/20">
+                  Beginner
+                </span>
+                <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#111111] text-[#F3EEE3]">
+                  Ambassador
+                </span>
+              </div>
+              <h1 className="font-display text-3xl md:text-4xl font-black text-[#111111]">
+                Unstop Campus Champions
+              </h1>
+              <p className="text-[#4E463D] font-mono text-sm mt-1">by Unstop • Ready to be the face of Unstop on your campus?</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3 items-center">
+            <a
+              href={applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-gradient inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm min-h-[44px]"
+            >
+              Apply on Unstop <ExternalLink size={15} />
+            </a>
+            <BookmarkAndStatusControls programId={program.id} programName={program.name} />
+          </div>
+        </div>
+      </div>
+
+      <div className="container-narrow py-12 space-y-7">
+        <GuideSection icon={<BookOpen size={18} />} title="About Unstop Campus Champions" variant="editorial">
+          <div className="space-y-3 text-sm text-[#4E463D] leading-relaxed">
+            <p>
+              Unstop Campus Champions is looking for passionate, driven students who want to do more than just attend college — bringing peers together, organizing campus competitions, and connecting students to national opportunities on Unstop.
+            </p>
+            <p>
+              Connect with fellow student leaders nationwide, build practical organizing and marketing experience, and unlock merit-based career rewards.
+            </p>
+          </div>
+        </GuideSection>
+
+        <GuideSection icon={<Gift size={18} />} title="Perks & Opportunities" variant="popart">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+            {[
+              "Certificate of Excellence on Completion",
+              "Recognition at Unstop Talent Awards",
+              "Internship Opportunity at Unstop*",
+              "Exclusive Unstop Merch*",
+              "Online Session with Ankit Aggarwal, Unstop CEO & Founder",
+              "Access to Unstop Pro",
+              "Bonus Rewards for every Partner Event*",
+              "Grand Prizes: Tablets, Speakers & Smart-Watch**",
+            ].map((perk) => (
+              <div key={perk} className="p-4 rounded-xl border-2 border-[#111111] bg-[#FAF6ED] flex items-start gap-2.5">
+                <CheckCircle2 size={15} className="text-[#D9541E] shrink-0 mt-0.5" />
+                <span className="text-xs font-bold text-[#111111] leading-snug">{perk}</span>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-[#4E463D] leading-relaxed">
+            *Performance-based rewards. **Grand prizes are awarded to top Champions at the end of their tenure based on total points earned and verified referrals driven throughout the program.
+          </p>
+        </GuideSection>
+
+        <GuideSection icon={<Compass size={18} />} title="Unstop Campus Champions Mission" variant="futuristic">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#4E463D]">
+            {[
+              "Be the face of Unstop in your college.",
+              "Organize competitions, hackathons, workshops, and campus activities.",
+              "Build and engage your campus student community.",
+              "Collaborate with college clubs and student leaders.",
+              "Drive active participation in Unstop opportunities.",
+              "Work alongside Team Unstop on campaigns and projects.",
+              "Create meaningful leadership impact across your campus.",
+            ].map((mission) => (
+              <li key={mission} className="flex items-start gap-2.5">
+                <CheckCircle2 size={15} className="text-[#D9541E] shrink-0 mt-0.5" />
+                <span>{mission}</span>
+              </li>
+            ))}
+          </ul>
+        </GuideSection>
+
+        <GuideSection icon={<Users size={18} />} title="Eligibility & Important Notes" variant="retro">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h3 className="font-display font-bold text-sm text-[#111111] mb-3">Eligible Academic Years</h3>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  "Engineering — 1st, 2nd & 3rd Year",
+                  "MBA — 1st Year",
+                  "Arts & Commerce — 1st, 2nd & 3rd Year",
+                  "Undergraduate — 1st & 2nd Year",
+                  "Postgraduate — 1st Year",
+                ].map((el) => (
+                  <span key={el} className="style-pixel px-3 py-1.5 text-xs font-bold text-[#111111]">
+                    {el}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2 text-xs text-[#4E463D] leading-relaxed">
+              <h3 className="font-display font-bold text-sm text-[#111111]">Important Notes</h3>
+              <p>• Rewards, internships, and mentorships are strictly performance-based.</p>
+              <p>• Campus activity timelines adapt to your academic calendar.</p>
+              <p>• Team Unstop reserves the right to discontinue participation if minimum standards are not met.</p>
+            </div>
+          </div>
+          <div className="mt-6">
+            <a
+              href={applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-burnt inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm min-h-[44px]"
+            >
+              Apply for Unstop Campus Champions <ExternalLink size={14} />
+            </a>
+          </div>
+        </GuideSection>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────
 // Generic Program Fallback
 // ─────────────────────────────────────────
 
@@ -1234,6 +1379,10 @@ export default function ProgramDetailPage({ params }: { params: Promise<{ slug: 
 
   if (slug === "hackerrank-campus-crew") {
     return <HackerRankCrewPage program={program} />;
+  }
+
+  if (slug === "unstop-campus-champions") {
+    return <UnstopChampionsPage program={program} />;
   }
 
   return <GenericProgramPage program={program} related={related} />;
