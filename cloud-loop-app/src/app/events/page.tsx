@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { Search, Sparkles, ArrowRight, ExternalLink, Calendar, MapPin } from "lucide-react";
 import { EventCard } from "@/features/events";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { FilterGroup } from "@/components/ui/FilterGroup";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
-import { cn } from "@/lib/utils";
+import { ProviderLogo } from "@/components/ui/ProviderLogo";
+import { cn, formatDate } from "@/lib/utils";
 
-const types = ["All", "Competition", "Bootcamp", "Hackathon"];
+const types = ["All", "Competition", "Bootcamp", "Hackathon", "Summit", "Meetup"];
 const formats = ["All", "Online", "In-person"];
 const ITEMS_PER_PAGE = 15;
 
@@ -35,6 +37,14 @@ export default function EventsPage() {
   const safePage = Math.min(currentPage, totalPages);
   const paginatedEvents = filtered.slice((safePage - 1) * ITEMS_PER_PAGE, safePage * ITEMS_PER_PAGE);
 
+  const featuredGoogleEvents = useMemo(
+    () =>
+      eventList.filter(
+        (e) => e.slug === "gemini-4-sprints" || e.slug === "google-gemini-side-quest-irl"
+      ),
+    [eventList]
+  );
+
   return (
     <div className="min-h-screen bg-[#F3EEE3] style-futuristic text-[#111111] pt-24 pb-16">
       <div className="container-narrow">
@@ -49,6 +59,76 @@ export default function EventsPage() {
             Verified competitions, quizzes, AI bootcamps, and live student hackathons — with step-by-step participation guides.
           </p>
         </div>
+
+        {/* Featured Google Events Spotlight */}
+        {featuredGoogleEvents.length > 0 && (
+          <section className="mb-10">
+            <div className="flex items-center gap-2 mb-4">
+              <span className="style-graffiti text-[11px] font-mono px-3 py-1 uppercase inline-flex items-center gap-1.5">
+                <Sparkles size={12} /> Featured Google Events
+              </span>
+              <span className="text-xs font-mono text-[#4E463D]">
+                Gemini 4 Sprints &amp; Gemini Side Quest IRL
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {featuredGoogleEvents.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="style-victorian p-5 sm:p-6 flex flex-col justify-between gap-4 border-2 border-[#111111]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <ProviderLogo src={ev.organizerLogo} alt={ev.organizer} fallback={ev.organizer} size="md" />
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#D9541E]">
+                            {ev.organizer}
+                          </span>
+                          <h2 className="font-display text-xl font-black text-[#111111] leading-snug">
+                            {ev.title}
+                          </h2>
+                        </div>
+                      </div>
+                      <span className="style-pixel px-2.5 py-0.5 text-[10px] font-bold shrink-0">
+                        FEATURED
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#4E463D] leading-relaxed mb-3">
+                      {ev.description}
+                    </p>
+                    <div className="flex flex-wrap gap-3 text-[11px] font-mono text-[#111111]">
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar size={12} className="text-[#D9541E]" /> {formatDate(ev.date)}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin size={12} className="text-[#D9541E]" /> {ev.location}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[#111111]/15">
+                    <Link
+                      href={`/events/${ev.slug}`}
+                      className="btn-burnt px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5"
+                    >
+                      <span>View Full Guide</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                    <a
+                      href={ev.applyUrl || "#"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-gradient px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5"
+                    >
+                      <span>Apply / RSVP</span>
+                      <ExternalLink size={13} />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="mb-8 flex flex-col gap-4">
           <div className="relative">

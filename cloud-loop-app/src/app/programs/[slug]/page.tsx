@@ -12,7 +12,7 @@ import {
   ShieldAlert, Compass, Terminal, Award, Mail, Layers
 } from "lucide-react";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
-import { StatusSelector } from "@/components/ui/StatusSelector";
+import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
@@ -1557,6 +1557,7 @@ export default function ProgramDetailPage({ params }: { params: Promise<{ slug: 
   const { slug } = use(params);
   const { getProgramBySlug, programs: livePrograms } = useOpportunities();
   const program = getProgramBySlug(slug) || programs.find((p) => p.slug === slug || p.id === slug);
+  useAutoUnderReview(program?.id);
   if (!program) notFound();
 
   const related = (livePrograms.length > 0 ? livePrograms : programs)

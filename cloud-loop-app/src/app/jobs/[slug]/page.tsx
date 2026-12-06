@@ -9,7 +9,7 @@ import {
 import { jobs } from "@/features/jobs";
 import { JobCard } from "@/features/jobs/components/JobCard";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
-import { StatusSelector } from "@/components/ui/StatusSelector";
+import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
 import { useToast } from "@/components/common/Toast";
 import { useAuth } from "@clerk/nextjs";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
@@ -25,6 +25,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ slug: stri
   const { slug } = use(params);
   const { getJobBySlug, jobs: liveJobs } = useOpportunities();
   const job = getJobBySlug(slug) || jobs.find((j) => j.slug === slug || j.id === slug);
+  useAutoUnderReview(job?.id);
   const { isSignedIn } = useAuth();
   const { showToast } = useToast();
   const [isBookmarked, setIsBookmarked] = useState(false);

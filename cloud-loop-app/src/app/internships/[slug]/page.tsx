@@ -9,7 +9,7 @@ import {
 import { internships } from "@/features/internships";
 import { InternshipCard } from "@/features/internships/components/InternshipCard";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
-import { StatusSelector } from "@/components/ui/StatusSelector";
+import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
 import { useToast } from "@/components/common/Toast";
 import { useAuth } from "@clerk/nextjs";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
@@ -25,6 +25,7 @@ export default function InternshipDetailPage({ params }: { params: Promise<{ slu
   const { slug } = use(params);
   const { getInternshipBySlug, internships: liveInternships } = useOpportunities();
   const internship = getInternshipBySlug(slug) || internships.find((i) => i.slug === slug || i.id === slug);
+  useAutoUnderReview(internship?.id);
   const { isSignedIn } = useAuth();
   const { showToast } = useToast();
   const [isBookmarked, setIsBookmarked] = useState(false);

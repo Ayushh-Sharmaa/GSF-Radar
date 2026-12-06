@@ -55,8 +55,9 @@ function setCachedStatus(id: string, status: StatusType) {
   notifyListeners();
 }
 
-function ensureStatusesLoaded() {
-  if (statusesLoaded || statusesFetchPromise) return;
+function ensureStatusesLoaded(): Promise<void> {
+  if (statusesLoaded) return Promise.resolve();
+  if (statusesFetchPromise) return statusesFetchPromise;
   statusesFetchPromise = fetch("/api/opportunities/status")
     .then((r) => r.json())
     .then((json) => {
@@ -76,6 +77,58 @@ function ensureStatusesLoaded() {
     .catch(() => {
       statusesFetchPromise = null;
     });
+  return statusesFetchPromise;
+}
+
+/**
+ * Automatically switches an opportunity's status from untracked ("None") to
+ * "Under Review" when its detail page is opened, without overwriting any
+ * explicit user-selected status such as "Applied" or "Not Interested".
+ */
+export function useAutoUnderReview(id?: string) {
+  const { isSignedIn } = useAuth();
+
+  useEffect(() => {
+    if (!id || typeof window === "undefined") return;
+    let cancelled = false;
+
+    const applyIfUntracked = async () => {
+      if (isSignedIn && !statusesLoaded) {
+        await ensureStatusesLoaded();
+      }
+      if (cancelled) return;
+
+      const remoteStatus = isSignedIn && statusesLoaded ? statusStore.get(id)?.status : undefined;
+      const localStatus = localStorage.getItem(`status_${id}`) as StatusType | null;
+      const effectiveStatus = remoteStatus || localStatus || "None";
+
+      if (effectiveStatus !== "None" && statusConfig[effectiveStatus]) {
+        return;
+      }
+
+      localStorage.setItem(`status_${id}`, "Under Review");
+      localStorage.setItem(`applied_${id}`, "false");
+      setCachedStatus(id, "Under Review");
+      window.dispatchEvent(new Event("status-changed"));
+
+      if (isSignedIn) {
+        try {
+          await fetch("/api/opportunities/status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ opportunityId: id, status: "Under Review" }),
+          });
+        } catch {
+          // local state already updated
+        }
+      }
+    };
+
+    applyIfUntracked();
+    return () => {
+      cancelled = true;
+    };
+  }, [id, isSignedIn]);
 }
 
 export function StatusSelector({ id, className }: StatusSelectorProps) {
