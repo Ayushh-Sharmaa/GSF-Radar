@@ -1,4 +1,5 @@
 import eventsSeed from "@/data/seed/events.json";
+import { getProviderLogoUrl } from "@/lib/logos";
 import { Event } from "../types/Event";
 
 interface SeedEvent {
@@ -33,16 +34,13 @@ export const events: Event[] = (eventsSeed as SeedEvent[]).map((e) => {
       : [];
 
   const orgName = String(e.org || e.organizer || "Community Organizer");
-  const domain =
-    e.domain ||
-    `${orgName.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`;
 
   return {
     id: String(e.id || e.slug),
     slug: String(e.slug || e.id),
     title: String(e.title || "Hackathon & Event"),
     organizer: orgName,
-    organizerLogo: `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
+    organizerLogo: getProviderLogoUrl(orgName, e.domain),
     type: String(e.type || e.category || "Hackathon"),
     date: e.date || "2026-12-15",
     endDate: e.endDate,

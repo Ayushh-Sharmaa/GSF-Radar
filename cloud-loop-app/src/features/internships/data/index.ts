@@ -1,4 +1,5 @@
 import internshipsSeed from "@/data/seed/internships.json";
+import { getProviderLogoUrl } from "@/lib/logos";
 import { Internship } from "../types/Internship";
 
 interface SeedInternship {
@@ -40,14 +41,12 @@ export const internships: Internship[] = (internshipsSeed as SeedInternship[]).m
   }
 
   const orgName = String(i.org || i.organization || "Company");
-  const domain =
-    i.domain || `${orgName.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`;
 
   return {
     id: String(i.id || i.slug),
     slug: String(i.slug || i.id),
     company: orgName,
-    companyLogo: `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
+    companyLogo: getProviderLogoUrl(orgName, i.domain),
     role: String(i.title || i.role || "Intern"),
     location,
     locationType,

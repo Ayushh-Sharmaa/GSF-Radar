@@ -1,9 +1,11 @@
 import programsSeed from "@/data/seed/programs.json";
+import { getProviderLogoUrl } from "@/lib/logos";
 import { Program } from "../types/Program";
 
 interface SeedProgram {
   id?: string;
   slug?: string;
+  domain?: string;
   title?: string;
   name?: string;
   org?: string;
@@ -33,12 +35,14 @@ export const programs: Program[] = (programsSeed as SeedProgram[]).map((p) => {
       ? p.skills.split(",").map((s: string) => s.trim())
       : [];
 
+  const orgName = String(p.org || p.provider || "Tech Leader");
+
   return {
     id: String(p.id || p.slug),
     slug: String(p.slug || p.id),
     name: String(p.title || p.name || "Student Program"),
-    provider: String(p.org || p.provider || "Tech Leader"),
-    providerLogo: `https://www.google.com/s2/favicons?domain=${String(p.org || p.provider || "google").toLowerCase().replace(/[^a-z0-9]/g, "")}.com&sz=64`,
+    provider: orgName,
+    providerLogo: getProviderLogoUrl(orgName, p.domain),
     category: String(p.category || "Ambassador"),
     status: (p.status || "open") as "open" | "closed",
     difficulty: p.difficulty || "Beginner",

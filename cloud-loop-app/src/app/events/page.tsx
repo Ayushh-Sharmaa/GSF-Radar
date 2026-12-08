@@ -10,7 +10,7 @@ import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { cn, formatDate } from "@/lib/utils";
 
-const types = ["All", "Competition", "Bootcamp", "Hackathon", "Summit", "Meetup"];
+const types = ["All", "Competition", "Bootcamp", "Hackathon", "Workshop", "Summit", "Meetup"];
 const formats = ["All", "Online", "In-person"];
 const ITEMS_PER_PAGE = 15;
 

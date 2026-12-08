@@ -30,13 +30,18 @@ export function ProviderLogo({ src, alt, fallback, size = "md" }: ProviderLogoPr
           alt={alt}
           width={s.px}
           height={s.px}
-          className="object-contain"
+          className="w-full h-full object-contain p-1"
           onError={() => setErrored(true)}
           unoptimized={src.startsWith("http")}
         />
       ) : (
         <span className={`font-bold ${s.text} text-[#D9541E]`}>
-          {fallback?.[0] || "C"}
+          {fallback
+            ?.split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((w) => w[0]?.toUpperCase())
+            .join("") || "C"}
         </span>
       )}
     </div>

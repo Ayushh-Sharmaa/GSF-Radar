@@ -1,4 +1,5 @@
 import jobsSeed from "@/data/seed/jobs.json";
+import { getProviderLogoUrl } from "@/lib/logos";
 import { Job } from "../types/Job";
 
 interface SeedJob {
@@ -43,14 +44,12 @@ export const jobs: Job[] = (jobsSeed as SeedJob[]).map((j) => {
   }
 
   const orgName = String(j.org || j.organization || "Company");
-  const domain =
-    j.domain || `${orgName.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`;
 
   return {
     id: String(j.id || j.slug),
     slug: String(j.slug || j.id),
     company: orgName,
-    companyLogo: `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
+    companyLogo: getProviderLogoUrl(orgName, j.domain),
     role: String(j.title || j.role || "Software Engineer"),
     location,
     locationType,
