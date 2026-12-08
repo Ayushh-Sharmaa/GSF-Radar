@@ -11,12 +11,7 @@ const SHEET_NAME = "My 2027: Make It Happen Night";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const seenEmails = new Set<string>();
-const seenContacts = new Set<string>();
 let memoryRegisteredCount = 0;
-
-function normalizeContactKey(formatted: string): string {
-  return formatted.replace(/\D/g, "");
-}
 
 async function fetchLiveSheetStatus(
   email?: string
@@ -97,13 +92,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const contactKey = normalizeContactKey(phoneCheck.formatted);
-
-    if (seenEmails.has(email) || seenContacts.has(contactKey)) {
+    if (seenEmails.has(email)) {
       return NextResponse.json(
         {
           duplicate: true,
-          error: "Duplicate entry: this email or contact number is already registered for the event.",
+          error: "Duplicate entry: this email is already registered for the event.",
         },
         { status: 409 }
       );
@@ -160,13 +153,12 @@ export async function POST(req: Request) {
 
     if (sheetJson.duplicate) {
       seenEmails.add(email);
-      seenContacts.add(contactKey);
       return NextResponse.json(
         {
           duplicate: true,
           error:
             sheetJson.error ||
-            "Duplicate entry: this email or contact number is already registered for the event.",
+            "Duplicate entry: this email is already registered for the event.",
         },
         { status: 409 }
       );
@@ -181,7 +173,6 @@ export async function POST(req: Request) {
     }
 
     seenEmails.add(email);
-    seenContacts.add(contactKey);
     memoryRegisteredCount = Math.min(TOTAL_SLOTS, updatedCount);
 
     return NextResponse.json({
