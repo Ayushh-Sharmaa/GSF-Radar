@@ -12,7 +12,8 @@ export function isFirebaseAdminConfigured(): boolean {
   return Boolean(
     firebaseAdminConfig.projectId &&
       firebaseAdminConfig.clientEmail &&
-      firebaseAdminConfig.privateKey
+      firebaseAdminConfig.privateKey &&
+      firebaseAdminConfig.privateKey.includes("BEGIN PRIVATE KEY")
   );
 }
 

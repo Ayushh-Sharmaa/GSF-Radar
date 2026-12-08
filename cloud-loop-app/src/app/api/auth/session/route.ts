@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+
+export const runtime = "nodejs";
 import { getFirebaseAdminAuth } from "@/lib/firebase/admin";
 import {
   SESSION_COOKIE_NAME,

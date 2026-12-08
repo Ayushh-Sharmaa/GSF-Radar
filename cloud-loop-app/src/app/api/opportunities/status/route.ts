@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getVerifiedServerUser } from "@/lib/auth/server";
 import { supabaseAdmin } from "@/lib/supabase";
 
+export const runtime = "nodejs";
+
 export async function GET(req: Request) {
   try {
     const user = await getVerifiedServerUser(req);

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE_NAME } from "@/lib/auth/server";
+import { SESSION_COOKIE_NAME } from "@/lib/auth/constants";
 
 const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
 

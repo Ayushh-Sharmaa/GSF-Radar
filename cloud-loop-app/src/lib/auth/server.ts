@@ -1,11 +1,19 @@
 import { cookies } from "next/headers";
 import type { DecodedIdToken } from "firebase-admin/auth";
 import { getFirebaseAdminAuth } from "@/lib/firebase/admin";
+import {
+  SESSION_COOKIE_NAME,
+  SESSION_DURATION_MS,
+  CSRF_HEADER_NAME,
+  CSRF_HEADER_VALUE,
+} from "@/lib/auth/constants";
 
-export const SESSION_COOKIE_NAME = "__session";
-export const SESSION_DURATION_MS = 60 * 60 * 24 * 5 * 1000; // 5 days
-export const CSRF_HEADER_NAME = "x-requested-with";
-export const CSRF_HEADER_VALUE = "GSF-RADAR-Auth";
+export {
+  SESSION_COOKIE_NAME,
+  SESSION_DURATION_MS,
+  CSRF_HEADER_NAME,
+  CSRF_HEADER_VALUE,
+};
 
 export interface AuthenticatedServerUser {
   uid: string;

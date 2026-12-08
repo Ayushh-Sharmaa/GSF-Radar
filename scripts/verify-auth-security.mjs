@@ -95,3 +95,11 @@ const statusRoute = fs.readFileSync(path.join(srcDir, "app/api/opportunities/sta
 assert.ok(statusRoute.includes("getVerifiedServerUser"), "Firebase server verification missing from /api/opportunities/status");
 assert.ok(statusRoute.includes("tracked_opportunities"), "Supabase tracked_opportunities missing from /api/opportunities/status");
 console.log("✅ Google Sheets webhook & Supabase tracked_opportunities integration verified");
+
+// 5. Verify proxy.ts stays Edge/Proxy runtime safe (no firebase-admin or next/headers imports)
+const proxyContent = fs.readFileSync(path.join(srcDir, "proxy.ts"), "utf-8");
+assert.ok(!/firebase-admin/.test(proxyContent), "proxy.ts must not import firebase-admin");
+assert.ok(!/@\/lib\/firebase\/admin/.test(proxyContent), "proxy.ts must not import @/lib/firebase/admin");
+assert.ok(!/@\/lib\/auth\/server/.test(proxyContent), "proxy.ts must not import @/lib/auth/server");
+assert.ok(!/next\/headers/.test(proxyContent), "proxy.ts must not import next/headers");
+console.log("✅ proxy.ts runtime isolation verified (no Node-only imports)");
