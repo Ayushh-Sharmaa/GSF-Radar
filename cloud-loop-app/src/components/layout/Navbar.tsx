@@ -8,7 +8,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Phone, Mail, LayoutDashboard, LogOut, ChevronDown } from "lucide-react";
 import { useAuth, useUser } from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/utils";
-import { LiveScraperStatus } from "@/components/ui/LiveScraperStatus";
 import { mainNavLinks } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 
@@ -126,8 +125,6 @@ export function Navbar() {
 
         {/* Right Controls */}
         <div className="flex items-center gap-2">
-          <LiveScraperStatus className="hidden xl:inline-flex" />
-
           {/* Auth Controls */}
           {isSignedIn && user ? (
             <div className="flex items-center gap-2 relative" ref={accountMenuRef}>
