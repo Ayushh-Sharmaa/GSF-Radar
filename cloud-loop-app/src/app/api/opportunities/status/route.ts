@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { getVerifiedServerUser } from "@/lib/auth/server";
 import { supabaseAdmin } from "@/lib/supabase";
-import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
+import { checkRateLimitDistributed, getClientIp } from "@/lib/security/rateLimit";
 import {
-  isOversizedRequest,
   isValidOpportunityId,
   isValidOpportunityStatus,
+  readBoundedJson,
 } from "@/lib/security/validation";
 
 export const runtime = "nodejs";
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     }
 
     const ip = getClientIp(req);
-    const limit = checkRateLimit(`status:${user.uid}:${ip}`, { maxRequests: 60, windowMs: 5 * 60 * 1000 });
+    const limit = await checkRateLimitDistributed(`status:${user.uid}:${ip}`, { maxRequests: 60, windowMs: 5 * 60 * 1000 });
     if (!limit.allowed) {
       return NextResponse.json(
         { error: "Too many updates. Please slow down." },
@@ -53,11 +53,12 @@ export async function POST(req: Request) {
       );
     }
 
-    if (isOversizedRequest(req, 4096)) {
-      return NextResponse.json({ error: "Payload too large." }, { status: 413 });
+    const parsedBody = await readBoundedJson(req, 4096);
+    if (!parsedBody.ok) {
+      return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
     }
 
-    const body = await req.json();
+    const body = parsedBody.data;
     const opportunityId = body?.opportunityId;
     const status = body?.status;
     const bookmarked = body?.bookmarked;

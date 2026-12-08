@@ -7,8 +7,8 @@ import {
   verifyCsrfRequest,
   getVerifiedServerUser,
 } from "@/lib/auth/server";
-import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
-import { isOversizedRequest } from "@/lib/security/validation";
+import { checkRateLimitDistributed, getClientIp } from "@/lib/security/rateLimit";
+import { readBoundedJson } from "@/lib/security/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const ip = getClientIp(req);
-  const limit = checkRateLimit(`session:${ip}`, { maxRequests: 25, windowMs: 15 * 60 * 1000 });
+  const limit = await checkRateLimitDistributed(`session:${ip}`, { maxRequests: 25, windowMs: 15 * 60 * 1000 });
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many authentication attempts. Please try again later." },
@@ -31,13 +31,14 @@ export async function POST(req: Request) {
     );
   }
 
-  if (isOversizedRequest(req, 16_384)) {
-    return NextResponse.json({ error: "Payload too large." }, { status: 413 });
-  }
-
   const csrf = verifyCsrfRequest(req);
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.reason || "Forbidden" }, { status: 403 });
+  }
+
+  const parsedBody = await readBoundedJson(req, 16_384);
+  if (!parsedBody.ok) {
+    return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
   }
 
   const adminAuth = getFirebaseAdminAuth();
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const body = await req.json();
+    const body = parsedBody.data;
     const idToken = typeof body?.idToken === "string" ? body.idToken.trim() : "";
     if (!idToken || idToken.length > 8192) {
       return NextResponse.json({ error: "Invalid Firebase ID token." }, { status: 400 });
@@ -84,6 +85,15 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const ip = getClientIp(req);
+  const limit = await checkRateLimitDistributed(`session-delete:${ip}`, { maxRequests: 25, windowMs: 15 * 60 * 1000 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many sign-out requests. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+    );
+  }
+
   const csrf = verifyCsrfRequest(req);
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.reason || "Forbidden" }, { status: 403 });

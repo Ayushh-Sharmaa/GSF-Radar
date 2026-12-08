@@ -1,3 +1,4 @@
+import "server-only";
 import { cookies } from "next/headers";
 import type { DecodedIdToken } from "firebase-admin/auth";
 import { getFirebaseAdminAuth } from "@/lib/firebase/admin";
@@ -43,6 +44,11 @@ export function verifyCsrfRequest(req: Request): { ok: boolean; reason?: string 
   const customHeader = req.headers.get(CSRF_HEADER_NAME);
   if (customHeader !== CSRF_HEADER_VALUE) {
     return { ok: false, reason: "Missing or invalid CSRF header." };
+  }
+
+  const secFetchSite = req.headers.get("sec-fetch-site");
+  if (secFetchSite && secFetchSite !== "same-origin" && secFetchSite !== "none") {
+    return { ok: false, reason: "Cross-site fetch metadata rejected." };
   }
 
   const origin = req.headers.get("origin");

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { googleSheetsConfig } from "@/config/env";
 import { validatePhoneForCountry } from "@/config/phoneCountries";
-import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
-import { clampString, isOversizedRequest } from "@/lib/security/validation";
+import { checkRateLimitDistributed, getClientIp } from "@/lib/security/rateLimit";
+import { clampString, readBoundedJson } from "@/lib/security/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,7 +73,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const ip = getClientIp(req);
-    const limit = checkRateLimit(`my2027:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
+    const limit = await checkRateLimitDistributed(`my2027:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
     if (!limit.allowed) {
       return NextResponse.json(
         { error: "Too many registration attempts. Please try again later." },
@@ -81,11 +81,12 @@ export async function POST(req: Request) {
       );
     }
 
-    if (isOversizedRequest(req, 4096)) {
-      return NextResponse.json({ error: "Payload too large." }, { status: 413 });
+    const parsedBody = await readBoundedJson(req, 4096);
+    if (!parsedBody.ok) {
+      return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
     }
 
-    const body = await req.json();
+    const body = parsedBody.data;
     const name = clampString(body?.name, 120);
     const email = clampString(body?.email, 254).toLowerCase();
     const contact = clampString(body?.contact, 40);

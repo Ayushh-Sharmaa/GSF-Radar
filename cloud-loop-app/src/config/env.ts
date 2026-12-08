@@ -1,6 +1,8 @@
+import "server-only";
+
 /**
  * @file env.ts
- * @description Centralised, typed environment variable access.
+ * @description Centralised, typed server-only environment variable access.
  */
 
 /** Supabase connection settings */

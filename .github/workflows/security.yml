@@ -33,13 +33,16 @@ jobs:
         working-directory: cloud-loop-app
         run: npm ci
 
-      - name: Dependency audit (critical threshold)
+      - name: Dependency audit (high/critical threshold)
         working-directory: cloud-loop-app
-        run: npm audit --audit-level=critical
+        run: npm audit --audit-level=high
 
       - name: TypeScript & ESLint checks
         working-directory: cloud-loop-app
         run: npx tsc --noEmit && npm run lint
+
+      - name: Internal link integrity check
+        run: node scripts/check_links.mjs
 
       - name: Production build
         working-directory: cloud-loop-app

@@ -1,6 +1,9 @@
 /**
- * Lightweight in-memory sliding-window rate limiter for Next.js API routes.
- * Protects endpoints against credential stuffing, spam floods, and abuse.
+ * Rate limiter for Next.js API routes.
+ * - Uses trusted edge headers (`x-vercel-forwarded-for`, `x-real-ip`) before `x-forwarded-for`.
+ * - Supports distributed sliding-window counters via Upstash Redis / Vercel KV REST when
+ *   `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are configured, with automatic
+ *   in-memory fallback for local/single-instance execution.
  */
 
 interface RateLimitBucket {
@@ -20,12 +23,20 @@ function pruneExpired(now: number) {
 }
 
 export function getClientIp(req: Request): string {
+  // Vercel sets x-vercel-forwarded-for at the edge (not client-spoofable).
+  const vercelIp = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercelIp) return vercelIp;
+
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
     if (first) return first;
   }
-  return req.headers.get("x-real-ip")?.trim() || "unknown";
+
+  return "unknown";
 }
 
 export function checkRateLimit(
@@ -48,4 +59,46 @@ export function checkRateLimit(
 
   existing.count += 1;
   return { allowed: true, retryAfterSeconds: 0 };
+}
+
+export async function checkRateLimitDistributed(
+  key: string,
+  opts: { maxRequests: number; windowMs: number }
+): Promise<{ allowed: boolean; retryAfterSeconds: number; backend: "redis" | "memory" }> {
+  const restUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const restToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+
+  if (restUrl && restToken) {
+    try {
+      const windowBucket = Math.floor(Date.now() / opts.windowMs);
+      const redisKey = `ratelimit:${key}:${windowBucket}`;
+      const ttlSeconds = Math.max(1, Math.ceil(opts.windowMs / 1000));
+
+      const res = await fetch(`${restUrl.replace(/\/$/, "")}/pipeline`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${restToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify([
+          ["INCR", redisKey],
+          ["EXPIRE", redisKey, ttlSeconds, "NX"],
+        ]),
+        cache: "no-store",
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as Array<{ result?: number }>;
+        const count = Number(data?.[0]?.result ?? 1);
+        if (count > opts.maxRequests) {
+          return { allowed: false, retryAfterSeconds: ttlSeconds, backend: "redis" };
+        }
+        return { allowed: true, retryAfterSeconds: 0, backend: "redis" };
+      }
+    } catch {
+      // Fall back cleanly to in-memory bucket if Redis REST is unreachable
+    }
+  }
+
+  return { ...checkRateLimit(key, opts), backend: "memory" };
 }

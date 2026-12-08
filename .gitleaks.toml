@@ -4,9 +4,12 @@ title = "GSF Radar Gitleaks Configuration"
 useDefault = true
 
 [allowlist]
-description = "Allow intentionally public Firebase client web config in .env.example and security test fixtures"
+description = "Allow placeholder strings and regex definitions in security verification scripts"
 paths = [
-  '''cloud-loop-app/\.env\.example''',
   '''scripts/secret-scan\.mjs''',
   '''scripts/verify-auth-security\.mjs''',
+]
+regexes = [
+  '''your_.*_here''',
+  '''YOUR_PRIVATE_KEY_HERE''',
 ]

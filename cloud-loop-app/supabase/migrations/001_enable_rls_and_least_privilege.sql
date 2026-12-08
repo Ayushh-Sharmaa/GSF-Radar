@@ -7,6 +7,8 @@
 --      API routes using the server-only SUPABASE_SERVICE_ROLE_KEY.
 --   3. Preserve all existing rows, columns, and indexes without deleting data.
 
+BEGIN;
+
 -- Enable RLS on tracked_opportunities
 ALTER TABLE IF EXISTS public.tracked_opportunities ENABLE ROW LEVEL SECURITY;
 
@@ -27,6 +29,8 @@ CREATE POLICY "deny_all_anon_tracked_opportunities"
   USING (false)
   WITH CHECK (false);
 
+COMMIT;
+
 DROP POLICY IF EXISTS "deny_all_anon_newsletter_subscribers" ON public.newsletter_subscribers;
 CREATE POLICY "deny_all_anon_newsletter_subscribers"
   ON public.newsletter_subscribers
@@ -35,3 +39,5 @@ CREATE POLICY "deny_all_anon_newsletter_subscribers"
   TO anon, authenticated
   USING (false)
   WITH CHECK (false);
+
+COMMIT;

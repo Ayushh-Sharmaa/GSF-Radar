@@ -1,19 +1,20 @@
-# Security Remediation Checklist
+# GSF Radar — Security Remediation Checklist
 
-## Completed in Codebase
-- [x] **No Secrets in Current `HEAD`**: Verified `317` tracked files via `scripts/secret-scan.mjs` (only public Firebase web client config in `.env.example`).
-- [x] **Gitignore Hardened**: `.env*` (except `!.env.example`), `backups/`, `*service-account*.json`, `firebase-adminsdk-*.json`, `*.pem`, `*.db` excluded.
-- [x] **Firebase Auth & Session Security**: Server-side ID token & session cookie verification (`firebase-admin`), HTTP-only `Secure` `SameSite=Lax` `__session` cookie, CSRF header + Origin validation, open-redirect guard (`getSafeRedirectUrl`).
-- [x] **API Hardening**: IP rate limiting (`rateLimit.ts`), payload size limits, strict input/allowlist validation (`validation.ts`), and sanitized `500` error messages across all API routes.
-- [x] **HTTP Security Headers & Source Maps**: `CSP`, `HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `poweredByHeader: false`, `productionBrowserSourceMaps: false`.
-- [x] **Automated CI & Scanners**: Added `scripts/secret-scan.mjs`, `.gitleaks.toml`, `scripts/verify-auth-security.mjs`, and `.github/workflows/security.yml`.
-- [x] **Supabase RLS Migration SQL Prepared**: `cloud-loop-app/supabase/migrations/001_enable_rls_and_least_privilege.sql`.
-- [x] **Dependency Patching**: Upgraded `next` & `eslint-config-next` to `16.5.1` and ran `npm audit fix`.
+## Completed Code-Level Remediations
+- [x] **Phase 1:** Classified all `463` reachable Git commits; confirmed `0` production `service_role` or `sk_live_` keys in Git history (only `.clerk/.tmp/keyless.json` dev tokens in `7a02d35` / `1f0d7f4` and `.env.example` placeholder strings).
+- [x] **Phase 2:** Replaced real Firebase project values in `cloud-loop-app/.env.example` with placeholders; upgraded `scripts/secret-scan.mjs` (multiline PEM, concatenation, base64 decode, JSON keys, JWT role classification, fallback assignments); tightened `.gitleaks.toml`.
+- [x] **Phase 3:** Installed `server-only` and added `import "server-only";` to `src/config/env.ts`, `src/lib/firebase/admin.ts`, `src/lib/supabase.ts`, and `src/lib/auth/server.ts`; isolated `src/config/env.client.ts`.
+- [x] **Phase 4:** Wrapped `supabase/migrations/001_enable_rls_and_least_privilege.sql` in `BEGIN; ... COMMIT;` and created `SUPABASE_SECURITY_VERIFICATION.sql` + `SUPABASE_MIGRATION_GUIDE.md`.
+- [x] **Phase 5:** Added `@grpc/grpc-js >= 1.14.7` override in `cloud-loop-app/package.json`; verified `npm audit` and `npm audit --omit=dev` both report `0 vulnerabilities`.
+- [x] **Phase 6:** Upgraded `src/lib/security/rateLimit.ts` with `x-vercel-forwarded-for` trusted IP extraction and optional Upstash Redis REST (`checkRateLimitDistributed`) + in-memory fallback.
+- [x] **Phase 7:** Added `sec-fetch-site` check in `verifyCsrfRequest` (`src/lib/auth/server.ts`) and rate limiting on `DELETE /api/auth/session`.
+- [x] **Phase 8 & 9:** Removed unused wildcard domains (`*.firebaseio.com`, `*.supabase.co`) from CSP in `next.config.ts`, added `X-Robots-Tag: noindex, nofollow` on `/api/:path*`, and created `public/.well-known/security.txt`.
+- [x] **Phase 10:** Implemented `readBoundedJson` (`415`, `413` streaming byte cap, `400` malformed JSON) across all JSON POST API routes and verified `31/31` HTTP/API security assertions.
+- [x] **Phase 11:** Raised `.github/workflows/security.yml` audit threshold to `--audit-level=high` and added `node scripts/check_links.mjs`.
+- [x] **Phase 12:** Clean `.next` rebuild passed; `STATIC_MAPS=0`, `STATIC_LEAKS=0`.
 
-## Manual Administrator Actions Required
-- [ ] **Apply Supabase RLS Migration**: Run `cloud-loop-app/supabase/migrations/001_enable_rls_and_least_privilege.sql` in **Supabase Dashboard → SQL Editor** (non-destructive; preserves all existing rows).
-- [ ] **Rotate Exposed / Shared Credentials**:
-  - Rotate Firebase Admin service account private key in **Firebase Console → Project Settings → Service Accounts** and update `FIREBASE_PRIVATE_KEY` in Vercel.
-  - Rotate/revoke any legacy Clerk (`sk_live_...`) or Nov 2026 Supabase keys if still active.
-- [ ] **Enable GitHub Secret Scanning & Push Protection**: Enable in **GitHub Repository → Settings → Code security and analysis**.
-- [ ] **Optional Git History Rewrite** (requires explicit approval): Run `git-filter-repo` to purge legacy commits `05fb872` / `c37d928` if full history scrubbing is desired.
+## Remaining Manual Actions (Owner Approval Required)
+- [ ] Run `001_enable_rls_and_least_privilege.sql` and `SUPABASE_SECURITY_VERIFICATION.sql` in Supabase Dashboard.
+- [ ] Complete credential rotation checklist (`CREDENTIAL_ROTATION_GUIDE.md`).
+- [ ] Push to GitHub and deploy to Vercel (`PRODUCTION_DEPLOYMENT_CHECKLIST.md`).
+- [ ] Enable Vercel Deployment Protection for preview branches; optionally configure Upstash Redis REST env vars for multi-instance rate limiting.

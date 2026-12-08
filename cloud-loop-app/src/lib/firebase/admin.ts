@@ -1,3 +1,4 @@
+import "server-only";
 import { initializeApp, getApps, getApp, cert, type App } from "firebase-admin/app";
 import { getAuth, type Auth } from "firebase-admin/auth";
 import { firebaseAdminConfig } from "@/config/env";
