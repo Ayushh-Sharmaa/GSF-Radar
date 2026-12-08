@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-
-export const runtime = "nodejs";
 import { getFirebaseAdminAuth } from "@/lib/firebase/admin";
 import {
   SESSION_COOKIE_NAME,
@@ -9,6 +7,11 @@ import {
   verifyCsrfRequest,
   getVerifiedServerUser,
 } from "@/lib/auth/server";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
+import { isOversizedRequest } from "@/lib/security/validation";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const user = await getVerifiedServerUser(req);
@@ -19,6 +22,19 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const limit = checkRateLimit(`session:${ip}`, { maxRequests: 25, windowMs: 15 * 60 * 1000 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many authentication attempts. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+    );
+  }
+
+  if (isOversizedRequest(req, 16_384)) {
+    return NextResponse.json({ error: "Payload too large." }, { status: 413 });
+  }
+
   const csrf = verifyCsrfRequest(req);
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.reason || "Forbidden" }, { status: 403 });
@@ -27,7 +43,7 @@ export async function POST(req: Request) {
   const adminAuth = getFirebaseAdminAuth();
   if (!adminAuth) {
     return NextResponse.json(
-      { error: "Firebase Admin credentials are not configured on the server." },
+      { error: "Authentication service is temporarily unavailable." },
       { status: 503 }
     );
   }
@@ -35,8 +51,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const idToken = typeof body?.idToken === "string" ? body.idToken.trim() : "";
-    if (!idToken) {
-      return NextResponse.json({ error: "Missing Firebase ID token." }, { status: 400 });
+    if (!idToken || idToken.length > 8192) {
+      return NextResponse.json({ error: "Invalid Firebase ID token." }, { status: 400 });
     }
 
     const decoded = await adminAuth.verifyIdToken(idToken, true);
@@ -62,9 +78,8 @@ export async function POST(req: Request) {
     });
 
     return response;
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Invalid or expired ID token.";
-    return NextResponse.json({ error: message }, { status: 401 });
+  } catch {
+    return NextResponse.json({ error: "Invalid or expired session token." }, { status: 401 });
   }
 }
 

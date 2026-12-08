@@ -13,8 +13,8 @@ export async function GET(request: Request) {
     const type = searchParams.get("type") || "all";
     const category = searchParams.get("category");
     const search = searchParams.get("search")?.toLowerCase().trim();
-    const limit = parseInt(searchParams.get("limit") || "50", 10);
-    const page = parseInt(searchParams.get("page") || "1", 10);
+    const limit = Math.min(Math.max(1, parseInt(searchParams.get("limit") || "50", 10) || 50), 100);
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
 
     const counts = {
       jobs: jobs.length,

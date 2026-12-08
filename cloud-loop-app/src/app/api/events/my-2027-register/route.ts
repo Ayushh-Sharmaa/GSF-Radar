@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { googleSheetsConfig } from "@/config/env";
 import { validatePhoneForCountry } from "@/config/phoneCountries";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
+import { clampString, isOversizedRequest } from "@/lib/security/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,11 +72,24 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const limit = checkRateLimit(`my2027:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many registration attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
+
+    if (isOversizedRequest(req, 4096)) {
+      return NextResponse.json({ error: "Payload too large." }, { status: 413 });
+    }
+
     const body = await req.json();
-    const name = typeof body?.name === "string" ? body.name.trim() : "";
-    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-    const contact = typeof body?.contact === "string" ? body.contact.trim() : "";
-    const countryIso = typeof body?.countryIso === "string" ? body.countryIso.trim() : "OTHER";
+    const name = clampString(body?.name, 120);
+    const email = clampString(body?.email, 254).toLowerCase();
+    const contact = clampString(body?.contact, 40);
+    const countryIso = clampString(body?.countryIso || "OTHER", 10);
 
     if (name.length < 2) {
       return NextResponse.json({ error: "Please enter your full name." }, { status: 400 });
@@ -186,7 +201,7 @@ export async function POST(req: Request) {
       remainingSlots: Math.max(0, TOTAL_SLOTS - memoryRegisteredCount),
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to register for event.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[my-2027-register POST]", err instanceof Error ? err.message : "unknown");
+    return NextResponse.json({ error: "Failed to register for event." }, { status: 500 });
   }
 }

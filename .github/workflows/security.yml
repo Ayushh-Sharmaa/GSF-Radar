@@ -1,0 +1,46 @@
+name: Security & Build Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  security-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: cloud-loop-app/package-lock.json
+
+      - name: Run repository secret & entropy scan
+        run: node scripts/secret-scan.mjs --strict
+
+      - name: Run auth & security regression tests
+        run: node scripts/verify-auth-security.mjs
+
+      - name: Install app dependencies
+        working-directory: cloud-loop-app
+        run: npm ci
+
+      - name: Dependency audit (critical threshold)
+        working-directory: cloud-loop-app
+        run: npm audit --audit-level=critical
+
+      - name: TypeScript & ESLint checks
+        working-directory: cloud-loop-app
+        run: npx tsc --noEmit && npm run lint
+
+      - name: Production build
+        working-directory: cloud-loop-app
+        run: npm run build

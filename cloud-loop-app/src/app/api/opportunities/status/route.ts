@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import { getVerifiedServerUser } from "@/lib/auth/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
+import {
+  isOversizedRequest,
+  isValidOpportunityId,
+  isValidOpportunityStatus,
+} from "@/lib/security/validation";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   try {
@@ -18,16 +25,15 @@ export async function GET(req: Request) {
 
     if (error) {
       if (error.code === "P0001" || error.message.includes("does not exist")) {
-        return NextResponse.json({ data: [], warning: "Table does not exist yet" });
+        return NextResponse.json({ data: [], warning: "Table not initialized" });
       }
       throw error;
     }
 
     return NextResponse.json({ data: data || [] });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to fetch tracking status";
-    console.error("Supabase GET error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[opportunities/status GET]", error instanceof Error ? error.message : "unknown");
+    return NextResponse.json({ error: "Failed to fetch tracking status." }, { status: 500 });
   }
 }
 
@@ -38,11 +44,34 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    const { opportunityId, status, bookmarked } = body;
+    const ip = getClientIp(req);
+    const limit = checkRateLimit(`status:${user.uid}:${ip}`, { maxRequests: 60, windowMs: 5 * 60 * 1000 });
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many updates. Please slow down." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
 
-    if (!opportunityId) {
-      return NextResponse.json({ error: "Missing opportunityId" }, { status: 400 });
+    if (isOversizedRequest(req, 4096)) {
+      return NextResponse.json({ error: "Payload too large." }, { status: 413 });
+    }
+
+    const body = await req.json();
+    const opportunityId = body?.opportunityId;
+    const status = body?.status;
+    const bookmarked = body?.bookmarked;
+
+    if (!isValidOpportunityId(opportunityId)) {
+      return NextResponse.json({ error: "Invalid opportunityId." }, { status: 400 });
+    }
+
+    if (status !== undefined && !isValidOpportunityStatus(status)) {
+      return NextResponse.json({ error: "Invalid status value." }, { status: 400 });
+    }
+
+    if (bookmarked !== undefined && typeof bookmarked !== "boolean") {
+      return NextResponse.json({ error: "Invalid bookmarked value." }, { status: 400 });
     }
 
     if (!supabaseAdmin) {
@@ -64,14 +93,13 @@ export async function POST(req: Request) {
     const { data, error } = await supabaseAdmin
       .from("tracked_opportunities")
       .upsert(payload, { onConflict: "user_id,opportunity_id" })
-      .select();
+      .select("opportunity_id, status, bookmarked");
 
     if (error) throw error;
 
     return NextResponse.json({ data: data?.[0] });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to update tracking status";
-    console.error("Supabase POST error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[opportunities/status POST]", error instanceof Error ? error.message : "unknown");
+    return NextResponse.json({ error: "Failed to update tracking status." }, { status: 500 });
   }
 }

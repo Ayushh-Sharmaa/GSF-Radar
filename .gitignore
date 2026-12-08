@@ -1,45 +1,54 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Private credentials
+*.pem
+*.key
+*.p12
+service-account*.json
+*service-account*.json
+firebase-adminsdk-*.json
+credentials.json
+secrets.json
+
 # Dependencies
 node_modules/
 .pnp
 .pnp.*
 
-# Testing & Coverage
-coverage/
-.pytest_cache/
-
-# Build & Next.js
+# Build outputs
+dist/
+build/
 .next/
 out/
-build/
-dist/
-
-# Python virtual environments & bytecode
-.venv/
-env/
-__pycache__/
-*.pyc
-
-# Environment files and credentials (never commit secrets)
-.env*
-!.env.example
-SUBMITTER.txt
-backups/
-*service-account*.json
-firebase-adminsdk-*.json
-
-# Clerk & probe & junk directories
-.clerk/
-.probe/
-
-# OS and logs
-.DS_Store
-*.pem
-*.log
 *.tsbuildinfo
 next-env.d.ts
 
-# Local test databases
+# Logs
+*.log
+logs/
+
+# Deployment configuration
+.vercel/
+
+# Temporary files
+.cache/
+.tmp/
+.pytest_cache/
+__pycache__/
+*.pyc
+.venv/
+env/
+coverage/
+.DS_Store
+
+# Sensitive local artifacts & databases
+SUBMITTER.txt
+backups/
+.clerk/
+.probe/
 *.db
 *.sqlite
 *.sqlite3
-

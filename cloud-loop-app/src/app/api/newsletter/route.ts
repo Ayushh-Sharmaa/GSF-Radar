@@ -2,8 +2,11 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { googleSheetsConfig } from "@/config/env";
 import { validatePhoneForCountry } from "@/config/phoneCountries";
+import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
+import { clampString, isOversizedRequest } from "@/lib/security/validation";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -17,12 +20,25 @@ function normalizeContactKey(formatted: string): string {
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const limit = checkRateLimit(`newsletter:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many subscription attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
+
+    if (isOversizedRequest(req, 4096)) {
+      return NextResponse.json({ error: "Payload too large." }, { status: 413 });
+    }
+
     const body = await req.json();
-    const name = typeof body?.name === "string" ? body.name.trim() : "";
-    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-    const contact = typeof body?.contact === "string" ? body.contact.trim() : "";
-    const countryIso = typeof body?.countryIso === "string" ? body.countryIso.trim() : "OTHER";
-    const source = typeof body?.source === "string" ? body.source.trim() : "GSF RADAR";
+    const name = clampString(body?.name, 120);
+    const email = clampString(body?.email, 254).toLowerCase();
+    const contact = clampString(body?.contact, 40);
+    const countryIso = clampString(body?.countryIso || "OTHER", 10);
+    const source = clampString(body?.source || "GSF RADAR", 60);
 
     if (name.length < 2) {
       return NextResponse.json(
@@ -146,7 +162,7 @@ export async function POST(req: Request) {
       message: "Subscribed to GSF RADAR Weekly Digest.",
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to process subscription";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[newsletter POST]", err instanceof Error ? err.message : "unknown");
+    return NextResponse.json({ error: "Failed to process subscription." }, { status: 500 });
   }
 }

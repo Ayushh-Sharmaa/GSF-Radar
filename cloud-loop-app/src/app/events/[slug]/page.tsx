@@ -955,6 +955,20 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                 </a>
               </div>
             </div>
+
+            <div className="mt-5 pt-4 border-t border-[#111111]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-xs text-[#4E463D]">
+                Need everything in one place? Read the official <strong className="text-[#111111]">Participant Guide</strong> covering all event steps, pitch rules, and email instructions.
+              </p>
+              <a
+                href="https://drive.google.com/file/d/1u1rZo3y2NFFi5TRFpA4e1Quxw70BPCkH/view?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 rounded-xl border-2 border-[#111111] bg-[#EAE3D2] hover:border-[#D9541E] text-xs font-bold text-[#111111] inline-flex items-center gap-1.5 self-start sm:self-center shrink-0"
+              >
+                Participant Guide (All You Need) <ExternalLink size={12} />
+              </a>
+            </div>
           </div>
         </RevealOnScroll>
       </div>

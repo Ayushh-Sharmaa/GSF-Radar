@@ -1,0 +1,12 @@
+title = "GSF Radar Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow intentionally public Firebase client web config in .env.example and security test fixtures"
+paths = [
+  '''cloud-loop-app/\.env\.example''',
+  '''scripts/secret-scan\.mjs''',
+  '''scripts/verify-auth-security\.mjs''',
+]

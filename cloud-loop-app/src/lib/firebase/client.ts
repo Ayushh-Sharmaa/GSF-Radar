@@ -11,7 +11,7 @@ import {
   GoogleAuthProvider,
   type Auth,
 } from "firebase/auth";
-import { firebaseClientConfig } from "@/config/env";
+import { firebaseClientConfig } from "@/config/env.client";
 
 let cachedApp: FirebaseApp | null = null;
 let cachedAuth: Auth | null = null;
