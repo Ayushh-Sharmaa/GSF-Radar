@@ -18,6 +18,7 @@ import {
 import {
   getFirebaseAuth,
   createGoogleProvider,
+  initFirebaseAnalytics,
   isFirebaseClientConfigured,
   mapFirebaseAuthError,
 } from "@/lib/firebase/client";
@@ -98,6 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     let unsubscribe = () => {};
     try {
+      void initFirebaseAnalytics();
       const auth = getFirebaseAuth();
       unsubscribe = onIdTokenChanged(auth, async (nextUser) => {
         setFbUser(nextUser);

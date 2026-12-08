@@ -1,6 +1,7 @@
 "use client";
 
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
+import { getAnalytics, isSupported, type Analytics } from "firebase/analytics";
 import {
   getAuth,
   GoogleAuthProvider,
@@ -12,6 +13,7 @@ import { firebaseClientConfig } from "@/config/env";
 
 let cachedApp: FirebaseApp | null = null;
 let cachedAuth: Auth | null = null;
+let cachedAnalytics: Analytics | null = null;
 let persistenceApplied = false;
 
 export function isFirebaseClientConfigured(): boolean {
@@ -46,6 +48,21 @@ export function getFirebaseAuth(): Auth {
     });
   }
   return cachedAuth;
+}
+
+export async function initFirebaseAnalytics(): Promise<Analytics | null> {
+  if (typeof window === "undefined" || !firebaseClientConfig.measurementId || !isFirebaseClientConfigured()) {
+    return null;
+  }
+  if (cachedAnalytics) return cachedAnalytics;
+  try {
+    const supported = await isSupported();
+    if (!supported) return null;
+    cachedAnalytics = getAnalytics(getFirebaseApp());
+    return cachedAnalytics;
+  } catch {
+    return null;
+  }
 }
 
 export function createGoogleProvider(): GoogleAuthProvider {
