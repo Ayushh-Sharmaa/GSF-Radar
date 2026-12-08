@@ -37,45 +37,15 @@ function GoogleIcon() {
 
 export function AuthCard({ mode }: AuthCardProps) {
   const searchParams = useSearchParams();
-  const { isSignedIn, isLoaded, isActionLoading, authError, clearError, signInWithGoogle, getIdToken } = useAuth();
+  const { isSignedIn, isLoaded, isActionLoading, authError, clearError, signInWithGoogle } = useAuth();
 
   const rawRedirect = searchParams.get("redirect") || searchParams.get("redirect_url");
   const redirectTarget = getSafeRedirectUrl(rawRedirect, "/dashboard");
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn || isActionLoading) return;
-    let cancelled = false;
-
-    const redirectWithSession = async () => {
-      try {
-        const check = await fetch("/api/auth/session", { method: "GET" });
-        const data = await check.json();
-        if (!data?.authenticated) {
-          const token = await getIdToken();
-          if (token) {
-            await fetch("/api/auth/session", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-requested-with": "GSF-RADAR-Auth",
-              },
-              body: JSON.stringify({ idToken: token }),
-            });
-          }
-        }
-      } catch {
-        // Proceed to target even if background sync check fails
-      }
-      if (!cancelled) {
-        window.location.assign(redirectTarget);
-      }
-    };
-
-    void redirectWithSession();
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoaded, isSignedIn, isActionLoading, redirectTarget, getIdToken]);
+    window.location.assign(redirectTarget);
+  }, [isLoaded, isSignedIn, isActionLoading, redirectTarget]);
 
   const isSignUp = mode === "sign-up";
   const alternateHref = isSignUp

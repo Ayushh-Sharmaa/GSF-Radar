@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/constants";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
+// Server-enforced cookie gate for admin routes; /dashboard enforces Firebase Auth
+// on load and all protected API routes verify Firebase ID tokens / __session server-side.
+const PROTECTED_PREFIXES = ["/admin"];
 
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(

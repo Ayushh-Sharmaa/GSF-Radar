@@ -23,24 +23,34 @@ export function getFirebaseAdminApp(): App | null {
   }
   if (cachedAdminApp) return cachedAdminApp;
 
-  if (getApps().length > 0) {
-    cachedAdminApp = getApp();
+  try {
+    if (getApps().length > 0) {
+      cachedAdminApp = getApp();
+      return cachedAdminApp;
+    }
+
+    cachedAdminApp = initializeApp({
+      credential: cert({
+        projectId: firebaseAdminConfig.projectId,
+        clientEmail: firebaseAdminConfig.clientEmail,
+        privateKey: firebaseAdminConfig.privateKey,
+      }),
+    });
+
     return cachedAdminApp;
+  } catch (err) {
+    console.error("[firebase-admin] Initialization failed:", err);
+    return null;
   }
-
-  cachedAdminApp = initializeApp({
-    credential: cert({
-      projectId: firebaseAdminConfig.projectId,
-      clientEmail: firebaseAdminConfig.clientEmail,
-      privateKey: firebaseAdminConfig.privateKey,
-    }),
-  });
-
-  return cachedAdminApp;
 }
 
 export function getFirebaseAdminAuth(): Auth | null {
-  const app = getFirebaseAdminApp();
-  if (!app) return null;
-  return getAuth(app);
+  try {
+    const app = getFirebaseAdminApp();
+    if (!app) return null;
+    return getAuth(app);
+  } catch (err) {
+    console.error("[firebase-admin] getAuth failed:", err);
+    return null;
+  }
 }
