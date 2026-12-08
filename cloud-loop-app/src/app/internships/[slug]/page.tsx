@@ -11,7 +11,7 @@ import { InternshipCard } from "@/features/internships/components/InternshipCard
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
 import { useToast } from "@/components/common/Toast";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { cn, getDeadlineLabel } from "@/lib/utils";
 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/common/Toast";
 
@@ -55,10 +55,12 @@ function setCachedStatus(id: string, status: StatusType) {
   notifyListeners();
 }
 
-function ensureStatusesLoaded(): Promise<void> {
+function ensureStatusesLoaded(token?: string | null): Promise<void> {
   if (statusesLoaded) return Promise.resolve();
   if (statusesFetchPromise) return statusesFetchPromise;
-  statusesFetchPromise = fetch("/api/opportunities/status")
+  const headers: Record<string, string> = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  statusesFetchPromise = fetch("/api/opportunities/status", { headers })
     .then((r) => r.json())
     .then((json) => {
       const items = json.data as Array<{ opportunity_id: string; status: StatusType; bookmarked: boolean }> | undefined;
@@ -86,15 +88,16 @@ function ensureStatusesLoaded(): Promise<void> {
  * explicit user-selected status such as "Applied" or "Not Interested".
  */
 export function useAutoUnderReview(id?: string) {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, getIdToken } = useAuth();
 
   useEffect(() => {
     if (!id || typeof window === "undefined") return;
     let cancelled = false;
 
     const applyIfUntracked = async () => {
+      const token = isSignedIn ? await getIdToken() : null;
       if (isSignedIn && !statusesLoaded) {
-        await ensureStatusesLoaded();
+        await ensureStatusesLoaded(token);
       }
       if (cancelled) return;
 
@@ -113,9 +116,11 @@ export function useAutoUnderReview(id?: string) {
 
       if (isSignedIn) {
         try {
+          const headers: Record<string, string> = { "Content-Type": "application/json" };
+          if (token) headers["Authorization"] = `Bearer ${token}`;
           await fetch("/api/opportunities/status", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers,
             body: JSON.stringify({ opportunityId: id, status: "Under Review" }),
           });
         } catch {
@@ -128,11 +133,11 @@ export function useAutoUnderReview(id?: string) {
     return () => {
       cancelled = true;
     };
-  }, [id, isSignedIn]);
+  }, [id, isSignedIn, getIdToken]);
 }
 
 export function StatusSelector({ id, className }: StatusSelectorProps) {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, getIdToken } = useAuth();
   const { showToast } = useToast();
   const [status, setStatus] = useState<StatusType>("None");
   const [isOpen, setIsOpen] = useState(false);
@@ -165,9 +170,9 @@ export function StatusSelector({ id, className }: StatusSelectorProps) {
 
   useEffect(() => {
     if (isSignedIn) {
-      ensureStatusesLoaded();
+      getIdToken().then((token) => ensureStatusesLoaded(token));
     }
-  }, [isSignedIn]);
+  }, [isSignedIn, getIdToken]);
 
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
@@ -192,9 +197,12 @@ export function StatusSelector({ id, className }: StatusSelectorProps) {
     if (isSignedIn) {
       setCachedStatus(id, newStatus);
       try {
+        const token = await getIdToken();
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
         await fetch("/api/opportunities/status", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({ opportunityId: id, status: newStatus }),
         });
       } catch {

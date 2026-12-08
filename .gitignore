@@ -23,6 +23,9 @@ __pycache__/
 .env*
 !.env.example
 SUBMITTER.txt
+backups/
+*service-account*.json
+firebase-adminsdk-*.json
 
 # Clerk & probe & junk directories
 .clerk/

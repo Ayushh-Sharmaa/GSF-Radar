@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Bookmark, Send, Clock, Award, Sparkles } from "lucide-react";
 import { formatDate, cn } from "@/lib/utils";
 import Link from "next/link";
-import { useUser } from "@clerk/nextjs";
+import { useUser } from "@/components/providers/AuthProvider";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 
 interface DashboardItem {
@@ -35,7 +35,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
-      window.location.href = "/sign-in";
+      window.location.href = "/sign-in?redirect=/dashboard";
     }
   }, [isLoaded, isSignedIn]);
 

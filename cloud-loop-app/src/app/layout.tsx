@@ -3,7 +3,7 @@ import { Plus_Jakarta_Sans, Fraunces, JetBrains_Mono, Caveat } from "next/font/g
 import "./globals.css";
 import { OpportunitiesProvider } from "@/components/providers/OpportunitiesProvider";
 import { ToastProvider } from "@/components/common/Toast";
-import { ClerkProvider } from "@clerk/nextjs";
+import { AuthProvider } from "@/components/providers/AuthProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CursorDot } from "@/components/ui/CursorDot";
@@ -79,7 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body
         className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} ${caveat.variable} font-sans antialiased bg-[#F3EEE3] text-[#111111]`}
       >
-        <ClerkProvider>
+        <AuthProvider>
           <ToastProvider>
             <OpportunitiesProvider>
               <SmoothRouteLoader />
@@ -89,7 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Footer />
             </OpportunitiesProvider>
           </ToastProvider>
-        </ClerkProvider>
+        </AuthProvider>
       </body>
     </html>
   );

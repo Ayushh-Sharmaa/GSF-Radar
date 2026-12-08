@@ -1,18 +1,18 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { getVerifiedServerUser } from "@/lib/auth/server";
 import { supabaseAdmin } from "@/lib/supabase";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId || !supabaseAdmin) {
+    const user = await getVerifiedServerUser(req);
+    if (!user || !supabaseAdmin) {
       return NextResponse.json({ data: [] });
     }
 
     const { data, error } = await supabaseAdmin
       .from("tracked_opportunities")
       .select("opportunity_id, status, bookmarked")
-      .eq("user_id", userId);
+      .eq("user_id", user.uid);
 
     if (error) {
       if (error.code === "P0001" || error.message.includes("does not exist")) {
@@ -31,8 +31,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) {
+    const user = await getVerifiedServerUser(req);
+    if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -45,13 +45,13 @@ export async function POST(req: Request) {
 
     if (!supabaseAdmin) {
       return NextResponse.json({
-        data: { user_id: userId, opportunity_id: opportunityId, status, bookmarked },
+        data: { user_id: user.uid, opportunity_id: opportunityId, status, bookmarked },
         localOnly: true,
       });
     }
 
     const payload: Record<string, unknown> = {
-      user_id: userId,
+      user_id: user.uid,
       opportunity_id: opportunityId,
       updated_at: new Date().toISOString(),
     };

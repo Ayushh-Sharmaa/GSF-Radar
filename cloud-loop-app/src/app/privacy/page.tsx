@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           <section className="style-minimal p-6">
             <h2 className="font-display text-xl font-bold text-[#111111] mb-2">1. Information We Collect</h2>
             <p>
-              GSF RADAR collects only the minimal details needed to personalize your dashboard: your account identity via Clerk when you sign in, and the opportunity statuses or bookmarks you save. We never sell student data.
+              GSF RADAR collects only the minimal details needed to personalize your dashboard: your account identity via Firebase Authentication when you sign in, and the opportunity statuses or bookmarks you save. We never sell student data.
             </p>
           </section>
           <section className="style-minimal p-6">
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           <section className="style-minimal p-6">
             <h2 className="font-display text-xl font-bold text-[#111111] mb-2">3. Infrastructure Partners</h2>
             <p>
-              We use <strong>Clerk</strong> for authentication and <strong>Supabase</strong> for encrypted tracking persistence.
+              We use <strong>Firebase Authentication</strong> for sign-in and <strong>Supabase</strong> for encrypted tracking persistence.
             </p>
           </section>
           <section className="style-minimal p-6">

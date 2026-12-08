@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Phone, Mail } from "lucide-react";
-import { useUser, useClerk } from "@clerk/nextjs";
+import { Phone, Mail, LayoutDashboard, LogOut, ChevronDown } from "lucide-react";
+import { useAuth, useUser } from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/utils";
 import { LiveScraperStatus } from "@/components/ui/LiveScraperStatus";
 import { mainNavLinks } from "@/config/navigation";
@@ -15,9 +15,11 @@ import { siteConfig } from "@/config/site";
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { isSignedIn, user } = useUser();
-  const { openSignIn, openSignUp } = useClerk();
+  const { signOut, isActionLoading } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 18);
@@ -26,9 +28,29 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => setMobileOpen(false));
+    const id = requestAnimationFrame(() => {
+      setMobileOpen(false);
+      setAccountOpen(false);
+    });
     return () => cancelAnimationFrame(id);
   }, [pathname]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAccountOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) {
@@ -47,6 +69,8 @@ export function Navbar() {
   }, [mobileOpen]);
 
   const isHome = pathname === "/";
+  const userInitial = (user?.firstName?.[0] ?? user?.email?.[0] ?? "U").toUpperCase();
+  const displayName = user?.fullName || user?.firstName || user?.email?.split("@")[0] || "Student";
 
   return (
     <header
@@ -105,38 +129,107 @@ export function Navbar() {
           <LiveScraperStatus className="hidden xl:inline-flex" />
 
           {/* Auth Controls */}
-          {isSignedIn ? (
-            <div className="flex items-center gap-2">
+          {isSignedIn && user ? (
+            <div className="flex items-center gap-2 relative" ref={accountMenuRef}>
               <Link
                 href="/dashboard"
                 className="hidden sm:inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-[#111111] border border-[#111111]/20 bg-[#FAF6ED] hover:border-[#D9541E] hover:text-[#D9541E] transition-colors"
               >
                 Dashboard
               </Link>
-              <Link
-                href="/dashboard"
-                aria-label="Open Dashboard"
-                className="w-9 h-9 rounded-full bg-[#D9541E] border-2 border-[#111111] flex items-center justify-center text-[#111111] font-bold text-xs shadow-[2px_2px_0_#111111]"
+
+              <button
+                type="button"
+                onClick={() => setAccountOpen((prev) => !prev)}
+                aria-expanded={accountOpen}
+                aria-label="Open account menu"
+                className="inline-flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-[#FAF6ED] border-2 border-[#111111] shadow-[2px_2px_0_#D9541E] hover:border-[#D9541E] transition-colors cursor-pointer"
               >
-                {user?.firstName?.[0] ?? user?.emailAddresses?.[0]?.emailAddress?.[0] ?? "U"}
-              </Link>
+                {user.photoURL ? (
+                  <Image
+                    src={user.photoURL}
+                    alt={displayName}
+                    width={28}
+                    height={28}
+                    unoptimized
+                    className="w-7 h-7 rounded-full object-cover border border-[#111111]"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="w-7 h-7 rounded-full bg-[#D9541E] border border-[#111111] flex items-center justify-center text-[#111111] font-bold text-xs">
+                    {userInitial}
+                  </span>
+                )}
+                <span className="hidden md:inline text-xs font-bold text-[#111111] max-w-[110px] truncate">
+                  {displayName}
+                </span>
+                <ChevronDown size={13} className={cn("text-[#4E463D] transition-transform", accountOpen && "rotate-180")} />
+              </button>
+
+              {accountOpen && (
+                <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl border-2 border-[#111111] bg-[#FAF6ED] shadow-[5px_5px_0_#D9541E] p-3 z-50">
+                  <div className="flex items-center gap-3 pb-3 mb-2 border-b border-[#111111]/12">
+                    {user.photoURL ? (
+                      <Image
+                        src={user.photoURL}
+                        alt={displayName}
+                        width={40}
+                        height={40}
+                        unoptimized
+                        className="w-10 h-10 rounded-full object-cover border border-[#111111] shrink-0"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <span className="w-10 h-10 rounded-full bg-[#D9541E] border border-[#111111] flex items-center justify-center text-[#111111] font-bold text-sm shrink-0">
+                        {userInitial}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-display font-bold text-sm text-[#111111] truncate">{displayName}</p>
+                      {user.email && (
+                        <p className="text-[11px] font-mono text-[#4E463D] truncate">{user.email}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setAccountOpen(false)}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#111111] hover:bg-[#EAE3D2] transition-colors"
+                  >
+                    <LayoutDashboard size={14} className="text-[#D9541E]" />
+                    <span>My Dashboard</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    disabled={isActionLoading}
+                    onClick={async () => {
+                      setAccountOpen(false);
+                      await signOut();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#9B2F0C] hover:bg-[#D9541E]/15 transition-colors cursor-pointer mt-1"
+                  >
+                    <LogOut size={14} />
+                    <span>Sign out</span>
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="hidden sm:flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => openSignIn()}
-                className="px-4 py-2 rounded-full text-sm font-semibold text-[#111111] hover:bg-[#D9541E]/12 hover:text-[#D9541E] transition-colors cursor-pointer"
+              <Link
+                href="/sign-in"
+                className="px-4 py-2 rounded-full text-sm font-semibold text-[#111111] hover:bg-[#D9541E]/12 hover:text-[#D9541E] transition-colors"
               >
                 Log in
-              </button>
-              <button
-                type="button"
-                onClick={() => openSignUp()}
-                className="btn-gradient px-4 py-2 rounded-full text-sm cursor-pointer"
+              </Link>
+              <Link
+                href="/sign-up"
+                className="btn-gradient px-4 py-2 rounded-full text-sm"
               >
                 Get Started
-              </button>
+              </Link>
             </div>
           )}
 
@@ -230,35 +323,42 @@ export function Navbar() {
               <div className="flex gap-2.5 pt-3 mt-2 border-t border-[#111111]/12">
                 {!isSignedIn ? (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        openSignIn();
-                      }}
-                      className="flex-1 py-3 rounded-full border-2 border-[#111111] bg-[#FAF6ED] text-sm font-bold text-[#111111] min-h-[44px]"
+                    <Link
+                      href="/sign-in"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex-1 py-3 text-center rounded-full border-2 border-[#111111] bg-[#FAF6ED] text-sm font-bold text-[#111111] min-h-[44px]"
                     >
                       Log in
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        openSignUp();
-                      }}
-                      className="flex-1 py-3 rounded-full btn-gradient text-sm min-h-[44px]"
+                    </Link>
+                    <Link
+                      href="/sign-up"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex-1 py-3 text-center rounded-full btn-gradient text-sm min-h-[44px]"
                     >
                       Get Started
-                    </button>
+                    </Link>
                   </>
                 ) : (
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex-1 py-3 text-center rounded-full btn-gradient text-sm min-h-[44px]"
-                  >
-                    Open Dashboard
-                  </Link>
+                  <>
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex-1 py-3 text-center rounded-full btn-gradient text-sm min-h-[44px]"
+                    >
+                      Open Dashboard
+                    </Link>
+                    <button
+                      type="button"
+                      disabled={isActionLoading}
+                      onClick={async () => {
+                        setMobileOpen(false);
+                        await signOut();
+                      }}
+                      className="px-5 py-3 rounded-full border-2 border-[#111111] bg-[#FAF6ED] text-sm font-bold text-[#9B2F0C] min-h-[44px] cursor-pointer"
+                    >
+                      Sign out
+                    </button>
+                  </>
                 )}
               </div>
             </nav>

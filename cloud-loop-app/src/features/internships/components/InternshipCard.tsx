@@ -6,7 +6,7 @@ import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector } from "@/components/ui/StatusSelector";
 import { Tilt3DCard } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { cn, getDeadlineLabel } from "@/lib/utils";
 import { Internship } from "../types/Internship";
 import { useState, useEffect } from "react";

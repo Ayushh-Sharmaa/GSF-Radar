@@ -44,7 +44,7 @@ export default function AboutPage() {
           <section className="style-popart p-6 sm:p-8">
             <h2 className="font-display text-2xl font-bold text-[#111111] mb-4">Technology Stack</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Supabase", "Clerk Auth", "Framer Motion", "Vercel"].map((tech) => (
+              {["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Supabase", "Firebase Auth", "Framer Motion", "Vercel"].map((tech) => (
                 <div
                   key={tech}
                   className="style-pixel px-4 py-2.5 text-xs font-mono font-bold text-[#111111] text-center"

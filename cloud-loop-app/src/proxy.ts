@@ -1,22 +1,33 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { SESSION_COOKIE_NAME } from "@/lib/auth/server";
 
-const isProtectedRoute = createRouteMatcher([
-  "/dashboard(.*)",
-  "/admin(.*)",
-]);
+const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
 
-export default clerkMiddleware(async (auth, req) => {
-  if (isProtectedRoute(req)) {
-    await auth.protect();
+function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
+export default function proxy(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+
+  if (isProtectedPath(pathname)) {
+    const sessionCookie = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+    if (!sessionCookie) {
+      const signInUrl = new URL("/sign-in", req.url);
+      const targetPath = `${pathname}${search}`;
+      signInUrl.searchParams.set("redirect", targetPath);
+      return NextResponse.redirect(signInUrl);
+    }
   }
-});
+
+  return NextResponse.next();
+}
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    // Always run for API routes
     "/(api|trpc)(.*)",
-    "/__clerk/:path*",
   ],
 };
