@@ -16,37 +16,47 @@ function normalizeContactKey(formatted: string): string {
   return formatted.replace(/\D/g, "");
 }
 
-async function fetchLiveSheetCount(): Promise<number | null> {
+async function fetchLiveSheetStatus(email?: string): Promise<{ count: number | null; emailFound: boolean }> {
   const url = googleSheetsConfig.my2027WebhookUrl;
-  if (!url) return null;
+  if (!url) return { count: null, emailFound: false };
   try {
     const separator = url.includes("?") ? "&" : "?";
+    const emailQuery = email ? `&email=${encodeURIComponent(email)}` : "";
     const res = await fetch(
-      `${url}${separator}sheet=${encodeURIComponent(SHEET_NAME)}`,
+      `${url}${separator}sheet=${encodeURIComponent(SHEET_NAME)}${emailQuery}`,
       { method: "GET", cache: "no-store", redirect: "follow" }
     );
-    if (!res.ok) return null;
+    if (!res.ok) return { count: null, emailFound: false };
     const data = await res.json().catch(() => null);
-    if (typeof data?.count === "number" && Number.isFinite(data.count)) {
-      return Math.max(0, Math.floor(data.count));
-    }
-    return null;
+    const count =
+      typeof data?.count === "number" && Number.isFinite(data.count)
+        ? Math.max(0, Math.floor(data.count))
+        : null;
+    const emailFound = Boolean(data?.registered || data?.emailFound);
+    return { count, emailFound };
   } catch {
-    return null;
+    return { count: null, emailFound: false };
   }
 }
 
-export async function GET() {
-  const liveCount = await fetchLiveSheetCount();
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const checkEmail = searchParams.get("email")?.trim().toLowerCase() || "";
+  const sheetStatus = await fetchLiveSheetStatus(checkEmail || undefined);
   const registeredCount =
-    liveCount !== null ? Math.max(liveCount, memoryRegisteredCount) : memoryRegisteredCount;
+    sheetStatus.count !== null ? Math.max(sheetStatus.count, memoryRegisteredCount) : memoryRegisteredCount;
   const clamped = Math.min(TOTAL_SLOTS, registeredCount);
+
+  const isRegistered = Boolean(
+    checkEmail && (seenEmails.has(checkEmail) || sheetStatus.emailFound)
+  );
 
   return NextResponse.json({
     totalSlots: TOTAL_SLOTS,
     registeredCount: clamped,
     remainingSlots: Math.max(0, TOTAL_SLOTS - clamped),
     sheetName: SHEET_NAME,
+    ...(checkEmail ? { isRegistered } : {}),
   });
 }
 
@@ -86,7 +96,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const currentLive = await fetchLiveSheetCount();
+    const currentLive = (await fetchLiveSheetStatus()).count;
     const currentCount = currentLive !== null ? Math.max(currentLive, memoryRegisteredCount) : memoryRegisteredCount;
     if (currentCount >= TOTAL_SLOTS) {
       return NextResponse.json(

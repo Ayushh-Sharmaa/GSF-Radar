@@ -13,7 +13,7 @@ import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
-import { useAuth } from "@/components/providers/AuthProvider";
+import { useAuth, useUser } from "@/components/providers/AuthProvider";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { cn, formatDate } from "@/lib/utils";
 import type { Event } from "@/features/events/types/Event";
@@ -84,10 +84,63 @@ function EventActionBar({ event }: { event: Event }) {
 // ─────────────────────────────────────────
 
 function My2027MakeItHappenPage({ event }: { event: Event }) {
+  const { showToast } = useToast();
+  const { user, isSignedIn } = useUser();
   const [slotStats, setSlotStats] = useState({ registeredCount: 0, totalSlots: 500, remainingSlots: 500 });
+  const [isEventRegistered, setIsEventRegistered] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [checklist, setChecklist] = useState<{ preSurvey: boolean; postSurvey: boolean; meetJoined: boolean }>({
+    preSurvey: false,
+    postSurvey: false,
+    meetJoined: false,
+  });
+
+  const ambassadorFields = [
+    { label: "Ambassador Name", value: "Ayush Sharma" },
+    { label: "Ambassador Email", value: "ayushsharma27127@gmail.com" },
+    { label: "Ambassador GID", value: "436" },
+  ];
+
+  const handleCopy = async (label: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(label);
+      showToast(`Copied "${value}"`, "success");
+      setTimeout(() => setCopiedKey(null), 1800);
+    } catch {
+      showToast("Clipboard blocked. Copy manually.", "error");
+    }
+  };
 
   useEffect(() => {
-    fetch("/api/events/my-2027-register", { cache: "no-store" })
+    if (typeof window === "undefined") return;
+
+    const syncLocal = () => {
+      const localReg =
+        localStorage.getItem("gsf_my2027_applied") === "true" ||
+        localStorage.getItem("status_my-2027-make-it-happen-night") === "Applied";
+      if (localReg) setIsEventRegistered(true);
+
+      try {
+        const savedList = localStorage.getItem("gsf_my2027_checklist");
+        if (savedList) {
+          const parsed = JSON.parse(savedList) as Partial<typeof checklist>;
+          setChecklist({
+            preSurvey: Boolean(parsed.preSurvey),
+            postSurvey: Boolean(parsed.postSurvey),
+            meetJoined: Boolean(parsed.meetJoined),
+          });
+        }
+      } catch {
+        // ignore storage errors
+      }
+    };
+
+    const id = requestAnimationFrame(syncLocal);
+    window.addEventListener("status-changed", syncLocal);
+
+    const emailQuery = isSignedIn && user?.email ? `?email=${encodeURIComponent(user.email)}` : "";
+    fetch(`/api/events/my-2027-register${emailQuery}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
         if (typeof data?.registeredCount === "number") {
@@ -97,9 +150,30 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
             remainingSlots: data.remainingSlots ?? Math.max(0, 500 - data.registeredCount),
           });
         }
+        if (data?.isRegistered) {
+          setIsEventRegistered(true);
+          localStorage.setItem("gsf_my2027_applied", "true");
+        }
       })
       .catch(() => {});
-  }, []);
+
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("status-changed", syncLocal);
+    };
+  }, [isSignedIn, user?.email]);
+
+  const toggleChecklistItem = (key: keyof typeof checklist, forceValue?: boolean) => {
+    setChecklist((prev) => {
+      const next = { ...prev, [key]: forceValue !== undefined ? forceValue : !prev[key] };
+      try {
+        localStorage.setItem("gsf_my2027_checklist", JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const steps = [
     {
@@ -217,16 +291,189 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
           </div>
         </RevealOnScroll>
 
+        {/* Interactive Participation Checklist */}
+        <RevealOnScroll>
+          <div className="style-editorial-card p-6 sm:p-8 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-xl font-bold text-[#111111]">
+                Your Participation Checklist
+              </h2>
+              <span className="style-pixel px-2.5 py-0.5 text-xs font-bold text-[#111111]">
+                {[isEventRegistered, checklist.preSurvey, checklist.postSurvey, checklist.meetJoined].filter(Boolean).length} / 4 Done
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {/* 1. Auto-fetched Event Registration */}
+              <div
+                className={cn(
+                  "p-4 rounded-xl border-2 flex items-start justify-between gap-3",
+                  isEventRegistered
+                    ? "bg-[#111111] text-[#F3EEE3] border-[#D9541E]"
+                    : "bg-[#FAF6ED] text-[#111111] border-[#111111]/20"
+                )}
+              >
+                <div className="flex items-start gap-3">
+                  <CheckCircle2
+                    size={18}
+                    className={cn("shrink-0 mt-0.5", isEventRegistered ? "text-[#D9541E]" : "text-[#4E463D]/40")}
+                  />
+                  <div>
+                    <p className="font-display font-bold text-sm">
+                      1. Registered for the Event (1 of 500 Slots)
+                    </p>
+                    <p className={cn("text-xs mt-0.5", isEventRegistered ? "text-[#F3EEE3]/80" : "text-[#4E463D]")}>
+                      {isEventRegistered
+                        ? "Verified automatically — your Name, Email & Contact are recorded."
+                        : "Auto-checked once you submit Name, Email & Contact in the registration popup."}
+                    </p>
+                  </div>
+                </div>
+                <span className="style-pixel px-2 py-0.5 text-[10px] font-bold shrink-0 text-[#111111]">
+                  {isEventRegistered ? "AUTO-VERIFIED" : "PENDING"}
+                </span>
+              </div>
+
+              {/* 2. Pre-Survey Form */}
+              <div className="p-4 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => toggleChecklistItem("preSurvey")}
+                  className="flex items-start gap-3 text-left cursor-pointer"
+                >
+                  <CheckCircle2
+                    size={18}
+                    className={cn("shrink-0 mt-0.5", checklist.preSurvey ? "text-[#D9541E]" : "text-[#4E463D]/40")}
+                  />
+                  <div>
+                    <p className="font-display font-bold text-sm text-[#111111]">
+                      2. Fill Pre-Survey Form (Before Meet)
+                    </p>
+                    <p className="text-xs text-[#4E463D] mt-0.5">
+                      Use the SAME email address &amp; enter the Ambassador details below.
+                    </p>
+                  </div>
+                </button>
+                <a
+                  href="https://producttrialsurvey.geministudentambassador.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => toggleChecklistItem("preSurvey", true)}
+                  className="btn-gradient px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 self-start sm:self-center shrink-0"
+                >
+                  Open Pre-Survey <ExternalLink size={12} />
+                </a>
+              </div>
+
+              {/* 3. Post-Survey Form */}
+              <div className="p-4 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => toggleChecklistItem("postSurvey")}
+                  className="flex items-start gap-3 text-left cursor-pointer"
+                >
+                  <CheckCircle2
+                    size={18}
+                    className={cn("shrink-0 mt-0.5", checklist.postSurvey ? "text-[#D9541E]" : "text-[#4E463D]/40")}
+                  />
+                  <div>
+                    <p className="font-display font-bold text-sm text-[#111111]">
+                      3. Fill Post-Survey Feedback Form (Before Meet)
+                    </p>
+                    <p className="text-xs text-[#4E463D] mt-0.5">
+                      Fill with the SAME email address before joining the Meet.
+                    </p>
+                  </div>
+                </button>
+                <a
+                  href="https://producttrialfeedback.geministudentambassador.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => toggleChecklistItem("postSurvey", true)}
+                  className="btn-burnt px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 self-start sm:self-center shrink-0"
+                >
+                  Open Post-Survey <ExternalLink size={12} />
+                </a>
+              </div>
+
+              {/* 4. Join Meet */}
+              <div className="p-4 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => toggleChecklistItem("meetJoined")}
+                  className="flex items-start gap-3 text-left cursor-pointer"
+                >
+                  <CheckCircle2
+                    size={18}
+                    className={cn("shrink-0 mt-0.5", checklist.meetJoined ? "text-[#D9541E]" : "text-[#4E463D]/40")}
+                  />
+                  <div>
+                    <p className="font-display font-bold text-sm text-[#111111]">
+                      4. Join Google Meet on 13 Dec (Sun) at 3:00 PM
+                    </p>
+                    <p className="text-xs text-[#4E463D] mt-0.5">
+                      Join for at least 2 minutes per email &amp; pitch within 60 seconds. Meet link shared in WhatsApp.
+                    </p>
+                  </div>
+                </button>
+                <a
+                  href="https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => toggleChecklistItem("meetJoined", true)}
+                  className="px-4 py-2 rounded-lg border-2 border-[#111111] bg-[#EAE3D2] hover:border-[#D9541E] text-xs font-bold text-[#111111] inline-flex items-center gap-1.5 self-start sm:self-center shrink-0"
+                >
+                  WhatsApp Meet Link <ExternalLink size={12} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </RevealOnScroll>
+
+        {/* Copyable Ambassador Details */}
+        <RevealOnScroll>
+          <div className="style-retro p-6 sm:p-8">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-2">
+              Google Student Ambassador Details (Click to Copy)
+            </h2>
+            <p className="text-sm text-[#4E463D] mb-4">
+              Both the Pre-Survey and Post-Survey forms ask for Ambassador details. Click any card below to copy accurately:
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {ambassadorFields.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => handleCopy(item.label, item.value)}
+                  className="text-left p-4 rounded-xl border-2 border-[#111111] bg-[#FAF6ED] hover:border-[#D9541E] transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#4E463D]">
+                      {item.label}
+                    </p>
+                    <p className="font-mono font-bold text-sm text-[#111111] truncate mt-0.5">
+                      {item.value}
+                    </p>
+                  </div>
+                  <span className="shrink-0 p-2 rounded-lg bg-[#EAE3D2] border border-[#111111]/20 text-[#111111]">
+                    {copiedKey === item.label ? <Check size={14} className="text-[#D9541E]" /> : <Copy size={14} />}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </RevealOnScroll>
+
         {/* Important Account & Meet Rules */}
         <RevealOnScroll>
           <div className="style-retro p-6 sm:p-8 space-y-3">
             <h2 className="font-display text-xl font-bold text-[#111111]">Important Participation Rules</h2>
             <ul className="space-y-2.5 text-sm text-[#4E463D]">
               <li>
-                <strong className="text-[#111111]">Use the SAME Google Account:</strong> Fill out the Pre-Survey Form, the Submission Form, and join the Google Meet using the <strong className="text-[#D9541E]">exact same Google account</strong> so your entry matches cleanly.
+                <strong className="text-[#111111]">Fill All Forms With the SAME Email:</strong> Use the <strong className="text-[#D9541E]">exact same Google email address</strong> for the Pre-Survey Form, Post-Survey Feedback Form, and Google Meet.
               </li>
               <li>
-                <strong className="text-[#111111]">Increase Your Chances:</strong> You can also participate with <strong className="text-[#111111]">multiple Google accounts</strong> (completing the forms and joining with each corresponding account) to increase your winning chances.
+                <strong className="text-[#111111]">Using Multiple Accounts?</strong> You are <strong className="text-[#111111]">NOT required to re-register</strong> in the 500-slot sheet for extra accounts — simply fill the <strong className="text-[#111111]">Pre-Survey &amp; Post-Survey forms</strong> and <strong className="text-[#111111]">join the Meet for at least 2 minutes for each email</strong> to increase your winning chances!
               </li>
               <li>
                 <strong className="text-[#111111]">Join WhatsApp for Meet Link:</strong> The live Google Meet link for <strong className="text-[#111111]">Sunday, 13 December at 3:00 PM</strong> will be shared inside the{" "}
