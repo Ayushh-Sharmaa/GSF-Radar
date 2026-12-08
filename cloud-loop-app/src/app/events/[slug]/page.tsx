@@ -84,6 +84,23 @@ function EventActionBar({ event }: { event: Event }) {
 // ─────────────────────────────────────────
 
 function My2027MakeItHappenPage({ event }: { event: Event }) {
+  const [slotStats, setSlotStats] = useState({ registeredCount: 0, totalSlots: 500, remainingSlots: 500 });
+
+  useEffect(() => {
+    fetch("/api/events/my-2027-register", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (typeof data?.registeredCount === "number") {
+          setSlotStats({
+            registeredCount: data.registeredCount,
+            totalSlots: data.totalSlots || 500,
+            remainingSlots: data.remainingSlots ?? Math.max(0, 500 - data.registeredCount),
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const steps = [
     {
       num: "01",
@@ -138,6 +155,9 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                 <span className="style-graffiti text-[11px] font-mono px-2.5 py-0.5 uppercase">FEATURED GOOGLE EVENT</span>
                 <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#111111] text-[#F3EEE3]">
                   13 Dec 2026 (Sun) • 3:00 PM • 60s Pitch
+                </span>
+                <span className="style-pixel px-2.5 py-0.5 text-[11px] font-bold text-[#111111]">
+                  {slotStats.registeredCount} / {slotStats.totalSlots} Applied • {slotStats.remainingSlots} Slots Left
                 </span>
               </div>
               <h1 className="font-display text-3xl md:text-4xl font-black text-[#111111]">

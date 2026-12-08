@@ -8,6 +8,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CursorDot } from "@/components/ui/CursorDot";
 import { SmoothRouteLoader } from "@/components/ui/MotionPrimitives";
+import { My2027EventPopup } from "@/components/events/My2027EventPopup";
 import { siteConfig } from "@/config/site";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <OpportunitiesProvider>
               <SmoothRouteLoader />
               <CursorDot />
+              <My2027EventPopup />
               <Navbar />
               <main className="min-h-[80dvh]">{children}</main>
               <Footer />
