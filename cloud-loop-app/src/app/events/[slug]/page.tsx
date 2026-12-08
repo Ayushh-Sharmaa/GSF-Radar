@@ -747,7 +747,13 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                 Your Participation Checklist
               </h2>
               <span className="style-pixel px-2.5 py-0.5 text-xs font-bold text-[#111111]">
-                {[isEventRegistered, checklist.preSurvey, checklist.postSurvey, checklist.meetJoined].filter(Boolean).length} / 4 Done
+                {[
+                  isEventRegistered,
+                  isEventRegistered || checklist.preSurvey,
+                  isEventRegistered || checklist.postSurvey,
+                  checklist.meetJoined,
+                ].filter(Boolean).length}{" "}
+                / 4 Done
               </span>
             </div>
 
@@ -782,8 +788,15 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                 </span>
               </div>
 
-              {/* 2. Pre-Survey Form */}
-              <div className="p-4 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              {/* 2. Pre-Survey Form (Auto-verified if registered) */}
+              <div
+                className={cn(
+                  "p-4 rounded-xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+                  isEventRegistered || checklist.preSurvey
+                    ? "bg-[#111111] text-[#F3EEE3] border-[#D9541E]"
+                    : "bg-[#FAF6ED] text-[#111111] border-[#111111]/20"
+                )}
+              >
                 <button
                   type="button"
                   onClick={() => toggleChecklistItem("preSurvey")}
@@ -791,30 +804,47 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                 >
                   <CheckCircle2
                     size={18}
-                    className={cn("shrink-0 mt-0.5", checklist.preSurvey ? "text-[#D9541E]" : "text-[#4E463D]/40")}
+                    className={cn(
+                      "shrink-0 mt-0.5",
+                      isEventRegistered || checklist.preSurvey ? "text-[#D9541E]" : "text-[#4E463D]/40"
+                    )}
                   />
                   <div>
-                    <p className="font-display font-bold text-sm text-[#111111]">
+                    <p className="font-display font-bold text-sm">
                       2. Fill Pre-Survey Form (Before Meet)
                     </p>
-                    <p className="text-xs text-[#4E463D] mt-0.5">
+                    <p className={cn("text-xs mt-0.5", isEventRegistered || checklist.preSurvey ? "text-[#F3EEE3]/80" : "text-[#4E463D]")}>
                       Use the SAME email address &amp; enter the Ambassador details above.
                     </p>
                   </div>
                 </button>
-                <a
-                  href="https://producttrialsurvey.geministudentambassador.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => toggleChecklistItem("preSurvey", true)}
-                  className="btn-gradient px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 self-start sm:self-center shrink-0"
-                >
-                  Open Pre-Survey <ExternalLink size={12} />
-                </a>
+                <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                  {isEventRegistered && (
+                    <span className="style-pixel px-2 py-0.5 text-[10px] font-bold text-[#111111]">
+                      AUTO-VERIFIED
+                    </span>
+                  )}
+                  <a
+                    href="https://producttrialsurvey.geministudentambassador.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => toggleChecklistItem("preSurvey", true)}
+                    className="btn-gradient px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5"
+                  >
+                    Open Pre-Survey <ExternalLink size={12} />
+                  </a>
+                </div>
               </div>
 
-              {/* 3. Post-Survey Form */}
-              <div className="p-4 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              {/* 3. Post-Survey Form (Auto-verified if registered) */}
+              <div
+                className={cn(
+                  "p-4 rounded-xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+                  isEventRegistered || checklist.postSurvey
+                    ? "bg-[#111111] text-[#F3EEE3] border-[#D9541E]"
+                    : "bg-[#FAF6ED] text-[#111111] border-[#111111]/20"
+                )}
+              >
                 <button
                   type="button"
                   onClick={() => toggleChecklistItem("postSurvey")}
@@ -822,26 +852,36 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                 >
                   <CheckCircle2
                     size={18}
-                    className={cn("shrink-0 mt-0.5", checklist.postSurvey ? "text-[#D9541E]" : "text-[#4E463D]/40")}
+                    className={cn(
+                      "shrink-0 mt-0.5",
+                      isEventRegistered || checklist.postSurvey ? "text-[#D9541E]" : "text-[#4E463D]/40"
+                    )}
                   />
                   <div>
-                    <p className="font-display font-bold text-sm text-[#111111]">
+                    <p className="font-display font-bold text-sm">
                       3. Fill Post-Survey Feedback Form (Before Meet)
                     </p>
-                    <p className="text-xs text-[#4E463D] mt-0.5">
+                    <p className={cn("text-xs mt-0.5", isEventRegistered || checklist.postSurvey ? "text-[#F3EEE3]/80" : "text-[#4E463D]")}>
                       Fill with the SAME email address before joining the Meet.
                     </p>
                   </div>
                 </button>
-                <a
-                  href="https://producttrialfeedback.geministudentambassador.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => toggleChecklistItem("postSurvey", true)}
-                  className="btn-burnt px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 self-start sm:self-center shrink-0"
-                >
-                  Open Post-Survey <ExternalLink size={12} />
-                </a>
+                <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                  {isEventRegistered && (
+                    <span className="style-pixel px-2 py-0.5 text-[10px] font-bold text-[#111111]">
+                      AUTO-VERIFIED
+                    </span>
+                  )}
+                  <a
+                    href="https://producttrialfeedback.geministudentambassador.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => toggleChecklistItem("postSurvey", true)}
+                    className="btn-burnt px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5"
+                  >
+                    Open Post-Survey <ExternalLink size={12} />
+                  </a>
+                </div>
               </div>
 
               {/* 4. Join Meet */}
