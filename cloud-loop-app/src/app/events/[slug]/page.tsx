@@ -104,37 +104,32 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
   const steps = [
     {
       num: "01",
-      title: "Fill the Pre-Survey Form",
-      desc: "Start by completing the official Pre-Survey Form using your Google account.",
+      title: "Reserve 1 of 500 Slots (Name, Email & Contact)",
+      desc: "Register your Name, Email, and Contact via the event popup so your slot (out of 500) is saved before proceeding.",
+    },
+    {
+      num: "02",
+      title: "Step 1: Fill the Pre-Survey Form (Before Meet)",
+      desc: "Complete the official Pre-Survey Form using your Google account before building.",
       linkLabel: "Open Pre-Survey Form",
       linkUrl: "https://producttrialsurvey.geministudentambassador.com/",
     },
     {
-      num: "02",
-      title: "Pick Your 2027 Focus in Google Gemini",
-      desc: "Open Google Gemini and pick your focus areas for 2027 — Study, Skill, Health, Travel, or Career — and ideate your full plan with Gemini.",
-    },
-    {
       num: "03",
-      title: "Create Your Vision Board Doc & Image",
-      desc: "Create a Google Doc containing your Vision Board Title, Style, Color Palette, and One-Line Motto. Then ask Google Gemini to generate a striking Vision Board image.",
+      title: "Build Your 2027 Vision Board & 3–6 Hook Track in Gemini",
+      desc: "Pick your 2027 focus (Study, Skill, Health, Travel, etc.) in Google Gemini, create a Google Doc (Title, Style, Color Palette, One-Line Motto), generate your Vision Board image, and create a motivation track with 3 to 6 hooks.",
     },
     {
       num: "04",
-      title: "Generate Your Motivation Track (3–6 Hooks)",
-      desc: "Ask Google Gemini to create a motivation track with 3 to 6 hooks tailored to your 2027 goals.",
-    },
-    {
-      num: "05",
-      title: "Submit Before Pitching",
-      desc: "Fill the official Submission Form BEFORE your live pitch — make sure you use the SAME Google account you used in Step 1.",
-      linkLabel: "Open Submission Form",
+      title: "Step 2: Fill the Post-Survey Feedback Form (Before Meet)",
+      desc: "Complete the Post-Survey Feedback Form BEFORE joining the Meet — make sure you use the SAME Google account.",
+      linkLabel: "Open Post-Survey Feedback Form",
       linkUrl: "https://producttrialfeedback.geministudentambassador.com/",
     },
     {
-      num: "06",
-      title: "Pitch in 60 Seconds (13 Dec, Sunday • 3:00 PM)",
-      desc: "Join the WhatsApp group for the Google Meet link, enter the Meet on Sunday, 13 December at 3:00 PM using the SAME Google account, and present your work within 60 seconds.",
+      num: "05",
+      title: "Join WhatsApp & Pitch in 60 Seconds (13 Dec, Sun • 3:00 PM)",
+      desc: "All forms above must be filled BEFORE the Meet. Join the WhatsApp group for the Google Meet link and pitch within 60 seconds using the SAME Google account.",
       linkLabel: "Join WhatsApp Group for Meet Link",
       linkUrl: "https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4",
     },
@@ -184,7 +179,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
               rel="noopener noreferrer"
               className="btn-burnt px-5 py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-2 min-h-[44px]"
             >
-              Step 5: Submission Form <ExternalLink size={14} />
+              Step 2: Post-Survey Feedback Form <ExternalLink size={14} />
             </a>
             <a
               href="https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4"
@@ -251,7 +246,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
         {/* How It Works */}
         <RevealOnScroll>
           <div className="style-editorial-card p-6 sm:p-8">
-            <h2 className="font-display text-xl font-bold text-[#111111] mb-6">How It Works (6 Steps)</h2>
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-6">How It Works (Required Before Meet)</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {steps.map((s) => (
                 <div key={s.num} className="p-4 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] flex flex-col justify-between gap-3">

@@ -72,6 +72,9 @@ function ensureStatusesLoaded(token?: string | null): Promise<void> {
         localStorage.setItem(`status_${item.opportunity_id}`, item.status);
         localStorage.setItem(`applied_${item.opportunity_id}`, item.status === "Applied" ? "true" : "false");
         localStorage.setItem(`bookmarked_${item.opportunity_id}`, item.bookmarked ? "true" : "false");
+        if (item.opportunity_id === "my-2027-make-it-happen-night" && item.status === "Applied") {
+          localStorage.setItem("gsf_my2027_applied", "true");
+        }
       });
       statusesLoaded = true;
       notifyListeners();
@@ -193,6 +196,13 @@ export function StatusSelector({ id, className }: StatusSelectorProps) {
 
     localStorage.setItem(`status_${id}`, newStatus);
     localStorage.setItem(`applied_${id}`, newStatus === "Applied" ? "true" : "false");
+    if (id === "my-2027-make-it-happen-night") {
+      if (newStatus === "Applied") {
+        localStorage.setItem("gsf_my2027_applied", "true");
+      } else if (newStatus === "None") {
+        localStorage.removeItem("gsf_my2027_applied");
+      }
+    }
 
     if (isSignedIn) {
       setCachedStatus(id, newStatus);
