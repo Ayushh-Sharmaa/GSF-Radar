@@ -45,9 +45,6 @@ export const appConfig = {
 
 /** Google Sheets Apps Script webhook for subscriber & event registration collection */
 export const googleSheetsConfig = {
-  webhookUrl: process.env.GOOGLE_SHEETS_WEBHOOK_URL ?? "",
-  my2027WebhookUrl:
-    process.env.MY_2027_SHEETS_WEBHOOK_URL ??
-    process.env.GOOGLE_SHEETS_WEBHOOK_URL ??
-    "",
+  webhookUrl: (process.env.GOOGLE_SHEETS_WEBHOOK_URL ?? "").trim(),
+  my2027WebhookUrl: (process.env.MY_2027_SHEETS_WEBHOOK_URL ?? "").trim(),
 };

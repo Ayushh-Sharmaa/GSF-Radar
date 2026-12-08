@@ -3,6 +3,8 @@ import { googleSheetsConfig } from "@/config/env";
 import { validatePhoneForCountry } from "@/config/phoneCountries";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const TOTAL_SLOTS = 500;
 const SHEET_NAME = "My 2027: Make It Happen Night";
@@ -16,14 +18,16 @@ function normalizeContactKey(formatted: string): string {
   return formatted.replace(/\D/g, "");
 }
 
-async function fetchLiveSheetStatus(email?: string): Promise<{ count: number | null; emailFound: boolean }> {
+async function fetchLiveSheetStatus(
+  email?: string
+): Promise<{ count: number | null; emailFound: boolean }> {
   const url = googleSheetsConfig.my2027WebhookUrl;
   if (!url) return { count: null, emailFound: false };
   try {
     const separator = url.includes("?") ? "&" : "?";
     const emailQuery = email ? `&email=${encodeURIComponent(email)}` : "";
     const res = await fetch(
-      `${url}${separator}sheet=${encodeURIComponent(SHEET_NAME)}${emailQuery}`,
+      `${url}${separator}sheet=${encodeURIComponent(SHEET_NAME)}${emailQuery}&t=${Date.now()}`,
       { method: "GET", cache: "no-store", redirect: "follow" }
     );
     if (!res.ok) return { count: null, emailFound: false };
@@ -44,20 +48,29 @@ export async function GET(req: Request) {
   const checkEmail = searchParams.get("email")?.trim().toLowerCase() || "";
   const sheetStatus = await fetchLiveSheetStatus(checkEmail || undefined);
   const registeredCount =
-    sheetStatus.count !== null ? Math.max(sheetStatus.count, memoryRegisteredCount) : memoryRegisteredCount;
+    sheetStatus.count !== null ? sheetStatus.count : memoryRegisteredCount;
   const clamped = Math.min(TOTAL_SLOTS, registeredCount);
 
   const isRegistered = Boolean(
     checkEmail && (seenEmails.has(checkEmail) || sheetStatus.emailFound)
   );
 
-  return NextResponse.json({
-    totalSlots: TOTAL_SLOTS,
-    registeredCount: clamped,
-    remainingSlots: Math.max(0, TOTAL_SLOTS - clamped),
-    sheetName: SHEET_NAME,
-    ...(checkEmail ? { isRegistered } : {}),
-  });
+  return NextResponse.json(
+    {
+      totalSlots: TOTAL_SLOTS,
+      registeredCount: clamped,
+      remainingSlots: Math.max(0, TOTAL_SLOTS - clamped),
+      sheetName: SHEET_NAME,
+      sheetConfigured: Boolean(googleSheetsConfig.my2027WebhookUrl),
+      liveSyncOk: sheetStatus.count !== null,
+      ...(checkEmail ? { isRegistered } : {}),
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      },
+    }
+  );
 }
 
 export async function POST(req: Request) {
@@ -96,8 +109,19 @@ export async function POST(req: Request) {
       );
     }
 
+    const webhookUrl = googleSheetsConfig.my2027WebhookUrl;
+    if (!webhookUrl) {
+      return NextResponse.json(
+        {
+          error:
+            "MY_2027_SHEETS_WEBHOOK_URL is not active on this deployment. Add it in Vercel and redeploy.",
+        },
+        { status: 503 }
+      );
+    }
+
     const currentLive = (await fetchLiveSheetStatus()).count;
-    const currentCount = currentLive !== null ? Math.max(currentLive, memoryRegisteredCount) : memoryRegisteredCount;
+    const currentCount = currentLive !== null ? currentLive : memoryRegisteredCount;
     if (currentCount >= TOTAL_SLOTS) {
       return NextResponse.json(
         { error: "All 500 slots for My 2027: Make It Happen Night are currently filled." },
@@ -106,50 +130,54 @@ export async function POST(req: Request) {
     }
 
     const registeredAt = new Date().toISOString();
-    let sheetSynced = false;
     let updatedCount = currentCount + 1;
 
-    if (googleSheetsConfig.my2027WebhookUrl) {
-      const sheetRes = await fetch(googleSheetsConfig.my2027WebhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          contact: phoneCheck.formatted,
-          sheetName: SHEET_NAME,
-          source: "My 2027 Popup",
-          registeredAt,
-          checkDuplicate: true,
-        }),
-        redirect: "follow",
-      });
+    const sheetRes = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        email,
+        contact: phoneCheck.formatted,
+        sheetName: SHEET_NAME,
+        source: "My 2027 Event Page",
+        registeredAt,
+        checkDuplicate: true,
+      }),
+      redirect: "follow",
+    });
 
-      const contentType = sheetRes.headers.get("content-type") || "";
-      if (contentType.includes("application/json")) {
-        const sheetJson = await sheetRes.json().catch(() => null);
-        if (sheetJson?.duplicate) {
-          seenEmails.add(email);
-          seenContacts.add(contactKey);
-          return NextResponse.json(
-            {
-              duplicate: true,
-              error:
-                sheetJson.error ||
-                "Duplicate entry: this email or contact number is already registered for the event.",
-            },
-            { status: 409 }
-          );
-        }
-        if (typeof sheetJson?.count === "number" && Number.isFinite(sheetJson.count)) {
-          updatedCount = Math.max(updatedCount, Math.floor(sheetJson.count));
-        }
-      }
+    const contentType = sheetRes.headers.get("content-type") || "";
+    const sheetJson = contentType.includes("application/json")
+      ? await sheetRes.json().catch(() => null)
+      : null;
 
-      if (!sheetRes.ok) {
-        throw new Error(`Google Sheets registration sync failed (${sheetRes.status}).`);
-      }
-      sheetSynced = true;
+    if (!sheetRes.ok || !sheetJson) {
+      throw new Error(
+        `Google Sheet webhook error (${sheetRes.status}). Ensure Apps Script is deployed with 'Who has access: Anyone'.`
+      );
+    }
+
+    if (sheetJson.duplicate) {
+      seenEmails.add(email);
+      seenContacts.add(contactKey);
+      return NextResponse.json(
+        {
+          duplicate: true,
+          error:
+            sheetJson.error ||
+            "Duplicate entry: this email or contact number is already registered for the event.",
+        },
+        { status: 409 }
+      );
+    }
+
+    if (sheetJson.ok === false) {
+      throw new Error(sheetJson.error || "Google Sheet rejected the registration.");
+    }
+
+    if (typeof sheetJson.count === "number" && Number.isFinite(sheetJson.count)) {
+      updatedCount = Math.floor(sheetJson.count);
     }
 
     seenEmails.add(email);
@@ -161,7 +189,7 @@ export async function POST(req: Request) {
       name,
       email,
       contact: phoneCheck.formatted,
-      sheetSynced,
+      sheetSynced: true,
       totalSlots: TOTAL_SLOTS,
       registeredCount: memoryRegisteredCount,
       remainingSlots: Math.max(0, TOTAL_SLOTS - memoryRegisteredCount),
