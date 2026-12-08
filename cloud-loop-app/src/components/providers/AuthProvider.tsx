@@ -18,6 +18,7 @@ import {
 import {
   getFirebaseAuth,
   createGoogleProvider,
+  browserPopupRedirectResolver,
   initFirebaseAnalytics,
   isFirebaseClientConfigured,
   mapFirebaseAuthError,
@@ -162,7 +163,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const auth = getFirebaseAuth();
         const provider = createGoogleProvider();
-        const credential = await signInWithPopup(auth, provider);
+        const credential = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
         const idToken = await credential.user.getIdToken(true);
 
         syncedUidRef.current = credential.user.uid;
