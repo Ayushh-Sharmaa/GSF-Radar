@@ -330,6 +330,8 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
       num: "03",
       title: "Build Your 2027 Vision Board & 3–6 Hook Track in Gemini",
       desc: "Pick your 2027 focus (Study, Skill, Health, Travel, etc.) in Google Gemini, create a Google Doc (Title, Style, Color Palette, One-Line Motto), generate your Vision Board image, and create a motivation track with 3 to 6 hooks.",
+      linkLabel: "Open Participant Guide (Covers Everything You Need)",
+      linkUrl: "https://drive.google.com/file/d/1u1rZo3y2NFFi5TRFpA4e1Quxw70BPCkH/view?usp=sharing",
     },
     {
       num: "04",
@@ -413,6 +415,14 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
               className="px-5 py-3 rounded-full border-2 border-[#111111] bg-[#FAF6ED] text-xs sm:text-sm font-bold text-[#111111] hover:border-[#D9541E] inline-flex items-center gap-2 min-h-[44px]"
             >
               Join WhatsApp Group for Updates <ExternalLink size={14} />
+            </a>
+            <a
+              href="https://drive.google.com/file/d/1u1rZo3y2NFFi5TRFpA4e1Quxw70BPCkH/view?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-3 rounded-full border-2 border-[#111111] bg-[#EAE3D2] text-xs sm:text-sm font-bold text-[#111111] hover:border-[#D9541E] inline-flex items-center gap-2 min-h-[44px]"
+            >
+              Participant Guide (All You Need) <ExternalLink size={14} />
             </a>
           </div>
 
