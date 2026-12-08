@@ -16,6 +16,7 @@ import { events } from "@/features/events";
 import { EventCard } from "@/features/events/components/EventCard";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
+import { SubmittingOverlay } from "@/components/ui/SubmittingOverlay";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
 import { useAuth, useUser } from "@/components/providers/AuthProvider";
@@ -23,7 +24,13 @@ import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { cn, formatDate } from "@/lib/utils";
 import type { Event } from "@/features/events/types/Event";
 
-function EventActionBar({ event }: { event: Event }) {
+function EventActionBar({
+  event,
+  onRegisterClick,
+}: {
+  event: Event;
+  onRegisterClick?: () => void;
+}) {
   const { isSignedIn } = useAuth();
   const { showToast } = useToast();
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -57,14 +64,24 @@ function EventActionBar({ event }: { event: Event }) {
 
   return (
     <div className="flex flex-wrap gap-3 items-center">
-      <a
-        href={event.applyUrl || "#"}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="btn-gradient px-6 py-3 rounded-full text-sm inline-flex items-center gap-2 min-h-[44px]"
-      >
-        Participate / Register <ExternalLink size={15} />
-      </a>
+      {onRegisterClick ? (
+        <button
+          type="button"
+          onClick={onRegisterClick}
+          className="btn-gradient px-6 py-3 rounded-full text-sm inline-flex items-center gap-2 min-h-[44px] cursor-pointer"
+        >
+          Participate / Register <ArrowRight size={15} />
+        </button>
+      ) : (
+        <a
+          href={event.applyUrl || "#"}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-gradient px-6 py-3 rounded-full text-sm inline-flex items-center gap-2 min-h-[44px]"
+        >
+          Participate / Register <ExternalLink size={15} />
+        </a>
+      )}
       <button
         type="button"
         onClick={handleBookmark}
@@ -323,15 +340,28 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
     },
     {
       num: "05",
-      title: "Join WhatsApp & Pitch in 60 Seconds (13 Dec, Sun • 3:00 PM)",
-      desc: "All forms above must be filled BEFORE the Meet. Join the WhatsApp group for the Google Meet link and pitch within 60 seconds using the SAME Google account.",
+      title: "Join Google Meet at 3:00 PM (13 Dec, Sunday)",
+      desc: "All forms above must be filled BEFORE the Meet. Venue: Online (Google Meet) — the link will be shared via email & WhatsApp. Join for at least 2 min per email and pitch in 60 seconds.",
       linkLabel: "Join WhatsApp Group for Meet Link",
       linkUrl: "https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4",
     },
   ];
 
+  const openRegistrationForm = () => {
+    setWizardStep(1);
+    const el = document.getElementById("my2027-registration-form");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-20">
+      <SubmittingOverlay
+        isVisible={regStatus === "loading"}
+        title="Submitting Registration..."
+        subtitle="Saving your details & reserving 1 of 500 slots. Please wait a moment."
+      />
       <div className="style-swiss style-aurora border-b-2 border-[#111111] py-12 px-4">
         <div className="container-narrow">
           <Link href="/events" className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#4E463D] hover:text-[#D9541E] mb-6 transition-colors">
@@ -354,7 +384,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                 My 2027: Make It Happen Night
               </h1>
               <p className="text-[#4E463D] font-mono text-sm mt-1">
-                Everyone says new year, new goals — be the one who is actually ready.
+                Venue: Online (Google Meet — link will be shared via email &amp; WhatsApp) • Everyone says new year, new goals — be the one who is actually ready.
               </p>
             </div>
           </div>
@@ -382,18 +412,18 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
               rel="noopener noreferrer"
               className="px-5 py-3 rounded-full border-2 border-[#111111] bg-[#FAF6ED] text-xs sm:text-sm font-bold text-[#111111] hover:border-[#D9541E] inline-flex items-center gap-2 min-h-[44px]"
             >
-              Join WhatsApp for Meet Link <ExternalLink size={14} />
+              Join WhatsApp Group for Updates <ExternalLink size={14} />
             </a>
           </div>
 
-          <EventActionBar event={event} />
+          <EventActionBar event={event} onRegisterClick={openRegistrationForm} />
         </div>
       </div>
 
       <div className="container-narrow py-12 space-y-7">
         {/* Step-by-Step Registration Wizard (Directly below Event Name & above Rewards) */}
         <RevealOnScroll>
-          <div className="style-editorial-card p-6 sm:p-8 border-2 border-[#111111]">
+          <div id="my2027-registration-form" className="scroll-mt-24 style-editorial-card p-6 sm:p-8 border-2 border-[#111111]">
             {/* Wizard Progress Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#111111]/15">
               <div>
@@ -610,7 +640,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                       You are successfully registered!
                     </h3>
                     <p className="text-sm text-[#4E463D] mt-1 leading-relaxed">
-                      Make sure to join us at <strong className="text-[#111111]">3:00 PM on Sunday, 13 December 2026</strong> (stay at least 2 minutes per email &amp; pitch within 60 seconds). Join the WhatsApp group below for the Google Meet link!
+                      Venue: <strong className="text-[#111111]">Online at Google Meet</strong> — the Meet link will be shared via <strong className="text-[#111111]">email</strong>. Make sure to join us at <strong className="text-[#111111]">3:00 PM on Sunday, 13 December 2026</strong> (stay at least 2 minutes per email &amp; pitch within 60 seconds), and <strong className="text-[#D9541E]">make sure to join the WhatsApp group for live updates</strong>!
                     </p>
                   </div>
                 </div>
@@ -622,7 +652,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                     onClick={() => toggleChecklistItem("meetJoined", true)}
                     className="btn-gradient px-6 py-3 rounded-xl text-xs sm:text-sm inline-flex items-center gap-2"
                   >
-                    Join WhatsApp Group for Meet Link <ExternalLink size={14} />
+                    Join WhatsApp Group for Updates <ExternalLink size={14} />
                   </a>
                 </div>
               </div>
@@ -663,7 +693,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                 <strong className="text-[#111111]">Using Multiple Accounts?</strong> You are <strong className="text-[#111111]">NOT required to re-register</strong> in the 500-slot sheet for extra accounts — simply fill the <strong className="text-[#111111]">Pre-Survey &amp; Post-Survey forms</strong> and <strong className="text-[#111111]">join the Meet for at least 2 minutes for each email</strong> to increase your winning chances!
               </li>
               <li>
-                <strong className="text-[#111111]">Join WhatsApp for Meet Link:</strong> The live Google Meet link for <strong className="text-[#111111]">Sunday, 13 December at 3:00 PM</strong> will be shared inside the{" "}
+                <strong className="text-[#111111]">Event Venue &amp; Meet Link:</strong> The event is <strong className="text-[#111111]">Online at Google Meet</strong> on <strong className="text-[#111111]">Sunday, 13 December at 3:00 PM</strong>. The Meet link will be shared via <strong className="text-[#D9541E]">email</strong> and inside the{" "}
                 <a
                   href="https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4"
                   target="_blank"

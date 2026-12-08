@@ -117,15 +117,25 @@ export default function EventsPage() {
                       <span>View Full Guide</span>
                       <ArrowRight size={13} />
                     </Link>
-                    <a
-                      href={ev.applyUrl || "#"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-gradient px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5"
-                    >
-                      <span>Apply / RSVP</span>
-                      <ExternalLink size={13} />
-                    </a>
+                    {ev.slug === "my-2027-make-it-happen-night" ? (
+                      <Link
+                        href="/events/my-2027-make-it-happen-night#my2027-registration-form"
+                        className="btn-gradient px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5"
+                      >
+                        <span>Register Now</span>
+                        <ArrowRight size={13} />
+                      </Link>
+                    ) : (
+                      <a
+                        href={ev.applyUrl || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-gradient px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5"
+                      >
+                        <span>Apply / RSVP</span>
+                        <ExternalLink size={13} />
+                      </a>
+                    )}
                   </div>
                 </div>
               ))}

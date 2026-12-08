@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, AlertCircle, AlertTriangle, X } from "lucide-react";
 import { useToast } from "@/components/common/Toast";
+import { SubmittingOverlay } from "@/components/ui/SubmittingOverlay";
 import {
   COUNTRY_PHONE_RULES,
   findCountryPhoneRule,
@@ -293,6 +294,13 @@ export function SubscribeForm({ variant = "hero" }: SubscribeFormProps) {
           </p>
         )}
       </form>
+
+      {/* Full-Screen Loading Overlay While Submitting */}
+      <SubmittingOverlay
+        isVisible={status === "loading"}
+        title="Subscribing to GSF RADAR..."
+        subtitle="Saving your Name, Email, and Contact. Please wait a moment."
+      />
 
       {/* Duplicate Entry Popup */}
       {duplicatePopupMsg && (
