@@ -80,6 +80,187 @@ function EventActionBar({ event }: { event: Event }) {
 }
 
 // ─────────────────────────────────────────
+// 0. My 2027: Make It Happen Night Page
+// ─────────────────────────────────────────
+
+function My2027MakeItHappenPage({ event }: { event: Event }) {
+  const steps = [
+    {
+      num: "01",
+      title: "Fill the Pre-Survey Form",
+      desc: "Start by completing the official Pre-Survey Form using your Google account.",
+      linkLabel: "Open Pre-Survey Form",
+      linkUrl: "https://producttrialsurvey.geministudentambassador.com/",
+    },
+    {
+      num: "02",
+      title: "Pick Your 2027 Focus in Google Gemini",
+      desc: "Open Google Gemini and pick your focus areas for 2027 — Study, Skill, Health, Travel, or Career — and ideate your full plan with Gemini.",
+    },
+    {
+      num: "03",
+      title: "Create Your Vision Board Doc & Image",
+      desc: "Create a Google Doc containing your Vision Board Title, Style, Color Palette, and One-Line Motto. Then ask Google Gemini to generate a striking Vision Board image.",
+    },
+    {
+      num: "04",
+      title: "Generate Your Motivation Track (3–6 Hooks)",
+      desc: "Ask Google Gemini to create a motivation track with 3 to 6 hooks tailored to your 2027 goals.",
+    },
+    {
+      num: "05",
+      title: "Submit Before Pitching",
+      desc: "Fill the official Submission Form BEFORE your live pitch — make sure you use the SAME Google account you used in Step 1.",
+      linkLabel: "Open Submission Form",
+      linkUrl: "https://producttrialfeedback.geministudentambassador.com/",
+    },
+    {
+      num: "06",
+      title: "Pitch in 60 Seconds (13 Dec, Sunday • 3:00 PM)",
+      desc: "Join the WhatsApp group for the Google Meet link, enter the Meet on Sunday, 13 December at 3:00 PM using the SAME Google account, and present your work within 60 seconds.",
+      linkLabel: "Join WhatsApp Group for Meet Link",
+      linkUrl: "https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-20">
+      <div className="style-swiss style-aurora border-b-2 border-[#111111] py-12 px-4">
+        <div className="container-narrow">
+          <Link href="/events" className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#4E463D] hover:text-[#D9541E] mb-6 transition-colors">
+            <ArrowLeft size={14} /> Back to Events
+          </Link>
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 mb-6">
+            <ProviderLogo src={event.organizerLogo} alt="Google" fallback="Google" size="lg" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="style-graffiti text-[11px] font-mono px-2.5 py-0.5 uppercase">FEATURED GOOGLE EVENT</span>
+                <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#111111] text-[#F3EEE3]">
+                  13 Dec 2026 (Sun) • 3:00 PM • 60s Pitch
+                </span>
+              </div>
+              <h1 className="font-display text-3xl md:text-4xl font-black text-[#111111]">
+                My 2027: Make It Happen Night
+              </h1>
+              <p className="text-[#4E463D] font-mono text-sm mt-1">
+                Everyone says new year, new goals — be the one who is actually ready.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3 items-center mb-5">
+            <a
+              href="https://producttrialsurvey.geministudentambassador.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-gradient px-5 py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-2 min-h-[44px]"
+            >
+              Step 1: Pre-Survey Form <ExternalLink size={14} />
+            </a>
+            <a
+              href="https://producttrialfeedback.geministudentambassador.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-burnt px-5 py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-2 min-h-[44px]"
+            >
+              Step 5: Submission Form <ExternalLink size={14} />
+            </a>
+            <a
+              href="https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-3 rounded-full border-2 border-[#111111] bg-[#FAF6ED] text-xs sm:text-sm font-bold text-[#111111] hover:border-[#D9541E] inline-flex items-center gap-2 min-h-[44px]"
+            >
+              Join WhatsApp for Meet Link <ExternalLink size={14} />
+            </a>
+          </div>
+
+          <EventActionBar event={event} />
+        </div>
+      </div>
+
+      <div className="container-narrow py-12 space-y-7">
+        {/* Rewards */}
+        <RevealOnScroll>
+          <div className="style-popart p-6 sm:p-8">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-4 flex items-center gap-2">
+              <Trophy size={20} className="text-[#D9541E]" /> Rewards &amp; Recognition
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl border-2 border-[#111111] bg-[#FAF6ED]">
+                <span className="style-pixel px-2.5 py-0.5 text-[10px] font-bold">1 NATIONAL WINNER</span>
+                <p className="font-display font-black text-lg text-[#111111] mt-2">Google Pixel 11</p>
+                <p className="text-xs text-[#4E463D] mt-1">Awarded to the top national 2027 vision board &amp; motivation track pitch.</p>
+              </div>
+              <div className="p-4 rounded-xl border-2 border-[#111111] bg-[#FAF6ED]">
+                <span className="style-pixel px-2.5 py-0.5 text-[10px] font-bold">ALL PARTICIPANTS</span>
+                <p className="font-display font-black text-lg text-[#111111] mt-2">Google Participation Certificate</p>
+                <p className="text-xs text-[#4E463D] mt-1">Official participation certificate from Google for everyone who submits &amp; participates.</p>
+              </div>
+            </div>
+          </div>
+        </RevealOnScroll>
+
+        {/* Important Account & Meet Rules */}
+        <RevealOnScroll>
+          <div className="style-retro p-6 sm:p-8 space-y-3">
+            <h2 className="font-display text-xl font-bold text-[#111111]">Important Participation Rules</h2>
+            <ul className="space-y-2.5 text-sm text-[#4E463D]">
+              <li>
+                <strong className="text-[#111111]">Use the SAME Google Account:</strong> Fill out the Pre-Survey Form, the Submission Form, and join the Google Meet using the <strong className="text-[#D9541E]">exact same Google account</strong> so your entry matches cleanly.
+              </li>
+              <li>
+                <strong className="text-[#111111]">Increase Your Chances:</strong> You can also participate with <strong className="text-[#111111]">multiple Google accounts</strong> (completing the forms and joining with each corresponding account) to increase your winning chances.
+              </li>
+              <li>
+                <strong className="text-[#111111]">Join WhatsApp for Meet Link:</strong> The live Google Meet link for <strong className="text-[#111111]">Sunday, 13 December at 3:00 PM</strong> will be shared inside the{" "}
+                <a
+                  href="https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#D9541E] font-bold underline"
+                >
+                  WhatsApp Group
+                </a>.
+              </li>
+            </ul>
+          </div>
+        </RevealOnScroll>
+
+        {/* How It Works */}
+        <RevealOnScroll>
+          <div className="style-editorial-card p-6 sm:p-8">
+            <h2 className="font-display text-xl font-bold text-[#111111] mb-6">How It Works (6 Steps)</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {steps.map((s) => (
+                <div key={s.num} className="p-4 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED] flex flex-col justify-between gap-3">
+                  <div>
+                    <span className="style-pixel px-2 py-0.5 text-[10px] font-bold text-[#111111]">STEP {s.num}</span>
+                    <h3 className="font-display font-bold text-base text-[#111111] mt-2">{s.title}</h3>
+                    <p className="text-xs text-[#4E463D] mt-1 leading-relaxed">{s.desc}</p>
+                  </div>
+                  {s.linkUrl && (
+                    <a
+                      href={s.linkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-mono font-bold text-[#D9541E] hover:underline inline-flex items-center gap-1 pt-1"
+                    >
+                      {s.linkLabel} <ExternalLink size={12} />
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </RevealOnScroll>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────
 // 1. Google Gemini Side Quest IRL Page
 // ─────────────────────────────────────────
 
@@ -1015,6 +1196,10 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
   useAutoUnderReview(event?.id);
 
   if (!event) notFound();
+
+  if (slug === "my-2027-make-it-happen-night") {
+    return <My2027MakeItHappenPage event={event} />;
+  }
 
   if (slug === "gemini-4-sprints") {
     return <Gemini4SprintsPage event={event} />;

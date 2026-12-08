@@ -40,7 +40,10 @@ export default function EventsPage() {
   const featuredGoogleEvents = useMemo(
     () =>
       eventList.filter(
-        (e) => e.slug === "gemini-4-sprints" || e.slug === "google-gemini-side-quest-irl"
+        (e) =>
+          e.slug === "my-2027-make-it-happen-night" ||
+          e.slug === "gemini-4-sprints" ||
+          e.slug === "google-gemini-side-quest-irl"
       ),
     [eventList]
   );
@@ -68,10 +71,10 @@ export default function EventsPage() {
                 <Sparkles size={12} /> Featured Google Events
               </span>
               <span className="text-xs font-mono text-[#4E463D]">
-                Gemini 4 Sprints &amp; Gemini Side Quest IRL
+                My 2027 Night, Gemini 4 Sprints &amp; Gemini Side Quest IRL
               </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {featuredGoogleEvents.map((ev) => (
                 <div
                   key={ev.id}

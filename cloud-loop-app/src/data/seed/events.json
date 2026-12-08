@@ -1,5 +1,24 @@
 [
   {
+    "id": "my-2027-make-it-happen-night",
+    "kind": "event",
+    "slug": "my-2027-make-it-happen-night",
+    "title": "My 2027: Make It Happen Night",
+    "org": "Google",
+    "domain": "google.com",
+    "type": "Competition",
+    "date": "2026-12-13",
+    "location": "Online (Google Meet • 3:00 PM)",
+    "deadline": "2026-12-13",
+    "posted": "2026-12-08",
+    "apply_url": "https://producttrialsurvey.geministudentambassador.com/",
+    "prize": "Google Pixel 11 (1 National Winner) & Official Google Participation Certificate for Everyone",
+    "registered": 4500,
+    "source": "curated",
+    "skills": "Google Gemini, Vision Board, AI Image Generation, 60-Second Pitch, 2027 Planning",
+    "description": "Plan your 2027 with Google Gemini and turn your goals into a striking vision board and 3–6 hook motivation track. Pitch in 60 seconds on Sunday, 13 December 2026 at 3:00 PM via Google Meet to win a Google Pixel 11 and Google Participation Certificate."
+  },
+  {
     "id": "gemini-4-sprints",
     "kind": "event",
     "slug": "gemini-4-sprints",
