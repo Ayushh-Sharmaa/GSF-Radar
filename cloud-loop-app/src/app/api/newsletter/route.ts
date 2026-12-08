@@ -3,7 +3,17 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { googleSheetsConfig } from "@/config/env";
 import { validatePhoneForCountry } from "@/config/phoneCountries";
 
+export const runtime = "nodejs";
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// In-memory uniqueness guard per server instance for both email and normalized contact
+const seenEmails = new Set<string>();
+const seenContacts = new Set<string>();
+
+function normalizeContactKey(formatted: string): string {
+  return formatted.replace(/\D/g, "");
+}
 
 export async function POST(req: Request) {
   try {
@@ -36,6 +46,41 @@ export async function POST(req: Request) {
       );
     }
 
+    const contactKey = normalizeContactKey(phoneCheck.formatted);
+
+    if (seenEmails.has(email) || seenContacts.has(contactKey)) {
+      return NextResponse.json(
+        {
+          duplicate: true,
+          error: "Duplicate entry: this email or contact number is already subscribed.",
+        },
+        { status: 409 }
+      );
+    }
+
+    if (supabaseAdmin) {
+      try {
+        const { data: existingEmail } = await supabaseAdmin
+          .from("newsletter_subscribers")
+          .select("email")
+          .eq("email", email)
+          .maybeSingle();
+
+        if (existingEmail) {
+          seenEmails.add(email);
+          return NextResponse.json(
+            {
+              duplicate: true,
+              error: "Duplicate entry: this email address is already subscribed.",
+            },
+            { status: 409 }
+          );
+        }
+      } catch {
+        // Ignore if table schema differs
+      }
+    }
+
     const subscribedAt = new Date().toISOString();
     let sheetSynced = false;
 
@@ -49,9 +94,28 @@ export async function POST(req: Request) {
           contact: phoneCheck.formatted,
           source,
           subscribedAt,
+          checkDuplicate: true,
         }),
         redirect: "follow",
       });
+
+      const contentType = sheetRes.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const sheetJson = await sheetRes.json().catch(() => null);
+        if (sheetJson?.duplicate) {
+          seenEmails.add(email);
+          seenContacts.add(contactKey);
+          return NextResponse.json(
+            {
+              duplicate: true,
+              error:
+                sheetJson.error ||
+                "Duplicate entry: this email or contact number is already subscribed.",
+            },
+            { status: 409 }
+          );
+        }
+      }
 
       if (!sheetRes.ok) {
         throw new Error(`Google Sheets sync failed (${sheetRes.status}).`);
@@ -69,6 +133,9 @@ export async function POST(req: Request) {
         // Ignore optional Supabase fallback errors when Google Sheets is primary
       }
     }
+
+    seenEmails.add(email);
+    seenContacts.add(contactKey);
 
     return NextResponse.json({
       status: "subscribed",

@@ -41,15 +41,6 @@ export async function POST(req: Request) {
 
     const decoded = await adminAuth.verifyIdToken(idToken, true);
 
-    // Require recent authentication (within 10 minutes) before minting a new session cookie
-    const nowSeconds = Math.floor(Date.now() / 1000);
-    if (nowSeconds - decoded.auth_time > 600) {
-      return NextResponse.json(
-        { error: "Recent sign-in required. Please sign in again." },
-        { status: 401 }
-      );
-    }
-
     const sessionCookie = await adminAuth.createSessionCookie(idToken, {
       expiresIn: SESSION_DURATION_MS,
     });

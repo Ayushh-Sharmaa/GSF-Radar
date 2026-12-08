@@ -67,9 +67,9 @@ function mapFirebaseUser(fbUser: FirebaseUser, role = "student"): AuthUser {
   };
 }
 
-async function syncServerSessionCookie(idToken: string): Promise<void> {
+async function syncServerSessionCookie(idToken: string): Promise<boolean> {
   try {
-    await fetch("/api/auth/session", {
+    const res = await fetch("/api/auth/session", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -77,8 +77,9 @@ async function syncServerSessionCookie(idToken: string): Promise<void> {
       },
       body: JSON.stringify({ idToken }),
     });
+    return res.ok;
   } catch {
-    // Non-fatal if network or optional server admin config is unavailable
+    return false;
   }
 }
 
@@ -170,8 +171,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await syncServerSessionCookie(idToken);
 
         const target = getSafeRedirectUrl(redirectUrl, "/dashboard");
-        router.push(target);
-        router.refresh();
+        // Hard navigation ensures the browser sends the newly minted __session cookie
+        // and bypasses any stale unauthenticated RSC prefetch cache for /dashboard.
+        window.location.assign(target);
         return true;
       } catch (err: unknown) {
         setAuthError(mapFirebaseAuthError(err));
@@ -180,7 +182,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsActionLoading(false);
       }
     },
-    [router]
+    []
   );
 
   const signOut = useCallback(async (): Promise<void> => {
