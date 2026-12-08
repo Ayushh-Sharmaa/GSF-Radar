@@ -14,6 +14,14 @@ import {
   ArrowBigUp,
   Bookmark,
   Pin,
+  Bot,
+  Cloud,
+  Palette,
+  Code2,
+  BookOpen,
+  Smartphone,
+  Headphones,
+  Rocket,
 } from "lucide-react";
 import { benefitGroups, allBenefits, FULL_BENEFITS_THREAD_TEXT } from "@/features/insider/data/benefits";
 import type { InsiderThread } from "@/features/insider/data/threads";
@@ -26,6 +34,27 @@ import { cn } from "@/lib/utils";
 const categoryOptions = ["All", ...benefitGroups.map((g) => g.category)];
 const EMPTY_NUMBER_ARRAY: number[] = [];
 const EMPTY_STRING_ARRAY: string[] = [];
+
+function getCategoryIcon(category: string) {
+  switch (category) {
+    case "AI & Developer Tools":
+      return <Bot size={20} className="text-[#D9541E] shrink-0" />;
+    case "Cloud Credits & Hosting":
+      return <Cloud size={20} className="text-[#D9541E] shrink-0" />;
+    case "Design & Productivity":
+      return <Palette size={20} className="text-[#D9541E] shrink-0" />;
+    case "Premium Development Tools":
+      return <Code2 size={20} className="text-[#D9541E] shrink-0" />;
+    case "Learning & Upskilling":
+      return <BookOpen size={20} className="text-[#D9541E] shrink-0" />;
+    case "Technology & Device Discounts":
+      return <Smartphone size={20} className="text-[#D9541E] shrink-0" />;
+    case "Entertainment & Lifestyle":
+      return <Headphones size={20} className="text-[#D9541E] shrink-0" />;
+    default:
+      return <Rocket size={20} className="text-[#D9541E] shrink-0" />;
+  }
+}
 
 export function StudentBenefitsThreadView({ thread }: { thread: InsiderThread }) {
   const { showToast } = useToast();
@@ -229,7 +258,7 @@ export function StudentBenefitsThreadView({ thread }: { thread: InsiderThread })
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-[#111111]/15">
                     <div>
                       <h2 className="font-display text-xl sm:text-2xl font-black text-[#111111] flex items-center gap-2.5">
-                        <span>{group.emoji}</span>
+                        {getCategoryIcon(group.category)}
                         <span>{group.category}</span>
                       </h2>
                       <p className="text-xs font-mono text-[#4E463D] mt-0.5">{group.tagline}</p>

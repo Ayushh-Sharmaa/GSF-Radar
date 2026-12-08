@@ -15,7 +15,7 @@ export interface BenefitGroup {
 export const benefitGroups: BenefitGroup[] = [
   {
     category: "AI & Developer Tools",
-    emoji: "🤖",
+    emoji: "◆",
     tagline: "Frontier AI assistants, coding copilots & IDE packs",
     items: [
       { id: 1, title: "Google AI Plus", perk: "1 year free (India)", category: "AI & Developer Tools" },
@@ -28,7 +28,7 @@ export const benefitGroups: BenefitGroup[] = [
   },
   {
     category: "Cloud Credits & Hosting",
-    emoji: "☁️",
+    emoji: "◈",
     tagline: "Deploy databases, APIs, apps & custom domains free",
     items: [
       { id: 7, title: "Microsoft Azure", perk: "$100 cloud credit for students", category: "Cloud Credits & Hosting" },
@@ -40,7 +40,7 @@ export const benefitGroups: BenefitGroup[] = [
   },
   {
     category: "Design & Productivity",
-    emoji: "🎨",
+    emoji: "✦",
     tagline: "Professional design suites, 3D engines & workspace apps",
     items: [
       { id: 12, title: "Figma Education", perk: "Free premium features & FigJam", category: "Design & Productivity" },
@@ -52,7 +52,7 @@ export const benefitGroups: BenefitGroup[] = [
   },
   {
     category: "Premium Development Tools",
-    emoji: "💻",
+    emoji: "⌘",
     tagline: "Auth, SSH, observability, security & payments sandboxes",
     items: [
       { id: 17, title: "Clerk Pro", perk: "Free while you are a student", category: "Premium Development Tools" },
@@ -65,7 +65,7 @@ export const benefitGroups: BenefitGroup[] = [
   },
   {
     category: "Learning & Upskilling",
-    emoji: "📚",
+    emoji: "▣",
     tagline: "Guided courses, labs, cybersecurity academies & enterprise hubs",
     items: [
       { id: 23, title: "Frontend Masters", perk: "6 months free access", category: "Learning & Upskilling" },
@@ -85,7 +85,7 @@ export const benefitGroups: BenefitGroup[] = [
   },
   {
     category: "Technology & Device Discounts",
-    emoji: "📱",
+    emoji: "◉",
     tagline: "Official hardware & care plans for verified students",
     items: [
       { id: 36, title: "Apple Education Store", perk: "Discounted Mac, iPad & accessories", category: "Technology & Device Discounts" },
@@ -96,7 +96,7 @@ export const benefitGroups: BenefitGroup[] = [
   },
   {
     category: "Entertainment & Lifestyle",
-    emoji: "🎧",
+    emoji: "♪",
     tagline: "Streaming, student travel fares & lifestyle verification portals",
     items: [
       { id: 40, title: "Spotify Premium", perk: "₹69/month student plan in India", category: "Entertainment & Lifestyle" },
@@ -109,7 +109,7 @@ export const benefitGroups: BenefitGroup[] = [
   },
   {
     category: "Community & Career Opportunities",
-    emoji: "🚀",
+    emoji: "→",
     tagline: "Campus ecosystems, conferences & hackathons",
     items: [
       { id: 46, title: "GDG on Campus", perk: "Developer community mentorship & sessions", category: "Community & Career Opportunities" },
@@ -122,7 +122,7 @@ export const benefitGroups: BenefitGroup[] = [
 export const allBenefits: StudentBenefit[] = benefitGroups.flatMap((g) => g.items);
 
 export const FULL_BENEFITS_THREAD_TEXT = [
-  "🎓 48 STUDENT ID BENEFITS YOU SHOULD NOT MISS IN 2027!",
+  "★ 48 STUDENT ID BENEFITS YOU SHOULD NOT MISS IN 2027!",
   "",
   "Your student ID is more than an identity card. Get access to premium tools, cloud credits, learning resources and exclusive discounts.",
   "",
@@ -131,8 +131,8 @@ export const FULL_BENEFITS_THREAD_TEXT = [
     ...g.items.map((item) => `${item.id}. ${item.title} – ${item.perk}`),
     "",
   ]),
-  "⚠️ IMPORTANT NOTE:",
+  "[!] IMPORTANT NOTE:",
   "Offers depend on your country, student eligibility, verification status and availability. Check the official terms before applying.",
   "",
-  "📌 Save this thread and share it with your fellow students — curated by GSF RADAR.",
+  "→ Save this thread and share it with your fellow students — curated by GSF RADAR.",
 ].join("\n");
