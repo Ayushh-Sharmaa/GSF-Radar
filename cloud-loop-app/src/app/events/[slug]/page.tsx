@@ -983,6 +983,58 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
 function GeminiSideQuestPage({ event }: { event: Event }) {
   const { showToast } = useToast();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [hasApplied, setHasApplied] = useState(false);
+  const [appliedCount, setAppliedCount] = useState<number | null>(null);
+  const [savingApplied, setSavingApplied] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("sidequest_irl_applied") === "true";
+    setHasApplied(saved);
+
+    let active = true;
+    fetch("/api/events/side-quest-applied", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && typeof data?.appliedCount === "number") {
+          setAppliedCount(data.appliedCount);
+        }
+      })
+      .catch(() => {
+        // Keep fallback state if offline
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toggleApplied = async () => {
+    if (savingApplied) return;
+    const next = !hasApplied;
+    setHasApplied(next);
+    localStorage.setItem("sidequest_irl_applied", next ? "true" : "false");
+    setAppliedCount((prev) => Math.max(0, (prev ?? 0) + (next ? 1 : -1)));
+    setSavingApplied(true);
+
+    try {
+      const res = await fetch("/api/events/side-quest-applied", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ applied: next }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data?.appliedCount === "number") {
+          setAppliedCount(data.appliedCount);
+        }
+      }
+      showToast(next ? "Marked as Applied!" : "Removed Applied status", "success");
+    } catch {
+      showToast(next ? "Saved Applied status locally." : "Removed Applied status.", "info");
+    } finally {
+      setSavingApplied(false);
+    }
+  };
 
   const ambassadorFields = [
     { label: "How Did You Hear About This?", value: "Google Student Ambassador" },
@@ -1023,6 +1075,10 @@ function GeminiSideQuestPage({ event }: { event: Event }) {
                 <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#EAE3D2] text-[#111111] border border-[#111111]/20">
                   Deadline: 15 December 2026
                 </span>
+                <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#FAF6ED] text-[#111111] border border-[#111111] inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#D9541E] animate-pulse" />
+                  Live: {(appliedCount ?? 0).toLocaleString()} Applied
+                </span>
               </div>
               <h1 className="font-display text-3xl md:text-4xl font-black text-[#111111]">
                 Google Gemini Side Quest IRL
@@ -1058,6 +1114,32 @@ function GeminiSideQuestPage({ event }: { event: Event }) {
             >
               <Video size={15} className="text-[#D9541E]" /> Watch Video Short
             </a>
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={hasApplied}
+              disabled={savingApplied}
+              onClick={toggleApplied}
+              className={cn(
+                "px-5 py-3 rounded-full border-2 text-sm font-bold inline-flex items-center gap-2.5 min-h-[44px] transition-all cursor-pointer",
+                hasApplied
+                  ? "bg-[#111111] text-[#F3EEE3] border-[#D9541E] shadow-[3px_3px_0_#D9541E]"
+                  : "bg-[#FAF6ED] text-[#111111] border-[#111111] hover:border-[#D9541E]"
+              )}
+            >
+              <span
+                className={cn(
+                  "w-4 h-4 rounded border-2 flex items-center justify-center shrink-0",
+                  hasApplied ? "bg-[#D9541E] border-[#D9541E] text-[#F3EEE3]" : "border-[#111111] bg-white"
+                )}
+              >
+                {hasApplied && <Check size={12} strokeWidth={3} />}
+              </span>
+              <span>{hasApplied ? "I Have Applied" : "Mark as Applied"}</span>
+              <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[#D9541E]/15 text-[#D9541E]">
+                {(appliedCount ?? 0).toLocaleString()}
+              </span>
+            </button>
           </div>
         </div>
       </div>
