@@ -988,8 +988,9 @@ function GeminiSideQuestPage({ event }: { event: Event }) {
   const [savingApplied, setSavingApplied] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("sidequest_irl_applied") === "true";
-    setHasApplied(saved);
+    const raf = requestAnimationFrame(() => {
+      setHasApplied(localStorage.getItem("sidequest_irl_applied") === "true");
+    });
 
     let active = true;
     fetch("/api/events/side-quest-applied", { cache: "no-store" })
@@ -1005,6 +1006,7 @@ function GeminiSideQuestPage({ event }: { event: Event }) {
 
     return () => {
       active = false;
+      cancelAnimationFrame(raf);
     };
   }, []);
 
