@@ -345,7 +345,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
       title: "Join Google Meet at 3:00 PM (13 Dec, Sunday)",
       desc: "All forms above must be filled BEFORE the Meet. Venue: Online (Google Meet) — the link will be shared via email & WhatsApp. Join for at least 2 min per email and pitch in 60 seconds.",
       linkLabel: "Join WhatsApp Group for Meet Link",
-      linkUrl: "https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4",
+      linkUrl: "https://chat.whatsapp.com/JQ71qL7v3fz54ICBhJqJ16",
     },
   ];
 
@@ -409,7 +409,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
               Step 2: Post-Survey Feedback Form <ExternalLink size={14} />
             </a>
             <a
-              href="https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4"
+              href="https://chat.whatsapp.com/JQ71qL7v3fz54ICBhJqJ16"
               target="_blank"
               rel="noopener noreferrer"
               className="px-5 py-3 rounded-full border-2 border-[#111111] bg-[#FAF6ED] text-xs sm:text-sm font-bold text-[#111111] hover:border-[#D9541E] inline-flex items-center gap-2 min-h-[44px]"
@@ -656,7 +656,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <a
-                    href="https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4"
+                    href="https://chat.whatsapp.com/JQ71qL7v3fz54ICBhJqJ16"
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => toggleChecklistItem("meetJoined", true)}
@@ -705,7 +705,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
               <li>
                 <strong className="text-[#111111]">Event Venue &amp; Meet Link:</strong> The event is <strong className="text-[#111111]">Online at Google Meet</strong> on <strong className="text-[#111111]">Sunday, 13 December at 3:00 PM</strong>. The Meet link will be shared via <strong className="text-[#D9541E]">email</strong> and inside the{" "}
                 <a
-                  href="https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4"
+                  href="https://chat.whatsapp.com/JQ71qL7v3fz54ICBhJqJ16"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#D9541E] font-bold underline"
@@ -945,7 +945,7 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                   </div>
                 </button>
                 <a
-                  href="https://chat.whatsapp.com/Egu1fLlQST52Zkyh8SdVk4"
+                  href="https://chat.whatsapp.com/JQ71qL7v3fz54ICBhJqJ16"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => toggleChecklistItem("meetJoined", true)}
