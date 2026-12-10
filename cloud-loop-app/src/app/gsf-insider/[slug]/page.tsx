@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getInsiderThreadBySlug } from "@/features/insider/data/threads";
 import { StudentBenefitsThreadView } from "@/features/insider/components/StudentBenefitsThreadView";
 import { ArticleThreadView } from "@/features/insider/components/ArticleThreadView";
+import { RequireAuthGate } from "@/components/auth/RequireAuthGate";
 
 export default function GsfInsiderThreadPage({
   params,
@@ -18,9 +19,13 @@ export default function GsfInsiderThreadPage({
     notFound();
   }
 
-  if (thread.slug === "48-student-id-benefits-2027") {
-    return <StudentBenefitsThreadView thread={thread} />;
-  }
-
-  return <ArticleThreadView thread={thread} />;
+  return (
+    <RequireAuthGate resourceLabel="thread">
+      {thread.slug === "48-student-id-benefits-2027" ? (
+        <StudentBenefitsThreadView thread={thread} />
+      ) : (
+        <ArticleThreadView thread={thread} />
+      )}
+    </RequireAuthGate>
+  );
 }
