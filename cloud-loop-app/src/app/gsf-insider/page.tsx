@@ -32,18 +32,24 @@ export default function GsfInsiderFeedPage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/insider/upvotes", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data?.counts && typeof data.counts === "object") {
-          setUpvoteCounts(data.counts as Record<string, number>);
-        }
-      })
-      .catch(() => {
-        // Keep local defaults if offline
-      });
+    const loadCounts = () => {
+      fetch("/api/insider/upvotes", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (active && data?.counts && typeof data.counts === "object") {
+            setUpvoteCounts(data.counts as Record<string, number>);
+          }
+        })
+        .catch(() => {
+          // Keep local defaults if offline
+        });
+    };
+
+    loadCounts();
+    window.addEventListener("focus", loadCounts);
     return () => {
       active = false;
+      window.removeEventListener("focus", loadCounts);
     };
   }, []);
 
