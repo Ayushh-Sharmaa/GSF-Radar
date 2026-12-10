@@ -1,7 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import type { DecodedIdToken } from "firebase-admin/auth";
-import { getFirebaseAdminAuth } from "@/lib/firebase/admin";
+import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 import {
   SESSION_COOKIE_NAME,
   SESSION_DURATION_MS,
@@ -25,16 +24,54 @@ export interface AuthenticatedServerUser {
   role: string;
 }
 
-function mapDecodedToken(decoded: DecodedIdToken): AuthenticatedServerUser {
-  const claimRole = typeof decoded.role === "string" ? decoded.role : "student";
+const FIREBASE_JWKS = createRemoteJWKSet(
+  new URL(
+    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
+  )
+);
+
+function getFirebaseProjectId(): string {
+  return (
+    process.env.FIREBASE_PROJECT_ID ||
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
+    ""
+  ).trim();
+}
+
+function mapJwtPayload(payload: JWTPayload & Record<string, unknown>): AuthenticatedServerUser | null {
+  const uid =
+    (typeof payload.uid === "string" && payload.uid) ||
+    (typeof payload.sub === "string" && payload.sub) ||
+    (typeof payload.user_id === "string" && payload.user_id) ||
+    "";
+  if (!uid) return null;
+
   return {
-    uid: decoded.uid,
-    email: decoded.email ?? null,
-    emailVerified: Boolean(decoded.email_verified),
-    name: typeof decoded.name === "string" ? decoded.name : null,
-    picture: typeof decoded.picture === "string" ? decoded.picture : null,
-    role: claimRole,
+    uid,
+    email: typeof payload.email === "string" ? payload.email : null,
+    emailVerified: Boolean(payload.email_verified),
+    name: typeof payload.name === "string" ? payload.name : null,
+    picture: typeof payload.picture === "string" ? payload.picture : null,
+    role: typeof payload.role === "string" ? payload.role : "student",
   };
+}
+
+export async function verifyFirebaseIdToken(
+  idToken: string
+): Promise<AuthenticatedServerUser | null> {
+  const projectId = getFirebaseProjectId();
+  if (!projectId || !idToken) return null;
+
+  try {
+    const { payload } = await jwtVerify(idToken, FIREBASE_JWKS, {
+      algorithms: ["RS256"],
+      audience: projectId,
+      issuer: `https://securetoken.google.com/${projectId}`,
+    });
+    return mapJwtPayload(payload as JWTPayload & Record<string, unknown>);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -68,8 +105,8 @@ export function verifyCsrfRequest(req: Request): { ok: boolean; reason?: string 
 }
 
 /**
- * Verifies either an Authorization Bearer ID token or the HTTP-only __session cookie.
- * Enforces revocation checks via Firebase Admin SDK.
+ * Verifies either an Authorization Bearer ID token (via Google JWKS / jose, zero native deps)
+ * or the HTTP-only __session cookie (lazy-loading firebase-admin only when a session cookie is present).
  */
 export async function getVerifiedServerUser(req?: Request): Promise<AuthenticatedServerUser | null> {
   let bearerToken = "";
@@ -80,31 +117,28 @@ export async function getVerifiedServerUser(req?: Request): Promise<Authenticate
     }
   }
 
-  let sessionCookie = "";
-  if (!bearerToken) {
-    try {
-      const cookieStore = await cookies();
-      sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value ?? "";
-    } catch {
-      sessionCookie = "";
-    }
+  if (bearerToken) {
+    return verifyFirebaseIdToken(bearerToken);
   }
 
-  if (!bearerToken && !sessionCookie) {
+  let sessionCookie = "";
+  try {
+    const cookieStore = await cookies();
+    sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value ?? "";
+  } catch {
+    sessionCookie = "";
+  }
+
+  if (!sessionCookie) {
     return null;
   }
 
   try {
+    const { getFirebaseAdminAuth } = await import("@/lib/firebase/admin");
     const adminAuth = getFirebaseAdminAuth();
     if (!adminAuth) return null;
-
-    if (bearerToken) {
-      const decoded = await adminAuth.verifyIdToken(bearerToken, true);
-      return mapDecodedToken(decoded);
-    }
-
     const decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
-    return mapDecodedToken(decoded);
+    return mapJwtPayload(decoded as unknown as JWTPayload & Record<string, unknown>);
   } catch {
     return null;
   }

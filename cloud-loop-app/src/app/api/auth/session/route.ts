@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { getFirebaseAdminAuth } from "@/lib/firebase/admin";
 import {
   SESSION_COOKIE_NAME,
   SESSION_DURATION_MS,
   verifyCsrfRequest,
+  verifyFirebaseIdToken,
   getVerifiedServerUser,
 } from "@/lib/auth/server";
 import { checkRateLimitDistributed, getClientIp } from "@/lib/security/rateLimit";
@@ -41,14 +41,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
   }
 
-  const adminAuth = getFirebaseAdminAuth();
-  if (!adminAuth) {
-    return NextResponse.json(
-      { error: "Authentication service is temporarily unavailable." },
-      { status: 503 }
-    );
-  }
-
   try {
     const body = parsedBody.data;
     const idToken = typeof body?.idToken === "string" ? body.idToken.trim() : "";
@@ -56,27 +48,41 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid Firebase ID token." }, { status: 400 });
     }
 
-    const decoded = await adminAuth.verifyIdToken(idToken, true);
+    const verified = await verifyFirebaseIdToken(idToken);
+    if (!verified) {
+      return NextResponse.json({ error: "Invalid or expired session token." }, { status: 401 });
+    }
 
-    const sessionCookie = await adminAuth.createSessionCookie(idToken, {
-      expiresIn: SESSION_DURATION_MS,
-    });
+    let sessionCookie: string | null = null;
+    try {
+      const { getFirebaseAdminAuth } = await import("@/lib/firebase/admin");
+      const adminAuth = getFirebaseAdminAuth();
+      if (adminAuth) {
+        sessionCookie = await adminAuth.createSessionCookie(idToken, {
+          expiresIn: SESSION_DURATION_MS,
+        });
+      }
+    } catch {
+      sessionCookie = null;
+    }
 
     const response = NextResponse.json({
       authenticated: true,
-      uid: decoded.uid,
-      role: typeof decoded.role === "string" ? decoded.role : "student",
+      uid: verified.uid,
+      role: verified.role,
     });
 
-    response.cookies.set({
-      name: SESSION_COOKIE_NAME,
-      value: sessionCookie,
-      maxAge: Math.floor(SESSION_DURATION_MS / 1000),
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    });
+    if (sessionCookie) {
+      response.cookies.set({
+        name: SESSION_COOKIE_NAME,
+        value: sessionCookie,
+        maxAge: Math.floor(SESSION_DURATION_MS / 1000),
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+      });
+    }
 
     return response;
   } catch {
@@ -99,18 +105,19 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: csrf.reason || "Forbidden" }, { status: 403 });
   }
 
-  const adminAuth = getFirebaseAdminAuth();
-  if (adminAuth) {
-    try {
+  try {
+    const { getFirebaseAdminAuth } = await import("@/lib/firebase/admin");
+    const adminAuth = getFirebaseAdminAuth();
+    if (adminAuth) {
       const cookieStore = await cookies();
       const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
       if (sessionCookie) {
         const decoded = await adminAuth.verifySessionCookie(sessionCookie, false);
         await adminAuth.revokeRefreshTokens(decoded.uid);
       }
-    } catch {
-      // Ignore already-expired cookies on sign out
     }
+  } catch {
+    // Ignore already-expired cookies or admin unavailable on sign out
   }
 
   const response = NextResponse.json({ authenticated: false });
