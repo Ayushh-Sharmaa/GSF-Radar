@@ -68,8 +68,8 @@ export function ArticleThreadView({ thread }: { thread: InsiderThread }) {
   const { showToast } = useToast();
   const content = articleThreadContents[thread.slug];
 
-  const [upvotedSlugs, toggleUpvotedSlug] = useInsiderStringArray("gsf_insider_upvoted_threads_v1", EMPTY_SLUGS);
-  const [savedSlugs, toggleSavedSlug] = useInsiderStringArray("gsf_insider_saved_threads_v1", EMPTY_SLUGS);
+  const [upvotedSlugs, toggleUpvotedSlug] = useInsiderStringArray("gsf_insider_upvotes", EMPTY_SLUGS);
+  const [savedSlugs, toggleSavedSlug] = useInsiderStringArray("gsf_insider_saved", EMPTY_SLUGS);
   const [search, setSearch] = useState("");
   const [copiedThread, setCopiedThread] = useState(false);
 

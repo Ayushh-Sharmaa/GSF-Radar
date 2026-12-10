@@ -50,10 +50,26 @@ export default function GsfInsiderFeedPage() {
     });
 
     if (sortBy === "pinned") {
-      return [...list].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+      return [...list].sort((a, b) => {
+        const aIdx = upvotedSlugs.indexOf(a.slug);
+        const bIdx = upvotedSlugs.indexOf(b.slug);
+        const aUp = aIdx !== -1 ? 1 : 0;
+        const bUp = bIdx !== -1 ? 1 : 0;
+        if (bUp !== aUp) return bUp - aUp;
+        if (aUp && bUp && bIdx !== aIdx) return bIdx - aIdx;
+        return Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
+      });
     }
-    return list;
-  }, [search, sortBy]);
+    return [...list].sort((a, b) => {
+      const aIdx = upvotedSlugs.indexOf(a.slug);
+      const bIdx = upvotedSlugs.indexOf(b.slug);
+      const aUp = aIdx !== -1 ? 1 : 0;
+      const bUp = bIdx !== -1 ? 1 : 0;
+      if (bUp !== aUp) return bUp - aUp;
+      if (aUp && bUp && bIdx !== aIdx) return bIdx - aIdx;
+      return 0;
+    });
+  }, [search, sortBy, upvotedSlugs]);
 
   return (
     <div className="min-h-screen bg-[#F3EEE3] style-swiss text-[#111111] pt-24 pb-16">
