@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -14,6 +14,7 @@ import {
   Pin,
   Layers,
   ExternalLink,
+  BadgeCheck,
 } from "lucide-react";
 import type { InsiderThread } from "@/features/insider/data/threads";
 import { articleThreadContents } from "@/features/insider/data/articleThreads";
@@ -72,6 +73,22 @@ export function ArticleThreadView({ thread }: { thread: InsiderThread }) {
   const [savedSlugs, toggleSavedSlug] = useInsiderStringArray("gsf_insider_saved", EMPTY_SLUGS);
   const [search, setSearch] = useState("");
   const [copiedThread, setCopiedThread] = useState(false);
+  const [upvoteCount, setUpvoteCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/insider/upvotes", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && typeof data?.counts?.[thread.slug] === "number") {
+          setUpvoteCount(data.counts[thread.slug]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [thread.slug]);
 
   const isUpvoted = upvotedSlugs.includes(thread.slug);
   const isSaved = savedSlugs.includes(thread.slug);
@@ -108,8 +125,21 @@ export function ArticleThreadView({ thread }: { thread: InsiderThread }) {
     ].join("\n");
   }, [content, thread]);
 
-  const toggleUpvote = () => {
-    toggleUpvotedSlug(thread.slug);
+  const toggleUpvote = async () => {
+    const added = toggleUpvotedSlug(thread.slug);
+    const delta = added ? 1 : -1;
+    setUpvoteCount((c) => Math.max(0, c + delta));
+    try {
+      const res = await fetch("/api/insider/upvotes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: thread.slug, delta }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data?.count === "number") setUpvoteCount(data.count);
+      }
+    } catch {}
   };
 
   const toggleBookmark = () => {
@@ -181,8 +211,9 @@ export function ArticleThreadView({ thread }: { thread: InsiderThread }) {
           </h1>
 
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#4E463D] mb-4">
-            <span>
+            <span className="inline-flex items-center gap-1">
               Posted by <strong className="text-[#111111]">{thread.authorName}</strong>
+              <BadgeCheck size={14} className="text-[#1D9BF0] shrink-0" aria-label="Verified" />
             </span>
             <span>•</span>
             <span>{thread.publishedLabel}</span>
@@ -208,6 +239,9 @@ export function ArticleThreadView({ thread }: { thread: InsiderThread }) {
             >
               <ArrowBigUp size={15} className={isUpvoted ? "fill-[#D9541E] text-[#D9541E]" : ""} />
               <span>{isUpvoted ? "Upvoted" : "Upvote"}</span>
+              <span className="font-mono px-1.5 py-0.5 rounded bg-[#D9541E]/15 text-[#D9541E]">
+                {upvoteCount}
+              </span>
             </button>
 
             <button

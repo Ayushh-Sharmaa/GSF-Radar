@@ -191,5 +191,22 @@
     "apply_url": "mailto:hrteam@beastlife.in?subject=Application%20-%20Influencer%20Marketing%20Internship",
     "skills": "Influencer Marketing, Creator Coordination, Fitness Community",
     "description": "BeastLife is hiring 2 Influencer Marketing Interns in Gurugram (Work From Office). Send your CV to hrteam@beastlife.in."
+  },
+  {
+    "id": "hortizi-founders-office-intern",
+    "kind": "internship",
+    "slug": "hortizi-founders-office-intern",
+    "org": "Hortizi",
+    "domain": "hortizi.in",
+    "title": "Founder's Office Intern",
+    "location": "Remote / India",
+    "mode": "Remote",
+    "stipend": "Certificate + LoR + Mentorship",
+    "duration": "Internship",
+    "deadline": "2027-01-31",
+    "posted": "2026-12-10",
+    "apply_url": "mailto:hr@hortizi.in?subject=Application%20-%20Founder%27s%20Office%20Intern",
+    "skills": "Founders Office, Startup Operations, Strategy, Research, Freshers Welcome",
+    "description": "We're hiring enthusiastic Founder's Office Interns at Hortizi! Freshers & college students welcome. Benefits include Internship Certificate, Letter of Recommendation, and real startup experience & mentorship. Send your resume to hr@hortizi.in."
   }
 ]

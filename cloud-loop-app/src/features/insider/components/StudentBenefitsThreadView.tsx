@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -14,6 +14,7 @@ import {
   ArrowBigUp,
   Bookmark,
   Pin,
+  BadgeCheck,
   Bot,
   Cloud,
   Palette,
@@ -64,6 +65,22 @@ export function StudentBenefitsThreadView({ thread }: { thread: InsiderThread })
   const [checkedIds, toggleClaimedId] = useInsiderNumberArray("gsf_insider_claimed", EMPTY_NUMBER_ARRAY);
   const [upvotedSlugs, toggleUpvotedSlug] = useInsiderStringArray("gsf_insider_upvotes", EMPTY_STRING_ARRAY);
   const [savedSlugs, toggleSavedSlug] = useInsiderStringArray("gsf_insider_saved", EMPTY_STRING_ARRAY);
+  const [upvoteCount, setUpvoteCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/insider/upvotes", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && typeof data?.counts?.[thread.slug] === "number") {
+          setUpvoteCount(data.counts[thread.slug]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [thread.slug]);
 
   const upvoted = upvotedSlugs.includes(thread.slug);
   const saved = savedSlugs.includes(thread.slug);
@@ -73,9 +90,22 @@ export function StudentBenefitsThreadView({ thread }: { thread: InsiderThread })
     showToast(added ? `Marked #${id} ${title} as claimed` : `Unmarked #${id} ${title}`, "success");
   };
 
-  const toggleUpvote = () => {
+  const toggleUpvote = async () => {
     const added = toggleUpvotedSlug(thread.slug);
+    const delta = added ? 1 : -1;
+    setUpvoteCount((c) => Math.max(0, c + delta));
     showToast(added ? "Upvoted thread!" : "Removed upvote", "success");
+    try {
+      const res = await fetch("/api/insider/upvotes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: thread.slug, delta }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data?.count === "number") setUpvoteCount(data.count);
+      }
+    } catch {}
   };
 
   const toggleSave = () => {
@@ -148,7 +178,7 @@ export function StudentBenefitsThreadView({ thread }: { thread: InsiderThread })
                 )}
               >
                 <ArrowBigUp size={18} className={cn(upvoted && "fill-[#111111]")} />
-                <span>{upvoted ? "Upvoted" : "Upvote"}</span>
+                <span>{upvoted ? "Upvoted" : "Upvote"} ({upvoteCount})</span>
               </button>
 
               <button
@@ -185,8 +215,11 @@ export function StudentBenefitsThreadView({ thread }: { thread: InsiderThread })
                   </span>
                 </div>
 
-                <p className="text-xs font-mono text-[#4E463D] mb-2">
-                  Posted by <strong className="text-[#111111]">{thread.authorName}</strong> • {thread.publishedLabel}
+                <p className="text-xs font-mono text-[#4E463D] mb-2 inline-flex items-center gap-1 flex-wrap">
+                  <span>Posted by</span>
+                  <strong className="text-[#111111]">{thread.authorName}</strong>
+                  <BadgeCheck size={14} className="text-[#1D9BF0] shrink-0" aria-label="Verified" />
+                  <span>• {thread.publishedLabel}</span>
                 </p>
 
                 <h1 className="font-display text-3xl sm:text-5xl font-black text-[#111111] leading-tight mb-3">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -12,6 +12,7 @@ import {
   Share2,
   Flame,
   Clock,
+  BadgeCheck,
 } from "lucide-react";
 import { insiderThreads } from "@/features/insider/data/threads";
 import { useInsiderStringArray } from "@/features/insider/hooks/useInsiderStorage";
@@ -27,10 +28,49 @@ export default function GsfInsiderFeedPage() {
   const [sortBy, setSortBy] = useState<"pinned" | "latest">("pinned");
   const [upvotedSlugs, toggleUpvotedSlug] = useInsiderStringArray("gsf_insider_upvotes", EMPTY_STRING_ARRAY);
   const [savedSlugs, toggleSavedSlug] = useInsiderStringArray("gsf_insider_saved", EMPTY_STRING_ARRAY);
+  const [upvoteCounts, setUpvoteCounts] = useState<Record<string, number>>({});
 
-  const toggleUpvote = (slug: string) => {
+  useEffect(() => {
+    let active = true;
+    fetch("/api/insider/upvotes", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.counts && typeof data.counts === "object") {
+          setUpvoteCounts(data.counts as Record<string, number>);
+        }
+      })
+      .catch(() => {
+        // Keep local defaults if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toggleUpvote = async (slug: string) => {
     const added = toggleUpvotedSlug(slug);
+    const delta = added ? 1 : -1;
+    setUpvoteCounts((prev) => ({
+      ...prev,
+      [slug]: Math.max(0, (prev[slug] ?? 0) + delta),
+    }));
     showToast(added ? "Upvoted thread!" : "Removed upvote", "success");
+
+    try {
+      const res = await fetch("/api/insider/upvotes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, delta }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.counts && typeof data.counts === "object") {
+          setUpvoteCounts(data.counts as Record<string, number>);
+        }
+      }
+    } catch {
+      // Optimistic count kept if offline
+    }
   };
 
   const toggleSave = (slug: string) => {
@@ -49,27 +89,15 @@ export default function GsfInsiderFeedPage() {
       );
     });
 
-    if (sortBy === "pinned") {
-      return [...list].sort((a, b) => {
-        const aIdx = upvotedSlugs.indexOf(a.slug);
-        const bIdx = upvotedSlugs.indexOf(b.slug);
-        const aUp = aIdx !== -1 ? 1 : 0;
-        const bUp = bIdx !== -1 ? 1 : 0;
-        if (bUp !== aUp) return bUp - aUp;
-        if (aUp && bUp && bIdx !== aIdx) return bIdx - aIdx;
-        return Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
-      });
-    }
     return [...list].sort((a, b) => {
-      const aIdx = upvotedSlugs.indexOf(a.slug);
-      const bIdx = upvotedSlugs.indexOf(b.slug);
-      const aUp = aIdx !== -1 ? 1 : 0;
-      const bUp = bIdx !== -1 ? 1 : 0;
-      if (bUp !== aUp) return bUp - aUp;
-      if (aUp && bUp && bIdx !== aIdx) return bIdx - aIdx;
+      const countDiff = (upvoteCounts[b.slug] ?? 0) - (upvoteCounts[a.slug] ?? 0);
+      if (countDiff !== 0) return countDiff;
+      if (sortBy === "pinned") {
+        return Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
+      }
       return 0;
     });
-  }, [search, sortBy, upvotedSlugs]);
+  }, [search, sortBy, upvoteCounts]);
 
   return (
     <div className="min-h-screen bg-[#F3EEE3] style-swiss text-[#111111] pt-24 pb-16">
@@ -167,14 +195,15 @@ export default function GsfInsiderFeedPage() {
             {filteredThreads.map((thread, idx) => {
               const isUpvoted = upvotedSlugs.includes(thread.slug);
               const isSaved = savedSlugs.includes(thread.slug);
+              const count = upvoteCounts[thread.slug] ?? 0;
 
               return (
                 <RevealOnScroll key={thread.slug}>
                   <article className="style-editorial-card overflow-hidden transition-all hover:border-[#D9541E]">
                     <div className="flex items-stretch">
                       {/* Left Reddit Vote + Number Column */}
-                      <div className="flex flex-col items-center justify-center gap-2 px-3 sm:px-4 py-4 bg-[#EAE3D2]/80 border-r border-[#111111]/15 shrink-0">
-                        <span className="font-mono text-xs font-black text-[#4E463D]">
+                      <div className="flex flex-col items-center justify-center gap-1.5 px-3 sm:px-4 py-4 bg-[#EAE3D2]/80 border-r border-[#111111]/15 shrink-0">
+                        <span className="font-mono text-[11px] font-black text-[#4E463D]">
                           #{idx + 1}
                         </span>
                         <button
@@ -191,6 +220,9 @@ export default function GsfInsiderFeedPage() {
                         >
                           <ArrowBigUp size={18} className={cn(isUpvoted && "fill-[#111111]")} />
                         </button>
+                        <span className="font-mono text-xs font-black text-[#111111]">
+                          {count}
+                        </span>
                       </div>
 
                       {/* Main Thread Row (Click opens full thread page) */}
@@ -208,8 +240,10 @@ export default function GsfInsiderFeedPage() {
                             <span className="px-2 py-0.5 rounded-full bg-[#D9541E]/15 border border-[#D9541E]/40 text-[#9B2F0C] font-bold">
                               {thread.flair}
                             </span>
-                            <span>
-                              Posted by <strong className="text-[#111111]">{thread.authorName}</strong> • {thread.publishedLabel}
+                            <span className="inline-flex items-center gap-1 flex-wrap">
+                              Posted by <strong className="text-[#111111]">{thread.authorName}</strong>
+                              <BadgeCheck size={13} className="text-[#1D9BF0] shrink-0" aria-label="Verified" />
+                              <span>• {thread.publishedLabel}</span>
                             </span>
                           </div>
 
