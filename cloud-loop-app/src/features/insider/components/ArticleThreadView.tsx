@@ -104,7 +104,7 @@ export function ArticleThreadView({ thread }: { thread: InsiderThread }) {
         "",
       ]),
       ...(content.footerNote ? [content.footerNote, ""] : []),
-      "→ Curated by GSF RADAR (https://gsf-radar.vercel.app/gsf-insider)",
+      "→ Curated by GSF RADAR — For more, check https://gsf-radar.vercel.app/",
     ].join("\n");
   }, [content, thread]);
 

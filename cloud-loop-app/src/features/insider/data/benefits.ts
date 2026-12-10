@@ -135,4 +135,5 @@ export const FULL_BENEFITS_THREAD_TEXT = [
   "Offers depend on your country, student eligibility, verification status and availability. Check the official terms before applying.",
   "",
   "→ Save this thread and share it with your fellow students — curated by GSF RADAR.",
+  "For more, check https://gsf-radar.vercel.app/",
 ].join("\n");
