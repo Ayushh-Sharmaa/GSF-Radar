@@ -28,7 +28,7 @@ async function readSheetsUpvotes(voterKey?: string): Promise<{
   counts: Record<string, number>;
   userUpvotedSlugs?: string[];
 } | null> {
-  const url = googleSheetsConfig.webhookUrl;
+  const url = googleSheetsConfig.insiderUpvotesWebhookUrl || googleSheetsConfig.webhookUrl;
   if (!url) return null;
   try {
     const sep = url.includes("?") ? "&" : "?";
@@ -73,7 +73,7 @@ async function postSheetsUpvote(params: {
   counts: Record<string, number>;
   userUpvotedSlugs?: string[];
 } | null> {
-  const url = googleSheetsConfig.webhookUrl;
+  const url = googleSheetsConfig.insiderUpvotesWebhookUrl || googleSheetsConfig.webhookUrl;
   if (!url) return null;
   try {
     const res = await fetch(url, {

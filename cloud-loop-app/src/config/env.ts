@@ -36,10 +36,11 @@ export const appConfig = {
   isProd: process.env.NODE_ENV === "production",
 };
 
-/** Google Sheets Apps Script webhook for subscriber & event registration collection */
+/** Google Sheets Apps Script webhook for subscriber, event registration & insider upvote collection */
 export const googleSheetsConfig = {
   webhookUrl: (process.env.GOOGLE_SHEETS_WEBHOOK_URL ?? "").trim(),
   my2027WebhookUrl: (process.env.MY_2027_SHEETS_WEBHOOK_URL ?? "").trim(),
+  insiderUpvotesWebhookUrl: (process.env.INSIDER_UPVOTES_SHEETS_WEBHOOK_URL ?? "").trim(),
 };
 
 /**

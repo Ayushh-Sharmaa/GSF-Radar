@@ -1,10 +1,7 @@
 /**
- * Google Apps Script handler for your existing GSF RADAR Subscription Spreadsheet.
- * Adds support for the "Insider Thread Upvotes" tab alongside your existing
- * subscriber collection in doGet / doPost.
- *
- * Columns created automatically in "Insider Thread Upvotes":
- *   Slug | Thread Heading | Upvote Count | Voter Emails/UIDs | Updated At
+ * Standalone Google Apps Script for the dedicated "GSF Insider Thread Upvotes" Google Sheet.
+ * Paste this entire file into: Extensions -> Apps Script -> Code.gs, then Deploy as Web App
+ * (Execute as: Me | Who has access: Anyone).
  */
 
 const UPVOTE_SHEET_NAME = "Insider Thread Upvotes";
@@ -19,12 +16,13 @@ function getOrCreateUpvoteSheet(ss) {
   return sheet;
 }
 
-function handleGetUpvotes(ss, voterEmail) {
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = getOrCreateUpvoteSheet(ss);
   const rows = sheet.getDataRange().getValues();
   const counts = {};
   const userUpvotedSlugs = [];
-  const normalizedVoter = String(voterEmail || "").trim().toLowerCase();
+  const normalizedVoter = String((e && e.parameter && e.parameter.email) || "").trim().toLowerCase();
 
   for (let i = 1; i < rows.length; i++) {
     const slug = String(rows[i][0] || "").trim();
@@ -39,14 +37,16 @@ function handleGetUpvotes(ss, voterEmail) {
   }
 
   return ContentService.createTextOutput(
-    JSON.stringify({ ok: true, counts: counts, userUpvotedSlugs: userUpvotedSlugs })
+    JSON.stringify({ ok: true, sheetName: UPVOTE_SHEET_NAME, counts: counts, userUpvotedSlugs: userUpvotedSlugs })
   ).setMimeType(ContentService.MimeType.JSON);
 }
 
-function handlePostUpvote(ss, payload) {
+function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    const payload = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = getOrCreateUpvoteSheet(ss);
     const slug = String(payload.slug || "").trim();
     const title = String(payload.title || slug).trim();
@@ -81,7 +81,6 @@ function handlePostUpvote(ss, payload) {
       sheet.getRange(targetRowIndex, 2, 1, 4).setValues([[title, nextCount, nextVoters.join(", "), nowIso]]);
     }
 
-    // Recompute full counts map
     const updatedRows = sheet.getDataRange().getValues();
     const counts = {};
     const userUpvotedSlugs = [];
