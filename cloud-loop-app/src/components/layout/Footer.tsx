@@ -69,8 +69,13 @@ export function Footer() {
               </a>
             </div>
 
-            {/* Newsletter Form */}
-            <SubscribeForm variant="footer" />
+            {/* Subscription Form Card */}
+            <div className="rounded-2xl border-2 border-[#111111] bg-[#FAF6ED] p-4 sm:p-5 shadow-[4px_4px_0_#D9541E]">
+              <p className="font-mono font-bold text-[11px] uppercase tracking-widest text-[#D9541E] mb-2">
+                Subscribe for Opportunity Alerts
+              </p>
+              <SubscribeForm variant="footer" />
+            </div>
           </div>
 
           {/* Link Sections */}
