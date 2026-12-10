@@ -18,6 +18,7 @@ const cspHeader = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  serverExternalPackages: ["firebase-admin"],
   images: {
     remotePatterns: [
       {

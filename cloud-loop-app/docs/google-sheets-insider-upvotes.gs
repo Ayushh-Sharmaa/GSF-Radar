@@ -1,24 +1,31 @@
 /**
  * Standalone Google Apps Script for the dedicated "GSF Insider Thread Upvotes" Google Sheet.
- * Paste this entire file into: Extensions -> Apps Script -> Code.gs, then Deploy as Web App
- * (Execute as: Me | Who has access: Anyone).
+ * Open your Google Sheet -> Extensions -> Apps Script -> Code.gs, paste this file,
+ * click Save, then Deploy -> New deployment -> Web app (Execute as: Me | Access: Anyone).
  */
 
 const UPVOTE_SHEET_NAME = "Insider Thread Upvotes";
 
 function getOrCreateUpvoteSheet(ss) {
-  let sheet = ss.getSheetByName(UPVOTE_SHEET_NAME);
+  const targetSs = ss || SpreadsheetApp.getActiveSpreadsheet();
+  if (!targetSs) {
+    throw new Error("No active spreadsheet found. Open Apps Script from inside your Google Sheet (Extensions -> Apps Script).");
+  }
+  let sheet = targetSs.getSheetByName(UPVOTE_SHEET_NAME);
   if (!sheet) {
-    sheet = ss.insertSheet(UPVOTE_SHEET_NAME);
+    sheet = targetSs.insertSheet(UPVOTE_SHEET_NAME);
     sheet.appendRow(["Slug", "Thread Heading", "Upvote Count", "Voters", "Updated At"]);
     sheet.setFrozenRows(1);
   }
   return sheet;
 }
 
+function setupSheet() {
+  getOrCreateUpvoteSheet();
+}
+
 function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = getOrCreateUpvoteSheet(ss);
+  const sheet = getOrCreateUpvoteSheet();
   const rows = sheet.getDataRange().getValues();
   const counts = {};
   const userUpvotedSlugs = [];
@@ -46,8 +53,7 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const payload = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = getOrCreateUpvoteSheet(ss);
+    const sheet = getOrCreateUpvoteSheet();
     const slug = String(payload.slug || "").trim();
     const title = String(payload.title || slug).trim();
     const voter = String(payload.email || payload.uid || "").trim().toLowerCase();

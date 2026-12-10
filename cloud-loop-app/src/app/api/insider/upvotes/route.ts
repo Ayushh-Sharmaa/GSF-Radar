@@ -239,28 +239,46 @@ function getMemoryCountsObject(): Record<string, number> {
 }
 
 export async function GET(req: Request) {
-  const user = await getVerifiedServerUser(req);
-  const voterKey = user?.email || user?.uid;
+  try {
+    const sheetConfigured = Boolean(
+      googleSheetsConfig.insiderUpvotesWebhookUrl || googleSheetsConfig.webhookUrl
+    );
+    const user = await getVerifiedServerUser(req);
+    const voterKey = user?.email || user?.uid;
 
-  const sheetsResult = await readSheetsUpvotes(voterKey);
-  if (sheetsResult) {
+    const sheetsResult = await readSheetsUpvotes(voterKey);
+    if (sheetsResult) {
+      return NextResponse.json(
+        {
+          counts: sheetsResult.counts,
+          userUpvotedSlugs: sheetsResult.userUpvotedSlugs ?? [],
+          source: "google_sheets",
+          sheetConfigured,
+          liveSyncOk: true,
+        },
+        { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate" } }
+      );
+    }
+
+    const dbCounts = await readSupabaseCounts();
+    const redisCounts = dbCounts ?? (await readAllRedisCounts());
+    const counts = redisCounts ?? getMemoryCountsObject();
     return NextResponse.json(
       {
-        counts: sheetsResult.counts,
-        userUpvotedSlugs: sheetsResult.userUpvotedSlugs ?? [],
-        source: "google_sheets",
+        counts,
+        source: dbCounts ? "supabase" : "memory",
+        sheetConfigured,
+        liveSyncOk: false,
       },
       { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate" } }
     );
+  } catch (err) {
+    console.error("[insider/upvotes GET]", err instanceof Error ? err.message : "unknown");
+    return NextResponse.json(
+      { counts: emptyCountsObject(), source: "memory", sheetConfigured: false, liveSyncOk: false },
+      { status: 200, headers: { "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate" } }
+    );
   }
-
-  const dbCounts = await readSupabaseCounts();
-  const redisCounts = dbCounts ?? (await readAllRedisCounts());
-  const counts = redisCounts ?? getMemoryCountsObject();
-  return NextResponse.json(
-    { counts, source: dbCounts ? "supabase" : "memory" },
-    { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate" } }
-  );
 }
 
 export async function POST(req: Request) {

@@ -72,28 +72,37 @@ export function verifyCsrfRequest(req: Request): { ok: boolean; reason?: string 
  * Enforces revocation checks via Firebase Admin SDK.
  */
 export async function getVerifiedServerUser(req?: Request): Promise<AuthenticatedServerUser | null> {
-  const adminAuth = getFirebaseAdminAuth();
-  if (!adminAuth) return null;
-
+  let bearerToken = "";
   if (req) {
     const authHeader = req.headers.get("authorization");
     if (authHeader && authHeader.startsWith("Bearer ")) {
-      const idToken = authHeader.slice(7).trim();
-      if (idToken) {
-        try {
-          const decoded = await adminAuth.verifyIdToken(idToken, true);
-          return mapDecodedToken(decoded);
-        } catch {
-          return null;
-        }
-      }
+      bearerToken = authHeader.slice(7).trim();
     }
   }
 
+  let sessionCookie = "";
+  if (!bearerToken) {
+    try {
+      const cookieStore = await cookies();
+      sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value ?? "";
+    } catch {
+      sessionCookie = "";
+    }
+  }
+
+  if (!bearerToken && !sessionCookie) {
+    return null;
+  }
+
   try {
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    if (!sessionCookie) return null;
+    const adminAuth = getFirebaseAdminAuth();
+    if (!adminAuth) return null;
+
+    if (bearerToken) {
+      const decoded = await adminAuth.verifyIdToken(bearerToken, true);
+      return mapDecodedToken(decoded);
+    }
+
     const decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
     return mapDecodedToken(decoded);
   } catch {
