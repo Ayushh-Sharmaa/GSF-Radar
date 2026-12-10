@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { insiderThreads } from "@/features/insider/data/threads";
+import { googleSheetsConfig } from "@/config/env";
+import { getVerifiedServerUser } from "@/lib/auth/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { checkRateLimitDistributed, getClientIp } from "@/lib/security/rateLimit";
 import { readBoundedJson } from "@/lib/security/validation";
@@ -8,6 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+const THREAD_TITLE_BY_SLUG = new Map(insiderThreads.map((t) => [t.slug, t.title]));
 const VALID_SLUGS = new Set(insiderThreads.map((t) => t.slug));
 const REDIS_HASH_KEY = "gsf:insider:upvotes:v1";
 
@@ -19,6 +22,102 @@ function emptyCountsObject(): Record<string, number> {
     out[slug] = 0;
   }
   return out;
+}
+
+async function readSheetsUpvotes(voterKey?: string): Promise<{
+  counts: Record<string, number>;
+  userUpvotedSlugs?: string[];
+} | null> {
+  const url = googleSheetsConfig.webhookUrl;
+  if (!url) return null;
+  try {
+    const sep = url.includes("?") ? "&" : "?";
+    const emailParam = voterKey ? `&email=${encodeURIComponent(voterKey)}` : "";
+    const res = await fetch(`${url}${sep}action=upvotes${emailParam}&t=${Date.now()}`, {
+      method: "GET",
+      cache: "no-store",
+      redirect: "follow",
+    });
+    if (!res.ok) return null;
+    const json = (await res.json().catch(() => null)) as {
+      ok?: boolean;
+      counts?: Record<string, unknown>;
+      userUpvotedSlugs?: unknown[];
+    } | null;
+    if (!json || !json.counts || typeof json.counts !== "object") return null;
+
+    const counts = emptyCountsObject();
+    for (const [slug, val] of Object.entries(json.counts)) {
+      if (VALID_SLUGS.has(slug)) {
+        counts[slug] = Math.max(0, Number(val) || 0);
+      }
+    }
+    const userUpvotedSlugs = Array.isArray(json.userUpvotedSlugs)
+      ? json.userUpvotedSlugs.filter((s): s is string => typeof s === "string" && VALID_SLUGS.has(s))
+      : undefined;
+
+    return { counts, userUpvotedSlugs };
+  } catch {
+    return null;
+  }
+}
+
+async function postSheetsUpvote(params: {
+  slug: string;
+  title: string;
+  voterKey: string;
+  uid: string;
+}): Promise<{
+  upvoted: boolean;
+  count: number;
+  counts: Record<string, number>;
+  userUpvotedSlugs?: string[];
+} | null> {
+  const url = googleSheetsConfig.webhookUrl;
+  if (!url) return null;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      redirect: "follow",
+      body: JSON.stringify({
+        action: "upvote",
+        sheet: "Insider Thread Upvotes",
+        slug: params.slug,
+        title: params.title,
+        email: params.voterKey,
+        uid: params.uid,
+      }),
+    });
+    if (!res.ok) return null;
+    const json = (await res.json().catch(() => null)) as {
+      ok?: boolean;
+      upvoted?: boolean;
+      count?: number;
+      counts?: Record<string, unknown>;
+      userUpvotedSlugs?: unknown[];
+    } | null;
+    if (!json || !json.counts || typeof json.counts !== "object") return null;
+
+    const counts = emptyCountsObject();
+    for (const [slug, val] of Object.entries(json.counts)) {
+      if (VALID_SLUGS.has(slug)) {
+        counts[slug] = Math.max(0, Number(val) || 0);
+      }
+    }
+    const userUpvotedSlugs = Array.isArray(json.userUpvotedSlugs)
+      ? json.userUpvotedSlugs.filter((s): s is string => typeof s === "string" && VALID_SLUGS.has(s))
+      : undefined;
+
+    return {
+      upvoted: Boolean(json.upvoted),
+      count: Math.max(0, Number(json.count ?? counts[params.slug] ?? 0) || 0),
+      counts,
+      userUpvotedSlugs,
+    };
+  } catch {
+    return null;
+  }
 }
 
 async function readSupabaseCounts(): Promise<Record<string, number> | null> {
@@ -125,13 +224,6 @@ async function incrementRedisCount(slug: string, delta: 1 | -1): Promise<number 
     if (!res.ok) return null;
     const json = (await res.json()) as Array<{ result?: number }>;
     const next = Math.max(0, Number(json?.[0]?.result ?? 0) || 0);
-    if (next === 0 && delta === -1) {
-      await fetch(`${restUrl.replace(/\/$/, "")}/hset/${REDIS_HASH_KEY}/${encodeURIComponent(slug)}/0`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${restToken}` },
-        cache: "no-store",
-      }).catch(() => undefined);
-    }
     return next;
   } catch {
     return null;
@@ -146,23 +238,42 @@ function getMemoryCountsObject(): Record<string, number> {
   return out;
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const user = await getVerifiedServerUser(req);
+  const voterKey = user?.email || user?.uid;
+
+  const sheetsResult = await readSheetsUpvotes(voterKey);
+  if (sheetsResult) {
+    return NextResponse.json(
+      {
+        counts: sheetsResult.counts,
+        userUpvotedSlugs: sheetsResult.userUpvotedSlugs ?? [],
+        source: "google_sheets",
+      },
+      { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate" } }
+    );
+  }
+
   const dbCounts = await readSupabaseCounts();
   const redisCounts = dbCounts ?? (await readAllRedisCounts());
   const counts = redisCounts ?? getMemoryCountsObject();
   return NextResponse.json(
-    { counts, persistent: Boolean(dbCounts) },
-    {
-      headers: {
-        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-      },
-    }
+    { counts, source: dbCounts ? "supabase" : "memory" },
+    { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate" } }
   );
 }
 
 export async function POST(req: Request) {
+  const user = await getVerifiedServerUser(req);
+  if (!user) {
+    return NextResponse.json(
+      { error: "Please log in to upvote threads." },
+      { status: 401 }
+    );
+  }
+
   const ip = getClientIp(req);
-  const limit = await checkRateLimitDistributed(`insider-upvote:${ip}`, {
+  const limit = await checkRateLimitDistributed(`insider-upvote:${user.uid}:${ip}`, {
     maxRequests: 60,
     windowMs: 5 * 60 * 1000,
   });
@@ -188,6 +299,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid delta (must be 1 or -1)." }, { status: 400 });
   }
 
+  const voterKey = user.email || user.uid;
+  const title = THREAD_TITLE_BY_SLUG.get(slug) || slug;
+
+  const sheetsRes = await postSheetsUpvote({ slug, title, voterKey, uid: user.uid });
+  if (sheetsRes) {
+    return NextResponse.json(
+      {
+        slug,
+        upvoted: sheetsRes.upvoted,
+        count: sheetsRes.count,
+        counts: sheetsRes.counts,
+        userUpvotedSlugs: sheetsRes.userUpvotedSlugs,
+        source: "google_sheets",
+      },
+      { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate" } }
+    );
+  }
+
   const dbNext = await incrementSupabaseCount(slug, delta);
   const redisNext = dbNext === null ? await incrementRedisCount(slug, delta) : null;
 
@@ -203,11 +332,7 @@ export async function POST(req: Request) {
   const count = dbNext ?? redisNext ?? (memoryCounts.get(slug) ?? 0);
 
   return NextResponse.json(
-    { slug, count, counts, persistent: dbNext !== null },
-    {
-      headers: {
-        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-      },
-    }
+    { slug, count, counts, source: dbNext !== null ? "supabase" : "memory" },
+    { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate" } }
   );
 }

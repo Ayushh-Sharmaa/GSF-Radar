@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search,
   ArrowBigUp,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { insiderThreads } from "@/features/insider/data/threads";
 import { useInsiderStringArray } from "@/features/insider/hooks/useInsiderStorage";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
 import { cn } from "@/lib/utils";
@@ -23,55 +25,102 @@ import { cn } from "@/lib/utils";
 const EMPTY_STRING_ARRAY: string[] = [];
 
 export default function GsfInsiderFeedPage() {
+  const router = useRouter();
+  const { isSignedIn, isLoaded, getIdToken } = useAuth();
   const { showToast } = useToast();
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<"pinned" | "latest">("pinned");
   const [upvotedSlugs, toggleUpvotedSlug] = useInsiderStringArray("gsf_insider_upvotes", EMPTY_STRING_ARRAY);
   const [savedSlugs, toggleSavedSlug] = useInsiderStringArray("gsf_insider_saved", EMPTY_STRING_ARRAY);
   const [upvoteCounts, setUpvoteCounts] = useState<Record<string, number>>({});
+  const [serverUpvotedSlugs, setServerUpvotedSlugs] = useState<string[] | null>(null);
+
+  const loadCounts = useCallback(async () => {
+    try {
+      const headers: Record<string, string> = {};
+      if (isSignedIn) {
+        const token = await getIdToken();
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+      }
+      const res = await fetch("/api/insider/upvotes", { headers, cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.counts && typeof data.counts === "object") {
+        setUpvoteCounts(data.counts as Record<string, number>);
+      }
+      if (Array.isArray(data?.userUpvotedSlugs)) {
+        setServerUpvotedSlugs(data.userUpvotedSlugs as string[]);
+      }
+    } catch {
+      // Keep local defaults if offline
+    }
+  }, [isSignedIn, getIdToken]);
 
   useEffect(() => {
-    let active = true;
-    const loadCounts = () => {
-      fetch("/api/insider/upvotes", { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (active && data?.counts && typeof data.counts === "object") {
-            setUpvoteCounts(data.counts as Record<string, number>);
-          }
-        })
-        .catch(() => {
-          // Keep local defaults if offline
-        });
-    };
-
-    loadCounts();
-    window.addEventListener("focus", loadCounts);
+    if (!isLoaded) return;
+    const raf = requestAnimationFrame(() => {
+      void loadCounts();
+    });
+    const onFocus = () => void loadCounts();
+    window.addEventListener("focus", onFocus);
     return () => {
-      active = false;
-      window.removeEventListener("focus", loadCounts);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("focus", onFocus);
     };
-  }, []);
+  }, [isLoaded, loadCounts]);
 
   const toggleUpvote = async (slug: string) => {
-    const added = toggleUpvotedSlug(slug);
-    const delta = added ? 1 : -1;
+    if (!isSignedIn) {
+      showToast("Please log in to upvote threads.", "info");
+      router.push("/sign-in?redirect=%2Fgsf-insider");
+      return;
+    }
+
+    const currentlyUpvoted = serverUpvotedSlugs
+      ? serverUpvotedSlugs.includes(slug)
+      : upvotedSlugs.includes(slug);
+    const nextUpvoted = !currentlyUpvoted;
+    const delta = nextUpvoted ? 1 : -1;
+
+    if (upvotedSlugs.includes(slug) !== nextUpvoted) {
+      toggleUpvotedSlug(slug);
+    }
+    if (serverUpvotedSlugs) {
+      setServerUpvotedSlugs((prev) =>
+        prev
+          ? nextUpvoted
+            ? Array.from(new Set([...prev, slug]))
+            : prev.filter((s) => s !== slug)
+          : prev
+      );
+    }
     setUpvoteCounts((prev) => ({
       ...prev,
       [slug]: Math.max(0, (prev[slug] ?? 0) + delta),
     }));
-    showToast(added ? "Upvoted thread!" : "Removed upvote", "success");
+    showToast(nextUpvoted ? "Upvoted thread!" : "Removed upvote", "success");
 
     try {
+      const token = await getIdToken();
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
       const res = await fetch("/api/insider/upvotes", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ slug, delta }),
       });
+      if (res.status === 401) {
+        showToast("Please log in to upvote threads.", "info");
+        router.push("/sign-in?redirect=%2Fgsf-insider");
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         if (data?.counts && typeof data.counts === "object") {
           setUpvoteCounts(data.counts as Record<string, number>);
+        }
+        if (Array.isArray(data?.userUpvotedSlugs)) {
+          setServerUpvotedSlugs(data.userUpvotedSlugs as string[]);
         }
       }
     } catch {
@@ -199,7 +248,9 @@ export default function GsfInsiderFeedPage() {
         ) : (
           <div className="space-y-4">
             {filteredThreads.map((thread, idx) => {
-              const isUpvoted = upvotedSlugs.includes(thread.slug);
+              const isUpvoted = serverUpvotedSlugs
+                ? serverUpvotedSlugs.includes(thread.slug)
+                : upvotedSlugs.includes(thread.slug);
               const isSaved = savedSlugs.includes(thread.slug);
               const count = upvoteCounts[thread.slug] ?? 0;
 

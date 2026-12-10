@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search,
   Copy,
@@ -19,6 +20,7 @@ import {
 import type { InsiderThread } from "@/features/insider/data/threads";
 import { articleThreadContents } from "@/features/insider/data/articleThreads";
 import { useInsiderStringArray } from "@/features/insider/hooks/useInsiderStorage";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
 import { cn } from "@/lib/utils";
@@ -66,6 +68,8 @@ function renderItemLine(line: string) {
 }
 
 export function ArticleThreadView({ thread }: { thread: InsiderThread }) {
+  const router = useRouter();
+  const { isSignedIn, getIdToken } = useAuth();
   const { showToast } = useToast();
   const content = articleThreadContents[thread.slug];
 
@@ -126,13 +130,21 @@ export function ArticleThreadView({ thread }: { thread: InsiderThread }) {
   }, [content, thread]);
 
   const toggleUpvote = async () => {
+    if (!isSignedIn) {
+      showToast("Please log in to upvote threads.", "info");
+      router.push(`/sign-in?redirect=${encodeURIComponent(`/gsf-insider/${thread.slug}`)}`);
+      return;
+    }
     const added = toggleUpvotedSlug(thread.slug);
     const delta = added ? 1 : -1;
     setUpvoteCount((c) => Math.max(0, c + delta));
     try {
+      const token = await getIdToken();
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
       const res = await fetch("/api/insider/upvotes", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ slug: thread.slug, delta }),
       });
       if (res.ok) {

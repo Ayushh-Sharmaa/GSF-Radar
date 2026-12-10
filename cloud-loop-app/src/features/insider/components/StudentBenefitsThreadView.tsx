@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search,
   Copy,
@@ -27,6 +28,7 @@ import {
 import { benefitGroups, allBenefits, FULL_BENEFITS_THREAD_TEXT } from "@/features/insider/data/benefits";
 import type { InsiderThread } from "@/features/insider/data/threads";
 import { useInsiderNumberArray, useInsiderStringArray } from "@/features/insider/hooks/useInsiderStorage";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { FilterGroup } from "@/components/ui/FilterGroup";
 import { RevealOnScroll, Tilt3DCard } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
@@ -58,6 +60,8 @@ function getCategoryIcon(category: string) {
 }
 
 export function StudentBenefitsThreadView({ thread }: { thread: InsiderThread }) {
+  const router = useRouter();
+  const { isSignedIn, getIdToken } = useAuth();
   const { showToast } = useToast();
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -91,14 +95,22 @@ export function StudentBenefitsThreadView({ thread }: { thread: InsiderThread })
   };
 
   const toggleUpvote = async () => {
+    if (!isSignedIn) {
+      showToast("Please log in to upvote threads.", "info");
+      router.push(`/sign-in?redirect=${encodeURIComponent(`/gsf-insider/${thread.slug}`)}`);
+      return;
+    }
     const added = toggleUpvotedSlug(thread.slug);
     const delta = added ? 1 : -1;
     setUpvoteCount((c) => Math.max(0, c + delta));
     showToast(added ? "Upvoted thread!" : "Removed upvote", "success");
     try {
+      const token = await getIdToken();
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
       const res = await fetch("/api/insider/upvotes", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ slug: thread.slug, delta }),
       });
       if (res.ok) {
