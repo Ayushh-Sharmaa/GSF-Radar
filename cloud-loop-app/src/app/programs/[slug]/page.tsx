@@ -14,6 +14,7 @@ import {
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
+import { RequireAuthGate } from "@/components/auth/RequireAuthGate";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
 import { useState, useEffect, use } from "react";
@@ -1564,45 +1565,49 @@ export default function ProgramDetailPage({ params }: { params: Promise<{ slug: 
     .filter((p) => p.id !== program.id)
     .slice(0, 3);
 
-  if (slug === "google-cloud-arcade") {
-    return (
-      <ArcadeFacilitatorPage
-        program={program as typeof program & { registrationForm?: string; facilitatorCode?: string }}
-      />
-    );
-  }
+  const renderProgram = () => {
+    if (slug === "google-cloud-arcade") {
+      return (
+        <ArcadeFacilitatorPage
+          program={program as typeof program & { registrationForm?: string; facilitatorCode?: string }}
+        />
+      );
+    }
 
-  if (slug === "microsoft-learn-student-ambassadors") {
-    return <MicrosoftAmbassadorsPage program={program} />;
-  }
+    if (slug === "microsoft-learn-student-ambassadors") {
+      return <MicrosoftAmbassadorsPage program={program} />;
+    }
 
-  if (slug === "ibm-z-student-ambassador-program") {
-    return <IBMZAmbassadorPage program={program} />;
-  }
+    if (slug === "ibm-z-student-ambassador-program") {
+      return <IBMZAmbassadorPage program={program} />;
+    }
 
-  if (slug === "adobe-student-ambassador") {
-    return <AdobeAmbassadorPage program={program} />;
-  }
+    if (slug === "adobe-student-ambassador") {
+      return <AdobeAmbassadorPage program={program} />;
+    }
 
-  if (slug === "naukri-campus-ambassador-program") {
-    return <NaukriAmbassadorPage program={program} />;
-  }
+    if (slug === "naukri-campus-ambassador-program") {
+      return <NaukriAmbassadorPage program={program} />;
+    }
 
-  if (slug === "hackerrank-campus-crew") {
-    return <HackerRankCrewPage program={program} />;
-  }
+    if (slug === "hackerrank-campus-crew") {
+      return <HackerRankCrewPage program={program} />;
+    }
 
-  if (slug === "unstop-campus-champions") {
-    return <UnstopChampionsPage program={program} />;
-  }
+    if (slug === "unstop-campus-champions") {
+      return <UnstopChampionsPage program={program} />;
+    }
 
-  if (slug === "ieee-yesist12-call-for-pilots-2027") {
-    return <IEEEYesistPilotPage program={program} />;
-  }
+    if (slug === "ieee-yesist12-call-for-pilots-2027") {
+      return <IEEEYesistPilotPage program={program} />;
+    }
 
-  if (slug === "nvidia-6g-developer-program") {
-    return <Nvidia6GProgramPage program={program} />;
-  }
+    if (slug === "nvidia-6g-developer-program") {
+      return <Nvidia6GProgramPage program={program} />;
+    }
 
-  return <GenericProgramPage program={program} related={related} />;
+    return <GenericProgramPage program={program} related={related} />;
+  };
+
+  return <RequireAuthGate resourceLabel="program">{renderProgram()}</RequireAuthGate>;
 }

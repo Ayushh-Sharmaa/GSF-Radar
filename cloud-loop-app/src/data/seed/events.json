@@ -57,6 +57,26 @@
     "description": "Solve just 5 questions with Google Gemini and submit your entry using Google Student Ambassador referral details (GID: 436) before 15 December 2026 to win Pixel devices and an IIT Bombay trip."
   },
   {
+    "id": "convergence-india-smart-cities-expo-2027",
+    "kind": "event",
+    "slug": "convergence-india-smart-cities-expo-2027",
+    "title": "Convergence India Expo & Smart Cities India Expo 2027",
+    "org": "Exhibitions India Group & ITPO",
+    "domain": "convergenceindia.org",
+    "type": "Expo",
+    "date": "2027-03-23",
+    "endDate": "2027-03-25",
+    "location": "Bharat Mandapam, New Delhi",
+    "deadline": "2027-03-25",
+    "posted": "2026-12-10",
+    "apply_url": "https://www.convergenceindia.org/visitor-registration",
+    "prize": "India’s Biggest Tech Expo • 41,250+ Attendees, 200+ Startups, 280+ Speakers & Hosted Buyer Programme",
+    "registered": 41250,
+    "source": "curated",
+    "skills": "5G & 6G, AI & ML, Data Centers, Fintech, IoT, Cybersecurity, Robotics, Startups, Smart Cities",
+    "description": "India’s largest technology & smart cities showcase (34-year legacy, 23–25 March 2027 at Bharat Mandapam, New Delhi) featuring AI Bharat Expo, Data Center Expo, Fintech India Expo, IoT India Expo, Startup Hub Bharat Expo, 23 countries, and leadership sessions."
+  },
+  {
     "id": "tata-crucible-campus-quiz-2026",
     "kind": "event",
     "slug": "tata-crucible-campus-quiz-2026",

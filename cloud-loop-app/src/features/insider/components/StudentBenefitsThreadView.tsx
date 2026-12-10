@@ -186,8 +186,7 @@ export function StudentBenefitsThreadView({ thread }: { thread: InsiderThread })
                 </div>
 
                 <p className="text-xs font-mono text-[#4E463D] mb-2">
-                  Posted by <strong className="text-[#111111]">{thread.authorHandle}</strong> ({thread.authorName} •{" "}
-                  {thread.authorRole}) • {thread.publishedLabel}
+                  Posted by <strong className="text-[#111111]">{thread.authorName}</strong> • {thread.publishedLabel}
                 </p>
 
                 <h1 className="font-display text-3xl sm:text-5xl font-black text-[#111111] leading-tight mb-3">

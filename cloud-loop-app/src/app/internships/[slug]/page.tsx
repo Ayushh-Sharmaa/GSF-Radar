@@ -12,6 +12,7 @@ import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
 import { useToast } from "@/components/common/Toast";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { RequireAuthGate } from "@/components/auth/RequireAuthGate";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { cn, getDeadlineLabel } from "@/lib/utils";
 
@@ -64,6 +65,7 @@ export default function InternshipDetailPage({ params }: { params: Promise<{ slu
   };
 
   return (
+    <RequireAuthGate resourceLabel="internship">
     <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-20">
       <div className="bg-[#EAE3D2] border-b-2 border-[#111111] py-12 px-4">
         <div className="container-narrow">
@@ -191,5 +193,6 @@ export default function InternshipDetailPage({ params }: { params: Promise<{ slu
         )}
       </div>
     </div>
+    </RequireAuthGate>
   );
 }

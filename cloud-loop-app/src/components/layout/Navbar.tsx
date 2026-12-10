@@ -217,15 +217,9 @@ export function Navbar() {
             <div className="hidden sm:flex items-center gap-2">
               <Link
                 href="/sign-in"
-                className="px-4 py-2 rounded-full text-sm font-semibold text-[#111111] hover:bg-[#D9541E]/12 hover:text-[#D9541E] transition-colors"
+                className="btn-gradient px-5 py-2 rounded-full text-sm font-bold"
               >
                 Log in
-              </Link>
-              <Link
-                href="/sign-up"
-                className="btn-gradient px-4 py-2 rounded-full text-sm"
-              >
-                Get Started
               </Link>
             </div>
           )}
@@ -319,22 +313,13 @@ export function Navbar() {
 
               <div className="flex gap-2.5 pt-3 mt-2 border-t border-[#111111]/12">
                 {!isSignedIn ? (
-                  <>
-                    <Link
-                      href="/sign-in"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex-1 py-3 text-center rounded-full border-2 border-[#111111] bg-[#FAF6ED] text-sm font-bold text-[#111111] min-h-[44px]"
-                    >
-                      Log in
-                    </Link>
-                    <Link
-                      href="/sign-up"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex-1 py-3 text-center rounded-full btn-gradient text-sm min-h-[44px]"
-                    >
-                      Get Started
-                    </Link>
-                  </>
+                  <Link
+                    href="/sign-in"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex-1 py-3 text-center rounded-full btn-gradient text-sm font-bold min-h-[44px]"
+                  >
+                    Log in
+                  </Link>
                 ) : (
                   <>
                     <Link

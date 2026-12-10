@@ -20,6 +20,7 @@ import { SubmittingOverlay } from "@/components/ui/SubmittingOverlay";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
 import { useAuth, useUser } from "@/components/providers/AuthProvider";
+import { RequireAuthGate } from "@/components/auth/RequireAuthGate";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { cn, formatDate } from "@/lib/utils";
 import type { Event } from "@/features/events/types/Event";
@@ -983,60 +984,6 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
 function GeminiSideQuestPage({ event }: { event: Event }) {
   const { showToast } = useToast();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [hasApplied, setHasApplied] = useState(false);
-  const [appliedCount, setAppliedCount] = useState<number | null>(null);
-  const [savingApplied, setSavingApplied] = useState(false);
-
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => {
-      setHasApplied(localStorage.getItem("sidequest_irl_applied") === "true");
-    });
-
-    let active = true;
-    fetch("/api/events/side-quest-applied", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && typeof data?.appliedCount === "number") {
-          setAppliedCount(data.appliedCount);
-        }
-      })
-      .catch(() => {
-        // Keep fallback state if offline
-      });
-
-    return () => {
-      active = false;
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  const toggleApplied = async () => {
-    if (savingApplied) return;
-    const next = !hasApplied;
-    setHasApplied(next);
-    localStorage.setItem("sidequest_irl_applied", next ? "true" : "false");
-    setAppliedCount((prev) => Math.max(0, (prev ?? 0) + (next ? 1 : -1)));
-    setSavingApplied(true);
-
-    try {
-      const res = await fetch("/api/events/side-quest-applied", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ applied: next }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (typeof data?.appliedCount === "number") {
-          setAppliedCount(data.appliedCount);
-        }
-      }
-      showToast(next ? "Marked as Applied!" : "Removed Applied status", "success");
-    } catch {
-      showToast(next ? "Saved Applied status locally." : "Removed Applied status.", "info");
-    } finally {
-      setSavingApplied(false);
-    }
-  };
 
   const ambassadorFields = [
     { label: "How Did You Hear About This?", value: "Google Student Ambassador" },
@@ -1077,10 +1024,6 @@ function GeminiSideQuestPage({ event }: { event: Event }) {
                 <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#EAE3D2] text-[#111111] border border-[#111111]/20">
                   Deadline: 15 December 2026
                 </span>
-                <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#FAF6ED] text-[#111111] border border-[#111111] inline-flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#D9541E] animate-pulse" />
-                  Live: {(appliedCount ?? 0).toLocaleString()} Applied
-                </span>
               </div>
               <h1 className="font-display text-3xl md:text-4xl font-black text-[#111111]">
                 Google Gemini Side Quest IRL
@@ -1116,32 +1059,6 @@ function GeminiSideQuestPage({ event }: { event: Event }) {
             >
               <Video size={15} className="text-[#D9541E]" /> Watch Video Short
             </a>
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={hasApplied}
-              disabled={savingApplied}
-              onClick={toggleApplied}
-              className={cn(
-                "px-5 py-3 rounded-full border-2 text-sm font-bold inline-flex items-center gap-2.5 min-h-[44px] transition-all cursor-pointer",
-                hasApplied
-                  ? "bg-[#111111] text-[#F3EEE3] border-[#D9541E] shadow-[3px_3px_0_#D9541E]"
-                  : "bg-[#FAF6ED] text-[#111111] border-[#111111] hover:border-[#D9541E]"
-              )}
-            >
-              <span
-                className={cn(
-                  "w-4 h-4 rounded border-2 flex items-center justify-center shrink-0",
-                  hasApplied ? "bg-[#D9541E] border-[#D9541E] text-[#F3EEE3]" : "border-[#111111] bg-white"
-                )}
-              >
-                {hasApplied && <Check size={12} strokeWidth={3} />}
-              </span>
-              <span>{hasApplied ? "I Have Applied" : "Mark as Applied"}</span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[#D9541E]/15 text-[#D9541E]">
-                {(appliedCount ?? 0).toLocaleString()}
-              </span>
-            </button>
           </div>
         </div>
       </div>
@@ -1997,56 +1914,57 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
 
   if (!event) notFound();
 
-  if (slug === "my-2027-make-it-happen-night") {
-    return <My2027MakeItHappenPage event={event} />;
-  }
+  const renderContent = () => {
+    if (slug === "my-2027-make-it-happen-night") {
+      return <My2027MakeItHappenPage event={event} />;
+    }
 
-  if (slug === "gemini-4-sprints") {
-    return <Gemini4SprintsPage event={event} />;
-  }
+    if (slug === "gemini-4-sprints") {
+      return <Gemini4SprintsPage event={event} />;
+    }
 
-  if (slug === "the-c-suite-summit-2026") {
-    return <CSuiteSummitPage event={event} />;
-  }
+    if (slug === "the-c-suite-summit-2026") {
+      return <CSuiteSummitPage event={event} />;
+    }
 
-  if (slug === "ideas-over-pizza-gurugram") {
-    return <IdeasOverPizzaPage event={event} />;
-  }
+    if (slug === "ideas-over-pizza-gurugram") {
+      return <IdeasOverPizzaPage event={event} />;
+    }
 
-  if (slug === "winterhacks-aws-bharat-builds-tour") {
-    return <WinterhacksAwsPage event={event} />;
-  }
+    if (slug === "winterhacks-aws-bharat-builds-tour") {
+      return <WinterhacksAwsPage event={event} />;
+    }
 
-  if (slug === "hack-the-flame-2-0") {
-    return <HackTheFlamePage event={event} />;
-  }
+    if (slug === "hack-the-flame-2-0") {
+      return <HackTheFlamePage event={event} />;
+    }
 
-  if (slug === "india-ai-hackathon-tech4hack") {
-    return <IndiaAIHackathonPage event={event} />;
-  }
+    if (slug === "india-ai-hackathon-tech4hack") {
+      return <IndiaAIHackathonPage event={event} />;
+    }
 
-  if (slug === "aethos-day-zero-2027") {
-    return <AethosDayZeroPage event={event} />;
-  }
+    if (slug === "aethos-day-zero-2027") {
+      return <AethosDayZeroPage event={event} />;
+    }
 
-  if (slug === "google-gemini-side-quest-irl") {
-    return <GeminiSideQuestPage event={event} />;
-  }
+    if (slug === "google-gemini-side-quest-irl") {
+      return <GeminiSideQuestPage event={event} />;
+    }
 
-  if (slug === "tata-crucible-campus-quiz-2026") {
-    return <TataCruciblePage event={event} />;
-  }
+    if (slug === "tata-crucible-campus-quiz-2026") {
+      return <TataCruciblePage event={event} />;
+    }
 
-  if (slug === "aws-student-ai-bootcamp-2026") {
-    return <AWSAIBootcampPage event={event} />;
-  }
+    if (slug === "aws-student-ai-bootcamp-2026") {
+      return <AWSAIBootcampPage event={event} />;
+    }
 
-  const related = (liveEvents.length > 0 ? liveEvents : events)
-    .filter((e) => e.id !== event.id)
-    .slice(0, 2);
+    const related = (liveEvents.length > 0 ? liveEvents : events)
+      .filter((e) => e.id !== event.id)
+      .slice(0, 2);
 
-  return (
-    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-20">
+    return (
+      <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-20">
       <div className="bg-[#EAE3D2] border-b-2 border-[#111111] py-12 px-4">
         <div className="container-narrow">
           <Link href="/events" className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#4E463D] hover:text-[#D9541E] mb-6 transition-colors">
@@ -2146,5 +2064,8 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
         )}
       </div>
     </div>
-  );
+    );
+  };
+
+  return <RequireAuthGate resourceLabel="event">{renderContent()}</RequireAuthGate>;
 }

@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   X,
   Sparkles,
-  Users,
   CheckCircle2,
   Clock,
   ArrowRight,
@@ -14,15 +13,14 @@ import {
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useToast } from "@/components/common/Toast";
 
-const APPLIED_KEY = "gsf_my2027_applied";
-const SNOOZED_SESSION_KEY = "gsf_my2027_snoozed";
+const EVENT_ID = "google-gemini-side-quest-irl";
+const APPLIED_KEY = "gsf_sidequest_irl_applied";
+const SNOOZED_SESSION_KEY = "gsf_sidequest_irl_snoozed";
 
 export function My2027EventPopup() {
   const { showToast } = useToast();
   const { isSignedIn, isLoaded, getIdToken } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const [registeredCount, setRegisteredCount] = useState(0);
-  const [totalSlots] = useState(500);
 
   const syncAppliedToAccount = useCallback(async () => {
     if (!isSignedIn) return;
@@ -34,7 +32,7 @@ export function My2027EventPopup() {
         method: "POST",
         headers,
         body: JSON.stringify({
-          opportunityId: "my-2027-make-it-happen-night",
+          opportunityId: EVENT_ID,
           status: "Applied",
           bookmarked: true,
         }),
@@ -70,7 +68,7 @@ export function My2027EventPopup() {
             localStorage.setItem(`bookmarked_${item.opportunity_id}`, item.bookmarked ? "true" : "false");
             changed = true;
           }
-          if (item.opportunity_id === "my-2027-make-it-happen-night" && item.status === "Applied") {
+          if (item.opportunity_id === EVENT_ID && item.status === "Applied") {
             localStorage.setItem(APPLIED_KEY, "true");
             setIsOpen(false);
           }
@@ -93,22 +91,13 @@ export function My2027EventPopup() {
     if (typeof window === "undefined") return;
     const permanentlyApplied =
       localStorage.getItem(APPLIED_KEY) === "true" ||
-      localStorage.getItem("status_my-2027-make-it-happen-night") === "Applied";
+      localStorage.getItem(`status_${EVENT_ID}`) === "Applied";
     const snoozed = sessionStorage.getItem(SNOOZED_SESSION_KEY) === "true";
     if (permanentlyApplied || snoozed) return;
 
     const timer = setTimeout(() => {
       setIsOpen(true);
     }, 700);
-
-    fetch("/api/events/my-2027-register", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => {
-        if (typeof data?.registeredCount === "number") {
-          setRegisteredCount(data.registeredCount);
-        }
-      })
-      .catch(() => {});
 
     return () => clearTimeout(timer);
   }, []);
@@ -129,15 +118,15 @@ export function My2027EventPopup() {
     } catch {
       // ignore
     }
-    showToast("We'll remind you later about My 2027: Make It Happen Night.", "success");
+    showToast("We'll remind you later about Google Gemini Side Quest IRL.", "success");
   };
 
   const handleAlreadyApplied = () => {
     setIsOpen(false);
     try {
       localStorage.setItem(APPLIED_KEY, "true");
-      localStorage.setItem("status_my-2027-make-it-happen-night", "Applied");
-      localStorage.setItem("applied_my-2027-make-it-happen-night", "true");
+      localStorage.setItem(`status_${EVENT_ID}`, "Applied");
+      localStorage.setItem(`applied_${EVENT_ID}`, "true");
       window.dispatchEvent(new Event("status-changed"));
     } catch {
       // ignore
@@ -148,14 +137,11 @@ export function My2027EventPopup() {
 
   if (!isOpen) return null;
 
-  const remainingSlots = Math.max(0, totalSlots - registeredCount);
-  const progressPct = Math.min(100, Math.round((registeredCount / totalSlots) * 100));
-
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="my2027-popup-title"
+      aria-labelledby="sidequest-popup-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/70 backdrop-blur-xs p-4"
     >
       <div className="relative w-full max-w-md rounded-2xl border-2 border-[#111111] bg-[#FAF6ED] shadow-[8px_8px_0_#D9541E] p-6 sm:p-7 text-[#111111]">
@@ -175,42 +161,25 @@ export function My2027EventPopup() {
             <Sparkles size={11} /> GOOGLE EVENT
           </span>
           <span className="style-pixel px-2.5 py-0.5 text-[10px] font-bold">
-            13 DEC (SUN) • 3:00 PM
+            DEADLINE: 15 DEC 2026
           </span>
         </div>
 
-        <h2 id="my2027-popup-title" className="font-display text-2xl sm:text-3xl font-black text-[#111111] leading-tight mb-2">
-          My 2027: Make It Happen Night
+        <h2 id="sidequest-popup-title" className="font-display text-2xl sm:text-3xl font-black text-[#111111] leading-tight mb-2">
+          Google Gemini Side Quest IRL
         </h2>
-        <p className="text-sm text-[#4E463D] leading-relaxed mb-4">
-          Google is organizing this live 2027 planning event — participate with Gemini for a chance to win a <strong className="text-[#111111]">Google Pixel 11</strong> and earn an official <strong className="text-[#D9541E]">Google Participation Certificate</strong>!
+        <p className="text-sm text-[#4E463D] leading-relaxed mb-5">
+          Solve just 5 quick questions with Gemini and submit your entry for a chance to win a <strong className="text-[#111111]">Google Pixel 11, Pixel Watch, Pixel Buds</strong>, and a <strong className="text-[#D9541E]">fully sponsored trip to IIT Bombay</strong>!
         </p>
-
-        {/* Live 500-Slot Counter */}
-        <div className="p-3.5 rounded-xl border-2 border-[#111111] bg-[#EAE3D2] mb-5">
-          <div className="flex items-center justify-between text-xs font-mono font-bold mb-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[#111111]">
-              <Users size={13} className="text-[#D9541E]" />
-              {registeredCount} / {totalSlots} Applied
-            </span>
-            <span className="text-[#9B2F0C]">{remainingSlots} Slots Left</span>
-          </div>
-          <div className="w-full h-2.5 rounded-full bg-[#FAF6ED] border border-[#111111]/30 overflow-hidden">
-            <div
-              className="h-full bg-[#D9541E] transition-all duration-500"
-              style={{ width: `${Math.max(4, progressPct)}%` }}
-            />
-          </div>
-        </div>
 
         {/* Explore & Register CTA */}
         <Link
-          href="/events/my-2027-make-it-happen-night"
+          href="/events/google-gemini-side-quest-irl"
           onClick={handleCloseCross}
           className="btn-gradient w-full py-3.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 mb-4"
         >
           <Trophy size={16} />
-          <span>Explore &amp; Register Here</span>
+          <span>Explore &amp; Participate Now</span>
           <ArrowRight size={15} />
         </Link>
 

@@ -193,7 +193,7 @@ export default function GsfInsiderFeedPage() {
                               {thread.flair}
                             </span>
                             <span>
-                              Posted by <strong className="text-[#111111]">{thread.authorHandle}</strong> • {thread.publishedLabel}
+                              Posted by <strong className="text-[#111111]">{thread.authorName}</strong> • {thread.publishedLabel}
                             </span>
                           </div>
 
