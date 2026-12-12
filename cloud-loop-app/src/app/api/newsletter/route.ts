@@ -167,3 +167,81 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Failed to process subscription." }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const ip = getClientIp(req);
+    const limit = await checkRateLimitDistributed(`newsletter-unsub:${ip}`, {
+      maxRequests: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many unsubscribe attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
+
+    const parsedBody = await readBoundedJson(req, 2048);
+    if (!parsedBody.ok) {
+      return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
+    }
+
+    const email = clampString(parsedBody.data?.email, 254).toLowerCase();
+    if (!email || !EMAIL_RE.test(email)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    seenEmails.delete(email);
+
+    let sheetRemoved = false;
+    if (googleSheetsConfig.webhookUrl) {
+      const sheetRes = await fetch(googleSheetsConfig.webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "unsubscribe",
+          email,
+        }),
+        redirect: "follow",
+      });
+
+      if (!sheetRes.ok) {
+        throw new Error(`Google Sheets unsubscribe failed (${sheetRes.status}).`);
+      }
+
+      const contentType = sheetRes.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const sheetJson = await sheetRes.json().catch(() => null);
+        sheetRemoved = Boolean(sheetJson?.removed ?? true);
+      } else {
+        sheetRemoved = true;
+      }
+    }
+
+    if (supabaseAdmin) {
+      try {
+        await supabaseAdmin
+          .from("newsletter_subscribers")
+          .delete()
+          .eq("email", email);
+      } catch {
+        // Ignore optional Supabase fallback errors when Google Sheets is primary
+      }
+    }
+
+    return NextResponse.json({
+      ok: true,
+      status: "unsubscribed",
+      email,
+      sheetRemoved,
+      message: "You have been unsubscribed and removed from our subscriber list.",
+    });
+  } catch (err: unknown) {
+    console.error("[newsletter DELETE]", err instanceof Error ? err.message : "unknown");
+    return NextResponse.json({ error: "Failed to process unsubscribe request." }, { status: 500 });
+  }
+}
