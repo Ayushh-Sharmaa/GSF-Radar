@@ -1,10 +1,11 @@
 /**
  * Google Apps Script for GSF RADAR Newsletter Subscribers Sheet.
- * Supports both Subscribe (with duplicate email/contact check) and Unsubscribe (removes row by email).
+ * Supports both Subscribe (with duplicate check) and Unsubscribe (removes matching email rows
+ * across any tab and any column, including legacy/old rows with extra spaces).
  *
  * Setup:
  *   Open your Subscribers Google Sheet -> Extensions -> Apps Script -> Code.gs,
- *   paste this file, Save, click Run (setupSheet), and Deploy -> Web app (Execute as: Me | Access: Anyone).
+ *   paste this file, Save, and Deploy -> Manage deployments -> Edit -> New version -> Deploy.
  */
 
 const SUBSCRIBERS_SHEET = "Subscribers";
@@ -18,7 +19,6 @@ function setupSheet() {
 function getOrCreateSubscribersSheet(ss) {
   let sheet = ss.getSheetByName(SUBSCRIBERS_SHEET);
   if (!sheet) {
-    // Fallback to the first sheet if already named differently
     sheet = ss.getSheets()[0] || ss.insertSheet(SUBSCRIBERS_SHEET);
   }
   if (sheet.getLastRow() === 0) {
@@ -32,6 +32,19 @@ function getOrCreateSubscribersSheet(ss) {
   return sheet;
 }
 
+function findEmailColumnIndex(sheet) {
+  const lastCol = sheet.getLastColumn();
+  if (lastCol < 1 || sheet.getLastRow() < 1) return 2;
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  for (let c = 0; c < headers.length; c++) {
+    const h = String(headers[c] || "").trim().toLowerCase();
+    if (h === "email" || h === "email address" || h === "e-mail") {
+      return c + 1;
+    }
+  }
+  return 2; // fallback Col B
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -40,7 +53,6 @@ function doPost(e) {
     const action = String(payload.action || "subscribe").trim().toLowerCase();
     const email = String(payload.email || "").trim().toLowerCase();
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = getOrCreateSubscribersSheet(ss);
 
     if (action === "unsubscribe") {
       if (!email) {
@@ -49,20 +61,38 @@ function doPost(e) {
         ).setMimeType(ContentService.MimeType.JSON);
       }
 
-      const lastRow = sheet.getLastRow();
+      // Search ALL sheets and ALL columns so legacy/old data in any tab or column is removed
+      const allSheets = ss.getSheets();
       let removedCount = 0;
-      if (lastRow >= 2) {
-        // Col B = Email; find all matching rows and delete bottom-up
+
+      for (let s = 0; s < allSheets.length; s++) {
+        const sheet = allSheets[s];
+        const lastRow = sheet.getLastRow();
+        if (lastRow < 2) continue;
+
         const matches = sheet
-          .getRange(2, 2, lastRow - 1, 1)
+          .getDataRange()
           .createTextFinder(email)
           .matchCase(false)
-          .matchEntireCell(true)
           .findAll();
 
-        const rowsToDelete = matches.map((m) => m.getRow()).sort((a, b) => b - a);
-        for (let i = 0; i < rowsToDelete.length; i++) {
-          sheet.deleteRow(rowsToDelete[i]);
+        const rowSet = {};
+        for (let i = 0; i < matches.length; i++) {
+          const cell = matches[i];
+          const r = cell.getRow();
+          if (r <= 1) continue; // never delete header row
+          const cellVal = String(cell.getValue() || "").trim().toLowerCase();
+          if (cellVal === email) {
+            rowSet[r] = true;
+          }
+        }
+
+        const rowsToDelete = Object.keys(rowSet)
+          .map(Number)
+          .sort((a, b) => b - a);
+
+        for (let j = 0; j < rowsToDelete.length; j++) {
+          sheet.deleteRow(rowsToDelete[j]);
           removedCount++;
         }
       }
@@ -73,23 +103,26 @@ function doPost(e) {
     }
 
     // Subscribe flow
+    const sheet = getOrCreateSubscribersSheet(ss);
     const name = String(payload.name || "").trim();
     const contact = String(payload.contact || "").trim();
     const source = String(payload.source || "GSF RADAR").trim();
     const subscribedAt = String(payload.subscribedAt || new Date().toISOString());
 
     const lastRow = sheet.getLastRow();
+    const emailCol = findEmailColumnIndex(sheet);
     if (lastRow >= 2 && email) {
-      const existingEmail = sheet
-        .getRange(2, 2, lastRow - 1, 1)
+      const existingMatches = sheet
+        .getRange(2, emailCol, lastRow - 1, 1)
         .createTextFinder(email)
         .matchCase(false)
-        .matchEntireCell(true)
-        .findNext();
-      if (existingEmail) {
-        return ContentService.createTextOutput(
-          JSON.stringify({ ok: false, duplicate: true, error: "Duplicate entry: this email address is already subscribed." })
-        ).setMimeType(ContentService.MimeType.JSON);
+        .findAll();
+      for (let i = 0; i < existingMatches.length; i++) {
+        if (String(existingMatches[i].getValue() || "").trim().toLowerCase() === email) {
+          return ContentService.createTextOutput(
+            JSON.stringify({ ok: false, duplicate: true, error: "Duplicate entry: this email address is already subscribed." })
+          ).setMimeType(ContentService.MimeType.JSON);
+        }
       }
     }
 

@@ -545,7 +545,7 @@ export function SubscribeForm({ variant = "hero" }: SubscribeFormProps) {
                     disabled={unsubStatus === "loading"}
                     className="btn-burnt flex-1 py-2.5 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50"
                   >
-                    {unsubStatus === "loading" ? "Removing..." : "Confirm Unsubscribe"}
+                    {unsubStatus === "loading" ? "Unsubscribing..." : "Confirm Unsubscribe"}
                   </button>
                 </div>
               </form>
