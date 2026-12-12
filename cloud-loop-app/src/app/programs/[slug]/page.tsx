@@ -9,7 +9,7 @@ import {
   ExternalLink, Clock, Users, Calendar, CheckCircle2,
   Gift, Globe, Copy, Check, X, BookOpen, Zap, AlertCircle, Bookmark,
   Smartphone, Tablet, Headphones, FileText, Star, ShoppingBag,
-  ShieldAlert, Compass, Terminal, Award, Mail, Layers
+  ShieldAlert, Compass, Terminal, Award, Mail, Layers, Sparkles
 } from "lucide-react";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
