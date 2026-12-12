@@ -18,9 +18,16 @@ const VOTES_SHEET_NAME = "Upvote Votes";
 const CACHE_COUNTS_KEY = "gsf_upvote_counts_v2";
 const CACHE_TTL_SECONDS = 300; // 5 minutes; invalidated on every vote
 
+function setupSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  getOrCreateSummarySheet(ss);
+  getOrCreateVotesSheet(ss);
+}
+
 function inferType(slug) {
-  if (slug.indexOf("event:") === 0) return "Event";
-  if (slug.indexOf("program:") === 0) return "Program";
+  const s = String(slug || "");
+  if (s.indexOf("event:") === 0) return "Event";
+  if (s.indexOf("program:") === 0) return "Program";
   return "Thread";
 }
 
@@ -56,12 +63,6 @@ function getOrCreateVotesSheet(ss) {
     sheet.setColumnWidths(1, 5, 180);
   }
   return sheet;
-}
-
-function setupSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  getOrCreateSummarySheet(ss);
-  getOrCreateVotesSheet(ss);
 }
 
 function readSummaryCounts(summarySheet) {
