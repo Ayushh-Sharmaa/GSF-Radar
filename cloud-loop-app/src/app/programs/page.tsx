@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 import { ProgramCard } from "@/features/programs";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { FilterGroup } from "@/components/ui/FilterGroup";
+import { useUpvoteCounts } from "@/components/ui/UpvoteButton";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 
 const categories = ["All", "Cloud", "Ambassador", "Developer"];
@@ -13,23 +14,26 @@ const statuses = ["All", "Open", "Closed"];
 
 export default function ProgramsPage() {
   const { programs: programList } = useOpportunities();
+  const upvoteCounts = useUpvoteCounts();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [difficulty, setDifficulty] = useState("All");
   const [status, setStatus] = useState("All");
 
   const filtered = useMemo(() => {
-    return programList.filter((p) => {
-      const matchSearch =
-        search === "" ||
-        p.name.toLowerCase().includes(search.toLowerCase()) ||
-        p.provider.toLowerCase().includes(search.toLowerCase());
-      const matchCategory = category === "All" || p.category === category;
-      const matchDifficulty = difficulty === "All" || p.difficulty === difficulty;
-      const matchStatus = status === "All" || p.status === status.toLowerCase();
-      return matchSearch && matchCategory && matchDifficulty && matchStatus;
-    });
-  }, [programList, search, category, difficulty, status]);
+    return programList
+      .filter((p) => {
+        const matchSearch =
+          search === "" ||
+          p.name.toLowerCase().includes(search.toLowerCase()) ||
+          p.provider.toLowerCase().includes(search.toLowerCase());
+        const matchCategory = category === "All" || p.category === category;
+        const matchDifficulty = difficulty === "All" || p.difficulty === difficulty;
+        const matchStatus = status === "All" || p.status === status.toLowerCase();
+        return matchSearch && matchCategory && matchDifficulty && matchStatus;
+      })
+      .sort((a, b) => (upvoteCounts[`program:${b.slug}`] ?? 0) - (upvoteCounts[`program:${a.slug}`] ?? 0));
+  }, [programList, search, category, difficulty, status, upvoteCounts]);
 
   const activeFilters = [
     category !== "All" ? { label: category, clear: () => setCategory("All") } : null,

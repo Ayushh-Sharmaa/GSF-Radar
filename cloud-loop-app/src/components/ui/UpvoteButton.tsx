@@ -71,6 +71,27 @@ async function ensureUpvotesLoaded(
   return inflightFetch;
 }
 
+export function useUpvoteCounts(): Record<string, number> {
+  const { isSignedIn, isLoaded, user, getIdToken } = useAuth();
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    const onChange = () => setTick((t) => t + 1);
+    listeners.add(onChange);
+    return () => {
+      listeners.delete(onChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    const authKey = isSignedIn ? `user:${user?.uid || "signed-in"}` : "anon";
+    void ensureUpvotesLoaded(authKey, isSignedIn, getIdToken);
+  }, [isLoaded, isSignedIn, user?.uid, getIdToken]);
+
+  return storeState.counts;
+}
+
 export function UpvoteButton({
   slug,
   label,

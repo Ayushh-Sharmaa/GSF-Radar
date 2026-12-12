@@ -6,6 +6,7 @@ import { Search, Sparkles, ArrowRight, ExternalLink, Calendar, MapPin } from "lu
 import { EventCard } from "@/features/events";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { FilterGroup } from "@/components/ui/FilterGroup";
+import { useUpvoteCounts } from "@/components/ui/UpvoteButton";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { cn, formatDate } from "@/lib/utils";
@@ -16,22 +17,25 @@ const ITEMS_PER_PAGE = 15;
 
 export default function EventsPage() {
   const { events: eventList } = useOpportunities();
+  const upvoteCounts = useUpvoteCounts();
   const [search, setSearch] = useState("");
   const [type, setType] = useState("All");
   const [format, setFormat] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
 
   const filtered = useMemo(() => {
-    return eventList.filter((e) => {
-      const matchSearch =
-        search === "" ||
-        e.title.toLowerCase().includes(search.toLowerCase()) ||
-        e.organizer.toLowerCase().includes(search.toLowerCase());
-      const matchType = type === "All" || e.type === type;
-      const matchFormat = format === "All" || (format === "Online" ? e.isOnline : !e.isOnline);
-      return matchSearch && matchType && matchFormat;
-    });
-  }, [eventList, search, type, format]);
+    return eventList
+      .filter((e) => {
+        const matchSearch =
+          search === "" ||
+          e.title.toLowerCase().includes(search.toLowerCase()) ||
+          e.organizer.toLowerCase().includes(search.toLowerCase());
+        const matchType = type === "All" || e.type === type;
+        const matchFormat = format === "All" || (format === "Online" ? e.isOnline : !e.isOnline);
+        return matchSearch && matchType && matchFormat;
+      })
+      .sort((a, b) => (upvoteCounts[`event:${b.slug}`] ?? 0) - (upvoteCounts[`event:${a.slug}`] ?? 0));
+  }, [eventList, search, type, format, upvoteCounts]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
