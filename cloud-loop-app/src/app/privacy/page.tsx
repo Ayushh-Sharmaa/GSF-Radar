@@ -97,6 +97,9 @@ export default function PrivacyPage() {
                 <strong className="text-[#111111]">Opt-Out:</strong> You may unsubscribe from email digests or clear local browser preferences at any time.
               </li>
               <li>
+                <strong className="text-[#111111]">Global Privacy Control (GPC):</strong> GSF RADAR automatically detects and honors browser Global Privacy Control signals (<code>Sec-GPC</code> / <code>navigator.globalPrivacyControl</code>) by disabling optional analytics collection.
+              </li>
+              <li>
                 <strong className="text-[#111111]">Deletion Requests:</strong> You may request deletion of your account or event registration records by contacting us through the channels below.
               </li>
             </ul>

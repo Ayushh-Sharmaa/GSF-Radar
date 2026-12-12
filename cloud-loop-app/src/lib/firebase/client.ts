@@ -1,7 +1,12 @@
 "use client";
 
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
-import { getAnalytics, isSupported, type Analytics } from "firebase/analytics";
+import {
+  getAnalytics,
+  isSupported,
+  setAnalyticsCollectionEnabled,
+  type Analytics,
+} from "firebase/analytics";
 import {
   getAuth,
   initializeAuth,
@@ -55,7 +60,22 @@ export function getFirebaseAuth(): Auth {
 
 export { browserPopupRedirectResolver };
 
+export function isGlobalPrivacyControlEnabled(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+}
+
 export async function initFirebaseAnalytics(): Promise<Analytics | null> {
+  if (isGlobalPrivacyControlEnabled()) {
+    if (cachedAnalytics) {
+      try {
+        setAnalyticsCollectionEnabled(cachedAnalytics, false);
+      } catch {
+        // ignore
+      }
+    }
+    return null;
+  }
   if (typeof window === "undefined" || !firebaseClientConfig.measurementId || !isFirebaseClientConfigured()) {
     return null;
   }
@@ -64,6 +84,7 @@ export async function initFirebaseAnalytics(): Promise<Analytics | null> {
     const supported = await isSupported();
     if (!supported) return null;
     cachedAnalytics = getAnalytics(getFirebaseApp());
+    setAnalyticsCollectionEnabled(cachedAnalytics, true);
     return cachedAnalytics;
   } catch {
     return null;

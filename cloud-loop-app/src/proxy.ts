@@ -24,7 +24,13 @@ export default function proxy(req: NextRequest) {
     }
   }
 
-  return NextResponse.next();
+  const gpcEnabled = req.headers.get("sec-gpc") === "1";
+  const res = NextResponse.next();
+  res.headers.set("Vary", "Sec-GPC");
+  if (gpcEnabled) {
+    res.headers.set("X-GPC-Honored", "1");
+  }
+  return res;
 }
 
 export const config = {
