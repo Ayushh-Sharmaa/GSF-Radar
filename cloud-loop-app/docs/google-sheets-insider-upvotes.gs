@@ -1,27 +1,37 @@
 /**
- * High-Scale Google Apps Script for "GSF Insider Thread Upvotes" (Threads, Events & Programs).
+ * High-Scale 4-Tab Google Apps Script for GSF Radar Upvotes (Threads, Programs & Events).
  *
- * Clean 2-Tab Architecture (No 50,000-char cell limit, fast TextFinder + CacheService):
- *   1. "Insider Thread Upvotes" — Clean summary table (1 row per Thread / Event / Program):
- *      [ Type | Slug | Title | Upvote Count | Updated At ]
- *   2. "Upvote Votes" — Normalized per-user vote ledger (1 row per active vote):
- *      [ Vote Key (slug::voter) | Type | Slug | Voter | Updated At ]
+ * 4-Tab Architecture:
+ *   Tab 1: "Thread Upvotes"  — Per-user votes for Insider Threads  [ Vote Key | Slug | Title | Voter | Updated At ]
+ *   Tab 2: "Program Upvotes" — Per-user votes for Student Programs [ Vote Key | Slug | Title | Voter | Updated At ]
+ *   Tab 3: "Event Upvotes"   — Per-user votes for Events           [ Vote Key | Slug | Title | Voter | Updated At ]
+ *   Tab 4: "Upvote Totals"   — Fast script-managed totals for ALL items [ Type | Slug | Title | Total Upvotes | Updated At ]
+ *
+ * The website reads Tab 4 ("Upvote Totals") + ScriptCache in milliseconds to sort & render up/down counts.
  *
  * Setup:
- *   Open your Google Sheet -> Extensions -> Apps Script -> Code.gs, paste this file,
- *   run setupSheet() once (optional, auto-runs on first request), then:
- *   Deploy -> New deployment -> Web app (Execute as: Me | Access: Anyone).
+ *   1. Open your Google Sheet -> Extensions -> Apps Script -> Code.gs
+ *   2. Paste this file, Save, and click Run (runs setupSheet)
+ *   3. Deploy -> Manage deployments -> Edit -> New version -> Deploy (Execute as: Me | Access: Anyone)
  */
 
-const SUMMARY_SHEET_NAME = "Insider Thread Upvotes";
-const VOTES_SHEET_NAME = "Upvote Votes";
-const CACHE_COUNTS_KEY = "gsf_upvote_counts_v2";
+const THREAD_VOTES_SHEET = "Thread Upvotes";
+const PROGRAM_VOTES_SHEET = "Program Upvotes";
+const EVENT_VOTES_SHEET = "Event Upvotes";
+const TOTALS_SHEET = "Upvote Totals";
+
+const CACHE_COUNTS_KEY = "gsf_upvote_totals_v4";
 const CACHE_TTL_SECONDS = 300; // 5 minutes; invalidated on every vote
 
 function setupSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  getOrCreateSummarySheet(ss);
-  getOrCreateVotesSheet(ss);
+  if (!ss) {
+    throw new Error("No active spreadsheet found. Open Apps Script from inside your Google Sheet.");
+  }
+  getOrCreateVotesTab(ss, THREAD_VOTES_SHEET);
+  getOrCreateVotesTab(ss, PROGRAM_VOTES_SHEET);
+  getOrCreateVotesTab(ss, EVENT_VOTES_SHEET);
+  getOrCreateTotalsTab(ss);
 }
 
 function inferType(slug) {
@@ -29,6 +39,12 @@ function inferType(slug) {
   if (s.indexOf("event:") === 0) return "Event";
   if (s.indexOf("program:") === 0) return "Program";
   return "Thread";
+}
+
+function getVoteTabNameForType(itemType) {
+  if (itemType === "Event") return EVENT_VOTES_SHEET;
+  if (itemType === "Program") return PROGRAM_VOTES_SHEET;
+  return THREAD_VOTES_SHEET;
 }
 
 function formatHeaderRow(sheet, headers) {
@@ -40,46 +56,42 @@ function formatHeaderRow(sheet, headers) {
   sheet.setFrozenRows(1);
 }
 
-function getOrCreateSummarySheet(ss) {
-  const targetSs = ss || SpreadsheetApp.getActiveSpreadsheet();
-  if (!targetSs) {
-    throw new Error("No active spreadsheet found. Open Apps Script from inside your Google Sheet.");
-  }
-  let sheet = targetSs.getSheetByName(SUMMARY_SHEET_NAME);
+function getOrCreateVotesTab(ss, tabName) {
+  let sheet = ss.getSheetByName(tabName);
   if (!sheet) {
-    sheet = targetSs.insertSheet(SUMMARY_SHEET_NAME);
-    formatHeaderRow(sheet, ["Type", "Slug", "Title", "Upvote Count", "Updated At"]);
-    sheet.setColumnWidths(1, 5, 180);
+    sheet = ss.insertSheet(tabName);
+    formatHeaderRow(sheet, ["Vote Key", "Slug", "Title", "Voter", "Updated At"]);
+    sheet.setColumnWidths(1, 5, 190);
   }
   return sheet;
 }
 
-function getOrCreateVotesSheet(ss) {
-  const targetSs = ss || SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = targetSs.getSheetByName(VOTES_SHEET_NAME);
+function getOrCreateTotalsTab(ss) {
+  let sheet = ss.getSheetByName(TOTALS_SHEET);
   if (!sheet) {
-    sheet = targetSs.insertSheet(VOTES_SHEET_NAME);
-    formatHeaderRow(sheet, ["Vote Key", "Type", "Slug", "Voter", "Updated At"]);
-    sheet.setColumnWidths(1, 5, 180);
+    sheet = ss.insertSheet(TOTALS_SHEET);
+    formatHeaderRow(sheet, ["Type", "Slug", "Title", "Total Upvotes", "Updated At"]);
+    sheet.setColumnWidths(1, 5, 190);
   }
   return sheet;
 }
 
-function readSummaryCounts(summarySheet) {
+function readTotalsFromTab4(totalsSheet) {
   const cache = CacheService.getScriptCache();
   const cached = cache.get(CACHE_COUNTS_KEY);
   if (cached) {
     try {
       return JSON.parse(cached);
     } catch (err) {
-      // fall through to sheet read
+      // fall through to Tab 4 read
     }
   }
 
-  const lastRow = summarySheet.getLastRow();
+  const lastRow = totalsSheet.getLastRow();
   const counts = {};
   if (lastRow >= 2) {
-    const rows = summarySheet.getRange(2, 2, lastRow - 1, 3).getValues(); // Slug, Title, Upvote Count
+    // Col B = Slug, Col C = Title, Col D = Total Upvotes
+    const rows = totalsSheet.getRange(2, 2, lastRow - 1, 3).getValues();
     for (let i = 0; i < rows.length; i++) {
       const slug = String(rows[i][0] || "").trim();
       if (!slug) continue;
@@ -90,41 +102,61 @@ function readSummaryCounts(summarySheet) {
   try {
     cache.put(CACHE_COUNTS_KEY, JSON.stringify(counts), CACHE_TTL_SECONDS);
   } catch (err) {
-    // ignore cache size limit
+    // ignore cache limit
   }
   return counts;
 }
 
-function findUserUpvotedSlugs(votesSheet, normalizedVoter) {
+function findVoterSlugsInTab(votesSheet, normalizedVoter) {
   if (!normalizedVoter) return [];
   const lastRow = votesSheet.getLastRow();
   if (lastRow < 2) return [];
 
-  // Native TextFinder on Voter column (Col D) — fast even with hundreds of thousands of rows
-  const voterRange = votesSheet.getRange(2, 4, lastRow - 1, 1);
-  const matches = voterRange.createTextFinder(normalizedVoter).matchEntireCell(true).findAll();
+  // Native TextFinder on Col D (Voter)
+  const matches = votesSheet
+    .getRange(2, 4, lastRow - 1, 1)
+    .createTextFinder(normalizedVoter)
+    .matchEntireCell(true)
+    .findAll();
+
   const slugs = [];
   for (let i = 0; i < matches.length; i++) {
     const rowNum = matches[i].getRow();
-    const slug = String(votesSheet.getRange(rowNum, 3).getValue() || "").trim();
+    const slug = String(votesSheet.getRange(rowNum, 2).getValue() || "").trim();
     if (slug) slugs.push(slug);
   }
   return slugs;
 }
 
+function findAllUserUpvotedSlugs(ss, normalizedVoter) {
+  if (!normalizedVoter) return [];
+  const tabs = [
+    getOrCreateVotesTab(ss, THREAD_VOTES_SHEET),
+    getOrCreateVotesTab(ss, PROGRAM_VOTES_SHEET),
+    getOrCreateVotesTab(ss, EVENT_VOTES_SHEET),
+  ];
+  const combined = [];
+  for (let i = 0; i < tabs.length; i++) {
+    const found = findVoterSlugsInTab(tabs[i], normalizedVoter);
+    for (let j = 0; j < found.length; j++) {
+      combined.push(found[j]);
+    }
+  }
+  return combined;
+}
+
 function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const summarySheet = getOrCreateSummarySheet(ss);
-  const votesSheet = getOrCreateVotesSheet(ss);
+  const totalsSheet = getOrCreateTotalsTab(ss);
 
   const normalizedVoter = String((e && e.parameter && e.parameter.email) || "").trim().toLowerCase();
-  const counts = readSummaryCounts(summarySheet);
-  const userUpvotedSlugs = findUserUpvotedSlugs(votesSheet, normalizedVoter);
+  const counts = readTotalsFromTab4(totalsSheet);
+  const userUpvotedSlugs = findAllUserUpvotedSlugs(ss, normalizedVoter);
 
   return ContentService.createTextOutput(
     JSON.stringify({
       ok: true,
-      sheetName: SUMMARY_SHEET_NAME,
+      sheetName: TOTALS_SHEET,
       counts: counts,
       userUpvotedSlugs: userUpvotedSlugs,
     })
@@ -143,16 +175,16 @@ function doPost(e) {
       ).setMimeType(ContentService.MimeType.JSON);
     }
 
+    const itemType = inferType(slug);
     const title = String(payload.title || slug).trim();
     const voter = String(payload.email || payload.uid || "").trim().toLowerCase();
-    const itemType = inferType(slug);
     const nowIso = new Date().toISOString();
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const summarySheet = getOrCreateSummarySheet(ss);
-    const votesSheet = getOrCreateVotesSheet(ss);
+    const votesSheet = getOrCreateVotesTab(ss, getVoteTabNameForType(itemType));
+    const totalsSheet = getOrCreateTotalsTab(ss);
 
-    // 1. Check & toggle voter in "Upvote Votes" using native TextFinder on Col A (Vote Key)
+    // 1. Toggle voter in the dedicated category tab (Tab 1, 2, or 3)
     let upvoted = false;
     let delta = 0;
 
@@ -173,41 +205,42 @@ function doPost(e) {
         upvoted = false;
         delta = -1;
       } else {
-        votesSheet.appendRow([voteKey, itemType, slug, voter, nowIso]);
+        votesSheet.appendRow([voteKey, slug, title, voter, nowIso]);
         upvoted = true;
         delta = 1;
       }
     }
 
-    // 2. Update "Insider Thread Upvotes" summary row using native TextFinder on Col B (Slug)
-    const summaryLastRow = summarySheet.getLastRow();
-    const existingSummaryCell =
-      summaryLastRow >= 2
-        ? summarySheet
-            .getRange(2, 2, summaryLastRow - 1, 1)
+    // 2. Update Tab 4 ("Upvote Totals") for fast website sorting & counts
+    const totalsLastRow = totalsSheet.getLastRow();
+    const existingTotalCell =
+      totalsLastRow >= 2
+        ? totalsSheet
+            .getRange(2, 2, totalsLastRow - 1, 1)
             .createTextFinder(slug)
             .matchEntireCell(true)
             .findNext()
         : null;
 
     let nextCount = Math.max(0, delta);
-    if (existingSummaryCell) {
-      const rowNum = existingSummaryCell.getRow();
-      const currentCount = Math.max(0, Number(summarySheet.getRange(rowNum, 4).getValue()) || 0);
+    if (existingTotalCell) {
+      const rowNum = existingTotalCell.getRow();
+      const currentCount = Math.max(0, Number(totalsSheet.getRange(rowNum, 4).getValue()) || 0);
       nextCount = Math.max(0, currentCount + delta);
-      summarySheet.getRange(rowNum, 1, 1, 5).setValues([[itemType, slug, title, nextCount, nowIso]]);
+      totalsSheet.getRange(rowNum, 1, 1, 5).setValues([[itemType, slug, title, nextCount, nowIso]]);
     } else {
-      summarySheet.appendRow([itemType, slug, title, nextCount, nowIso]);
+      totalsSheet.appendRow([itemType, slug, title, nextCount, nowIso]);
     }
 
-    // 3. Refresh cache & return updated counts
+    // 3. Invalidate cache, read Tab 4 totals, and return response
     CacheService.getScriptCache().remove(CACHE_COUNTS_KEY);
-    const counts = readSummaryCounts(summarySheet);
-    const userUpvotedSlugs = findUserUpvotedSlugs(votesSheet, voter);
+    const counts = readTotalsFromTab4(totalsSheet);
+    const userUpvotedSlugs = findAllUserUpvotedSlugs(ss, voter);
 
     return ContentService.createTextOutput(
       JSON.stringify({
         ok: true,
+        type: itemType,
         slug: slug,
         upvoted: upvoted,
         count: nextCount,
