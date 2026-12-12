@@ -16,6 +16,7 @@ import { events } from "@/features/events";
 import { EventCard } from "@/features/events/components/EventCard";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
+import { UpvoteButton } from "@/components/ui/UpvoteButton";
 import { SubmittingOverlay } from "@/components/ui/SubmittingOverlay";
 import { My2027MeetGate } from "@/components/events/My2027MeetGate";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
@@ -98,6 +99,7 @@ function EventActionBar({
         <Bookmark size={15} className={isBookmarked ? "fill-[#D9541E] text-[#D9541E]" : ""} />
         <span>{isBookmarked ? "Bookmarked" : "Bookmark"}</span>
       </button>
+      <UpvoteButton slug={`event:${event.slug}`} label={event.title} size="md" className="rounded-full" />
       <StatusSelector id={event.id} />
     </div>
   );

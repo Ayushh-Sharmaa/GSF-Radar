@@ -6,6 +6,7 @@
 
 const LOCAL_LOGO_MAP: Array<[RegExp, string]> = [
   [/google|gemini|deepmind|gcp/i, "/logos/google.svg"],
+  [/grok|xai/i, "/logos/grok.svg"],
   [/microsoft|azure/i, "/logos/microsoft.svg"],
   [/aws|amazon web services/i, "/logos/aws.svg"],
   [/prime\s*video/i, "/logos/primevideo.svg"],
@@ -81,6 +82,7 @@ const LOCAL_LOGO_MAP: Array<[RegExp, string]> = [
 
 const ORG_DOMAIN_MAP: Array<[RegExp, string]> = [
   [/wemakedevs/i, "wemakedevs.org"],
+  [/grok|xai/i, "grok.com"],
   [/amazon/i, "amazon.com"],
   [/cadence/i, "cadence.com"],
   [/swiss\s*re/i, "swissre.com"],

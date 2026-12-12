@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Clock, Users, Zap, Bookmark } from "lucide-react";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector } from "@/components/ui/StatusSelector";
+import { UpvoteButton } from "@/components/ui/UpvoteButton";
 import { Tilt3DCard } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -111,7 +112,8 @@ export function ProgramCard({
               <Zap size={12} className="text-[#D9541E]" />
               {getDeadlineLabel(program.deadline)}
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <UpvoteButton slug={`program:${program.slug}`} label={program.name} size="sm" />
               <button
                 type="button"
                 onClick={handleBookmark}

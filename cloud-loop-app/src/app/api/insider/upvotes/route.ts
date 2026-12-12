@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { insiderThreads } from "@/features/insider/data/threads";
+import { events } from "@/features/events";
+import { programs } from "@/features/programs";
 import { googleSheetsConfig } from "@/config/env";
 import { getVerifiedServerUser } from "@/lib/auth/server";
 import { supabaseAdmin } from "@/lib/supabase";
@@ -10,8 +12,12 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const THREAD_TITLE_BY_SLUG = new Map(insiderThreads.map((t) => [t.slug, t.title]));
-const VALID_SLUGS = new Set(insiderThreads.map((t) => t.slug));
+const THREAD_TITLE_BY_SLUG = new Map<string, string>([
+  ...insiderThreads.map((t): [string, string] => [t.slug, t.title]),
+  ...events.map((e): [string, string] => [`event:${e.slug}`, `[Event] ${e.title}`]),
+  ...programs.map((p): [string, string] => [`program:${p.slug}`, `[Program] ${p.name}`]),
+]);
+const VALID_SLUGS = new Set(THREAD_TITLE_BY_SLUG.keys());
 const REDIS_HASH_KEY = "gsf:insider:upvotes:v1";
 
 const memoryCounts = new Map<string, number>();

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
+import { UpvoteButton } from "@/components/ui/UpvoteButton";
 import { useOpportunities } from "@/components/providers/OpportunitiesProvider";
 import { RequireAuthGate } from "@/components/auth/RequireAuthGate";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
@@ -101,6 +102,12 @@ function BookmarkAndStatusControls({
         <Bookmark size={15} className={isBookmarked ? "fill-[#D9541E] text-[#D9541E]" : ""} />
         <span>{isBookmarked ? "Bookmarked" : "Bookmark"}</span>
       </button>
+      <UpvoteButton
+        slug={`program:${programs.find((p) => p.id === programId)?.slug || programId}`}
+        label={programName}
+        size="md"
+        className="rounded-full"
+      />
       <StatusSelector id={programId} />
     </>
   );

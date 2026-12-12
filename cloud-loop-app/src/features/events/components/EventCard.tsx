@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Calendar, MapPin, Globe, Users } from "lucide-react";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector } from "@/components/ui/StatusSelector";
+import { UpvoteButton } from "@/components/ui/UpvoteButton";
 import { Tilt3DCard } from "@/components/ui/MotionPrimitives";
 import { formatDate, cn } from "@/lib/utils";
 import { Event } from "../types/Event";
@@ -83,7 +84,10 @@ export function EventCard({
                 </span>
               )}
             </div>
-            <StatusSelector id={event.id} />
+            <div className="flex items-center gap-1.5">
+              <UpvoteButton slug={`event:${event.slug}`} label={event.title} size="sm" />
+              <StatusSelector id={event.id} />
+            </div>
           </div>
         </div>
       </Link>
