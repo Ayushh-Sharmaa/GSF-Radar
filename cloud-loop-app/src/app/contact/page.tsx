@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Mail, Phone, MessageSquare } from "lucide-react";
+import { Mail, MessageCircle, MessageSquare } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { ContactForm } from "@/components/ui/ContactForm";
 
 export const metadata: Metadata = {
   title: "Contact GSF RADAR",
-  description: "Reach the GSF RADAR team via email, phone, LinkedIn, or WhatsApp.",
+  description: "Reach the GSF RADAR team via email, WhatsApp, or LinkedIn.",
 };
 
 export default function ContactPage() {
@@ -45,17 +45,19 @@ export default function ContactPage() {
 
           <div className="card-base p-6 flex items-start gap-4">
             <div className="w-11 h-11 rounded-xl bg-[#D9541E]/15 border border-[#111111]/20 flex items-center justify-center shrink-0">
-              <Phone size={20} className="text-[#D9541E]" />
+              <MessageCircle size={20} className="text-[#D9541E]" />
             </div>
             <div>
-              <h2 className="font-display font-bold text-lg text-[#111111] mb-1">Phone Support</h2>
+              <h2 className="font-display font-bold text-lg text-[#111111] mb-1">WhatsApp</h2>
               <a
-                href={siteConfig.contact.phoneHref}
+                href={siteConfig.contact.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-[#D9541E] font-bold hover:underline text-base sm:text-lg"
               >
-                {siteConfig.contact.phone}
+                {siteConfig.contact.whatsappNumber}
               </a>
-              <p className="text-xs text-[#4E463D] mt-1">Available Mon–Fri, 10:00 AM – 6:00 PM IST</p>
+              <p className="text-xs text-[#4E463D] mt-1">WhatsApp messages only • Mon–Fri, 10:00 AM – 6:00 PM IST</p>
             </div>
           </div>
 

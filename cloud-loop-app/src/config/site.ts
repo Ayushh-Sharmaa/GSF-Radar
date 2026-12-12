@@ -35,6 +35,8 @@ export const siteConfig = {
     emailHref: "mailto:Globalsocietyoffounders@gmail.com",
     phone: "8923995135",
     phoneHref: "tel:+918923995135",
+    whatsappNumber: "+91 8923995135",
+    whatsappHref: "https://wa.me/918923995135",
   },
 };
 
