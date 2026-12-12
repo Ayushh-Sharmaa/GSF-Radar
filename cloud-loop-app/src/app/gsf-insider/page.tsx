@@ -15,7 +15,11 @@ import {
   Clock,
   BadgeCheck,
 } from "lucide-react";
-import { insiderThreads } from "@/features/insider/data/threads";
+import {
+  insiderThreads,
+  THREAD_CATEGORIES,
+  type ThreadCategory,
+} from "@/features/insider/data/threads";
 import { useInsiderStringArray } from "@/features/insider/hooks/useInsiderStorage";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
@@ -29,6 +33,7 @@ export default function GsfInsiderFeedPage() {
   const { isSignedIn, isLoaded, getIdToken } = useAuth();
   const { showToast } = useToast();
   const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<"All" | ThreadCategory>("All");
   const [sortBy, setSortBy] = useState<"pinned" | "latest">("pinned");
   const [upvotedSlugs, toggleUpvotedSlug] = useInsiderStringArray("gsf_insider_upvotes", EMPTY_STRING_ARRAY);
   const [savedSlugs, toggleSavedSlug] = useInsiderStringArray("gsf_insider_saved", EMPTY_STRING_ARRAY);
@@ -133,13 +138,27 @@ export default function GsfInsiderFeedPage() {
     showToast(added ? "Saved thread to your browser" : "Removed from saved threads", "success");
   };
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: insiderThreads.length };
+    for (const thread of insiderThreads) {
+      counts[thread.category] = (counts[thread.category] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
+
   const filteredThreads = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = insiderThreads.filter((thread) => {
+      if (selectedCategory !== "All" && thread.category !== selectedCategory) {
+        return false;
+      }
       if (q === "") return true;
       return (
         thread.title.toLowerCase().includes(q) ||
         thread.flair.toLowerCase().includes(q) ||
+        thread.category.toLowerCase().includes(q) ||
+        thread.summary.toLowerCase().includes(q) ||
+        thread.tags.some((t) => t.toLowerCase().includes(q)) ||
         thread.authorHandle.toLowerCase().includes(q)
       );
     });
@@ -152,7 +171,7 @@ export default function GsfInsiderFeedPage() {
       }
       return 0;
     });
-  }, [search, sortBy, upvoteCounts]);
+  }, [search, selectedCategory, sortBy, upvoteCounts]);
 
   return (
     <div className="min-h-screen bg-[#F3EEE3] style-swiss text-[#111111] pt-24 pb-16">
@@ -231,15 +250,52 @@ export default function GsfInsiderFeedPage() {
           </div>
         </div>
 
+        {/* Clean Category Filter Pills */}
+        <div className="mb-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="Thread categories">
+          {THREAD_CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedCategory(cat)}
+                className={cn(
+                  "px-3.5 py-1.5 rounded-full text-xs font-mono font-bold border-2 transition-all cursor-pointer inline-flex items-center gap-1.5",
+                  active
+                    ? "bg-[#111111] text-[#F3EEE3] border-[#111111] shadow-[2px_2px_0_#D9541E]"
+                    : "bg-[#FAF6ED] text-[#4E463D] border-[#111111]/20 hover:border-[#D9541E] hover:text-[#111111]"
+                )}
+              >
+                <span>{cat}</span>
+                <span
+                  className={cn(
+                    "text-[10px] px-1.5 py-0.5 rounded-full",
+                    active ? "bg-[#D9541E] text-[#111111]" : "bg-[#EAE3D2] text-[#4E463D]"
+                  )}
+                >
+                  {categoryCounts[cat] ?? 0}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* Clean Reddit-Style Numbered Thread List */}
         {filteredThreads.length === 0 ? (
           <div className="style-editorial-card p-10 text-center">
             <p className="font-display text-lg font-bold text-[#111111] mb-1">
-              No threads match &ldquo;{search}&rdquo;
+              {search.trim()
+                ? `No threads match “${search}”`
+                : `No threads in ${selectedCategory}`}
             </p>
             <button
               type="button"
-              onClick={() => setSearch("")}
+              onClick={() => {
+                setSearch("");
+                setSelectedCategory("All");
+              }}
               className="btn-burnt px-4 py-2 rounded-lg text-xs cursor-pointer mt-3"
             >
               Show All Threads
@@ -296,6 +352,9 @@ export default function GsfInsiderFeedPage() {
                             )}
                             <span className="px-2 py-0.5 rounded-full bg-[#D9541E]/15 border border-[#D9541E]/40 text-[#9B2F0C] font-bold">
                               {thread.flair}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#EAE3D2] border border-[#111111]/15 text-[#4E463D] font-bold">
+                              {thread.category}
                             </span>
                             <span className="inline-flex items-center gap-1 flex-wrap">
                               Posted by <strong className="text-[#111111]">{thread.authorName}</strong>

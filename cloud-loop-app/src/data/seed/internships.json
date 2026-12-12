@@ -1,5 +1,22 @@
 [
   {
+    "id": "rolls-royce-intern-data-analytics",
+    "kind": "internship",
+    "slug": "rolls-royce-intern-data-analytics",
+    "org": "Rolls-Royce",
+    "domain": "rolls-royce.com",
+    "title": "Intern - Data Analytics",
+    "location": "Bangalore, India",
+    "mode": "Onsite",
+    "stipend": "Competitive",
+    "duration": "Internship",
+    "deadline": "2027-01-31",
+    "posted": "2026-12-12",
+    "apply_url": "https://careers.rolls-royce.com/en/jobs/intern-data-analytics/JR6164418/",
+    "skills": "Data Analytics, Bachelor's Degree, Freshers, SQL, Python, Visualization",
+    "description": "Rolls-Royce is hiring a Data Analytics Intern in Bangalore, India. Open to freshers with a Bachelor's Degree."
+  },
+  {
     "id": "hortizi-founders-office-intern",
     "kind": "internship",
     "slug": "hortizi-founders-office-intern",

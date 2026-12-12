@@ -1,8 +1,25 @@
+export type ThreadCategory =
+  | "AI & Prompts"
+  | "Career & Jobs"
+  | "Learning & Roadmaps"
+  | "Interview & Dev"
+  | "Student Perks";
+
+export const THREAD_CATEGORIES: Array<"All" | ThreadCategory> = [
+  "All",
+  "AI & Prompts",
+  "Career & Jobs",
+  "Learning & Roadmaps",
+  "Interview & Dev",
+  "Student Perks",
+];
+
 export interface InsiderThread {
   slug: string;
   threadNumber: string;
   title: string;
   flair: string;
+  category: ThreadCategory;
   pinned?: boolean;
   authorName: string;
   authorHandle: string;
@@ -20,6 +37,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #01",
     title: "48 Student ID Benefits You Should Not Miss in 2027",
     flair: "Student Perks",
+    category: "Student Perks",
     pinned: true,
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
@@ -36,6 +54,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #02",
     title: "21 Useful AI Tools for Different Purposes",
     flair: "AI Stack",
+    category: "AI & Prompts",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -51,6 +70,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #03",
     title: "The Secret to Learning Machine Learning",
     flair: "ML Roadmap",
+    category: "Learning & Roadmaps",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -66,6 +86,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #04",
     title: "Top 100 Full Stack Developer Interview Questions",
     flair: "Interview Prep",
+    category: "Interview & Dev",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -81,6 +102,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #05",
     title: "Top Tools Every Programmer Should Know",
     flair: "Dev Toolkit",
+    category: "Interview & Dev",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -96,6 +118,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #06",
     title: "Generative AI Concepts Every Beginner Should Know",
     flair: "GenAI Basics",
+    category: "AI & Prompts",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -111,6 +134,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #07",
     title: "13 YouTube Channels That Can Teach You More Than College",
     flair: "Learning",
+    category: "Learning & Roadmaps",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -126,6 +150,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #08",
     title: "Complete AI Engineering Roadmap (18 Modules)",
     flair: "Roadmap",
+    category: "Learning & Roadmaps",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -141,6 +166,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #09",
     title: "Companies Hiring for 100% Remote Roles",
     flair: "Remote Jobs",
+    category: "Career & Jobs",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -156,6 +182,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #10",
     title: "59 Verified HR Emails for Off-Campus Hiring",
     flair: "Off-Campus",
+    category: "Career & Jobs",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -171,6 +198,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #11",
     title: "15 Ways to Automate Your Daily Life Using AI",
     flair: "Automation",
+    category: "AI & Prompts",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -186,6 +214,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #12",
     title: "10 ChatGPT Prompts for Strategy, Learning & Career Growth",
     flair: "Prompts",
+    category: "AI & Prompts",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -201,6 +230,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #13",
     title: "Use AI to Make Smarter Career Decisions",
     flair: "Career Coach",
+    category: "Career & Jobs",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -216,6 +246,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #14",
     title: "How to Use ChatGPT to Improve Your Job Search",
     flair: "Job Search",
+    category: "Career & Jobs",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -231,6 +262,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #15",
     title: "How to Use ChatGPT to Build an ATS-Friendly Resume",
     flair: "Resume",
+    category: "Career & Jobs",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -246,6 +278,7 @@ export const insiderThreads: InsiderThread[] = [
     threadNumber: "THREAD #16",
     title: "How to Use ChatGPT for Personality Development",
     flair: "Soft Skills",
+    category: "AI & Prompts",
     authorName: "Ayush Sharma",
     authorHandle: "u/ayush-sharma",
     authorRole: "Founder • GSF RADAR",
@@ -255,6 +288,86 @@ export const insiderThreads: InsiderThread[] = [
       "An interactive scenario-based coaching prompt to strengthen confidence, emotional control, communication, discipline, empathy, and interpersonal presence.",
     tags: ["Communication", "Confidence", "Soft Skills", "Coaching"],
     itemCountLabel: "Interactive Prompt",
+  },
+  {
+    slug: "humanise-chatgpt-content",
+    threadNumber: "THREAD #17",
+    title: "How to Humanise ChatGPT Content (Custom Instructions)",
+    flair: "Writing & AI",
+    category: "AI & Prompts",
+    authorName: "Ayush Sharma",
+    authorHandle: "u/ayush-sharma",
+    authorRole: "Founder • GSF RADAR",
+    publishedLabel: "Dec 2026",
+    readTime: "Style rules + setup",
+    summary:
+      "Stop robotic AI phrasing with a clean Custom Instructions prompt: active voice, short punchy sentences, banned filler words, and a 5-step ChatGPT Personalization setup.",
+    tags: ["ChatGPT", "Custom Instructions", "Writing", "Humanize AI"],
+    itemCountLabel: "15 Style Rules",
+  },
+  {
+    slug: "30-chatgpt-prompts-10x-career",
+    threadNumber: "THREAD #18",
+    title: "30 ChatGPT Prompts That Will 10x Your Career",
+    flair: "Career Prompts",
+    category: "AI & Prompts",
+    authorName: "Ayush Sharma",
+    authorHandle: "u/ayush-sharma",
+    authorRole: "Founder • GSF RADAR",
+    publishedLabel: "Dec 2026",
+    readTime: "30 career prompts",
+    summary:
+      "30 structured prompts across Career Direction, Learning & Skill Building, Job Preparation, Interview Preparation, Career Growth, and Income & Opportunities.",
+    tags: ["Career", "ChatGPT", "Interview Prep", "Resume", "Freelancing"],
+    itemCountLabel: "30 Prompts",
+  },
+  {
+    slug: "20-chatgpt-prompts-communication-personality",
+    threadNumber: "THREAD #19",
+    title: "20 ChatGPT Prompts for Communication, Confidence & Personality",
+    flair: "Communication",
+    category: "AI & Prompts",
+    authorName: "Ayush Sharma",
+    authorHandle: "u/ayush-sharma",
+    authorRole: "Founder • GSF RADAR",
+    publishedLabel: "Dec 2026",
+    readTime: "20 coaching prompts",
+    summary:
+      "Master public speaking, English fluency, body language, emotional intelligence, tone polishing, conflict resolution, and persuasive storytelling with 20 ready-to-use prompts.",
+    tags: ["Communication", "Public Speaking", "Fluency", "EQ", "Confidence"],
+    itemCountLabel: "20 Prompts",
+  },
+  {
+    slug: "useful-ai-tools-directory",
+    threadNumber: "THREAD #20",
+    title: "50+ Useful AI Tools You Should Know (Deduplicated Stack)",
+    flair: "AI Directory",
+    category: "AI & Prompts",
+    authorName: "Ayush Sharma",
+    authorHandle: "u/ayush-sharma",
+    authorRole: "Founder • GSF RADAR",
+    publishedLabel: "Dec 2026",
+    readTime: "8 tool categories",
+    summary:
+      "Deduplicated AI tools directory covering Chatbots & Research, Voiceovers & Music, Video AI, Image Creation, Presentations, Design, Automation, and Business Growth.",
+    tags: ["Claude", "Grok AI", "Perplexity", "ElevenLabs", "Midjourney", "n8n"],
+    itemCountLabel: "50+ Unique Tools",
+  },
+  {
+    slug: "85-youtube-channels-never-regret",
+    threadNumber: "THREAD #21",
+    title: "Top YouTube Channels You Will Never Regret Subscribing To",
+    flair: "YouTube Guide",
+    category: "Learning & Roadmaps",
+    authorName: "Ayush Sharma",
+    authorHandle: "u/ayush-sharma",
+    authorRole: "Founder • GSF RADAR",
+    publishedLabel: "Dec 2026",
+    readTime: "9 topic tracks",
+    summary:
+      "Deduplicated directory of top programming, Cybersecurity, DSA, Full Stack, DevOps, Cloud Computing, Data Science, Math, and free tech education YouTube channels.",
+    tags: ["YouTube", "DSA", "Cybersecurity", "DevOps", "Cloud", "Data Science"],
+    itemCountLabel: "75+ Unique Channels",
   },
 ];
 

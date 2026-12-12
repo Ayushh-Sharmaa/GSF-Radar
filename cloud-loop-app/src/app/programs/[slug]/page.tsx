@@ -1487,6 +1487,93 @@ function Nvidia6GProgramPage({ program }: { program: (typeof programs)[0] }) {
   );
 }
 
+function GrokCampusLeadPage({ program }: { program: (typeof programs)[0] }) {
+  const perks = [
+    "Run workshops & campus events representing Grok",
+    "All-expenses-paid trip to San Francisco for kick-off",
+    "1 year of X Ultra subscription",
+    "Official swag, event funding & early access to new features",
+    "Travel reimbursement for one hackathon",
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F3EEE3] text-[#111111] pt-20">
+      <div className="style-swiss style-aurora border-b-2 border-[#111111] py-14 px-4">
+        <div className="container-narrow">
+          <Link href="/programs" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#4E463D] hover:text-[#D9541E] transition-colors mb-7">
+            ← Back to Programs
+          </Link>
+          <div className="flex flex-col sm:flex-row items-start gap-5 mb-6">
+            <ProviderLogo src={program.providerLogo} alt={program.provider} fallback={program.provider} size="lg" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="style-graffiti text-[11px] font-mono px-2.5 py-0.5 uppercase">APPLICATIONS: 14 DEC 2026 – 5 JAN 2027</span>
+                <span className={cn("text-xs font-mono font-bold px-2.5 py-1 rounded-full", getStatusColor(program.status))}>
+                  {program.status.toUpperCase()}
+                </span>
+                <span className={cn("text-xs font-mono font-bold px-2.5 py-1 rounded-full", getDifficultyColor(program.difficulty))}>
+                  {program.difficulty}
+                </span>
+              </div>
+              <h1 className="font-display text-3xl md:text-4xl font-black text-[#111111]">
+                {program.name}
+              </h1>
+              <p className="text-[#4E463D] font-mono text-sm mt-1">
+                by {program.provider} • For current university students • ~5 hours/week
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3 items-center">
+            <a
+              href={program.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-gradient px-6 py-3 rounded-full text-sm inline-flex items-center gap-2 min-h-[44px]"
+            >
+              Apply at grok.com/campus-leads <ExternalLink size={15} />
+            </a>
+            <BookmarkAndStatusControls programId={program.id} programName={program.name} />
+          </div>
+        </div>
+      </div>
+
+      <div className="container-narrow py-12 space-y-6">
+        <GuideSection icon={<Sparkles size={18} />} title="Selected Campus Lead Benefits" variant="popart">
+          <ul className="space-y-2.5 text-sm text-[#111111]">
+            {perks.map((perk) => (
+              <li key={perk} className="flex items-start gap-2.5">
+                <CheckCircle2 size={16} className="text-[#D9541E] shrink-0 mt-0.5" />
+                <span>{perk}</span>
+              </li>
+            ))}
+          </ul>
+        </GuideSection>
+
+        <GuideSection icon={<BookOpen size={18} />} title="Key Details & Eligibility" variant="editorial">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div className="p-4 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED]">
+              <p className="text-[11px] font-mono uppercase text-[#4E463D]">Applications Window</p>
+              <p className="font-display font-bold text-sm text-[#111111] mt-1">14 Dec 2026 – 5 Jan 2027</p>
+            </div>
+            <div className="p-4 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED]">
+              <p className="text-[11px] font-mono uppercase text-[#4E463D]">Eligibility</p>
+              <p className="font-display font-bold text-sm text-[#111111] mt-1">Current university students</p>
+            </div>
+            <div className="p-4 rounded-xl border-2 border-[#111111]/20 bg-[#FAF6ED]">
+              <p className="text-[11px] font-mono uppercase text-[#4E463D]">Commitment</p>
+              <p className="font-display font-bold text-sm text-[#111111] mt-1">~5 hours/week</p>
+            </div>
+          </div>
+          <div className="p-4 rounded-xl border-2 border-[#D9541E] bg-[#D9541E]/12 text-xs text-[#111111] leading-relaxed">
+            <strong>Eligibility Note:</strong> The official page does not list eligible countries, so check your eligibility on the official form before applying.
+          </div>
+        </GuideSection>
+      </div>
+    </div>
+  );
+}
+
 // ─────────────────────────────────────────
 // Generic Program Fallback
 // ─────────────────────────────────────────
@@ -1566,6 +1653,10 @@ export default function ProgramDetailPage({ params }: { params: Promise<{ slug: 
     .slice(0, 3);
 
   const renderProgram = () => {
+    if (slug === "grok-campus-lead") {
+      return <GrokCampusLeadPage program={program} />;
+    }
+
     if (slug === "google-cloud-arcade") {
       return (
         <ArcadeFacilitatorPage

@@ -17,6 +17,7 @@ import { EventCard } from "@/features/events/components/EventCard";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { StatusSelector, useAutoUnderReview } from "@/components/ui/StatusSelector";
 import { SubmittingOverlay } from "@/components/ui/SubmittingOverlay";
+import { My2027MeetGate } from "@/components/events/My2027MeetGate";
 import { RevealOnScroll } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/common/Toast";
 import { useAuth, useUser } from "@/components/providers/AuthProvider";
@@ -427,6 +428,11 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
             </a>
           </div>
 
+          <My2027MeetGate
+            variant="banner"
+            onJoinMeet={() => toggleChecklistItem("meetJoined", true)}
+          />
+
           <EventActionBar event={event} onRegisterClick={openRegistrationForm} />
         </div>
       </div>
@@ -655,7 +661,11 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <My2027MeetGate
+                    variant="compact"
+                    onJoinMeet={() => toggleChecklistItem("meetJoined", true)}
+                  />
                   <a
                     href="https://chat.whatsapp.com/JQ71qL7v3fz54ICBhJqJ16"
                     target="_blank"
@@ -945,15 +955,21 @@ function My2027MakeItHappenPage({ event }: { event: Event }) {
                     </p>
                   </div>
                 </button>
-                <a
-                  href="https://chat.whatsapp.com/JQ71qL7v3fz54ICBhJqJ16"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => toggleChecklistItem("meetJoined", true)}
-                  className="px-4 py-2 rounded-lg border-2 border-[#111111] bg-[#EAE3D2] hover:border-[#D9541E] text-xs font-bold text-[#111111] inline-flex items-center gap-1.5 self-start sm:self-center shrink-0"
-                >
-                  WhatsApp Meet Link <ExternalLink size={12} />
-                </a>
+                <div className="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
+                  <My2027MeetGate
+                    variant="compact"
+                    onJoinMeet={() => toggleChecklistItem("meetJoined", true)}
+                  />
+                  <a
+                    href="https://chat.whatsapp.com/JQ71qL7v3fz54ICBhJqJ16"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => toggleChecklistItem("meetJoined", true)}
+                    className="px-4 py-2 rounded-lg border-2 border-[#111111] bg-[#EAE3D2] hover:border-[#D9541E] text-xs font-bold text-[#111111] inline-flex items-center gap-1.5"
+                  >
+                    WhatsApp Group <ExternalLink size={12} />
+                  </a>
+                </div>
               </div>
             </div>
 
