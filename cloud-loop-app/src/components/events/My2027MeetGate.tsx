@@ -82,7 +82,10 @@ export function My2027MeetGate({
   }, []);
 
   useEffect(() => {
-    void fetchMeetStatus();
+    const id = requestAnimationFrame(() => {
+      void fetchMeetStatus();
+    });
+    return () => cancelAnimationFrame(id);
   }, [fetchMeetStatus]);
 
   useEffect(() => {
